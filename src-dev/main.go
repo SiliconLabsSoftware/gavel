@@ -1,7 +1,10 @@
+/*
+Copyright © 2026 Silicon Labs
+*/
 package main
 
-import "fmt"
+import "silabs/gavel/gavel-dev/cmd"
 
 func main() {
-	fmt.Println("Gavel dev.")
+	cmd.Execute()
 }
