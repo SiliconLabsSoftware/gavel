@@ -4,8 +4,7 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 import (
-	"fmt"
-	"os/exec"
+	"silabs/gavel/gavel-dev/dev"
 
 	"github.com/spf13/cobra"
 )
@@ -16,11 +15,8 @@ var runCmd = &cobra.Command{
 	Short: "Builds and runs gavel program.",
 	Long:  `Useful shortcut to execute gavel via the dev script.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		c := exec.Command("go", "run", ".")
-		c.Dir = "../src/"
-		out, err := c.CombinedOutput()
+		_, err := dev.RunGavel()
 		cobra.CheckErr(err)
-		fmt.Printf("Command executed successfully:\n%s", string(out))
 	},
 }
 
