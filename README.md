@@ -1,3 +1,5 @@
+[![Gavel Core Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)
+
 # GAVEL - GenAi Validation and Evalution of Lllms
 
 This repo is the implementation following the
@@ -6,8 +8,8 @@ This repo is the implementation following the
 ## Developer setup
 
 1. You need go toolchain installed. Please follow the [public instructions](https://go.dev/doc/install) on how to do that.
-   
 2. You need to be able to run `./g` script. Example: `./g --help`
+
 ```
 [~/git/gavel (main)]$ ./g -h
 This is the development and CI script to drive the execution and CI of the main application.
@@ -28,12 +30,12 @@ Use "gavel-dev [command] --help" for more information about a command.
 ```
 
 3. If you wish to build and run main gavel application directly, without the `./g` script, you can do `cd src` and then run `go run .`:
+
 ```
 [~/git/gavel (main)]$ cd src
 [~/git/gavel/src (main)]$ go run .
 Gavel.
 ```
-
 
 ## Repo organization
 
