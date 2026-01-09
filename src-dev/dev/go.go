@@ -10,11 +10,21 @@ import (
 	"path"
 )
 
-func BuildGavel() (string, error) {
+// goos: linux, windows, darwin
+// goarch: amd64, arm64
+func BuildGavel(goos string, goarch string) (string, error) {
+	fmt.Printf("Building 'gavel' for os=%s arch=%s\n", goos, goarch)
 	cmd := exec.Command("go", "build")
 	wd, err := os.Getwd()
 	if err != nil {
 		return "", err
+	}
+	cmd.Env = os.Environ()
+	if len(goos) > 0 {
+		cmd.Env = append(cmd.Env, fmt.Sprintf("%v=%v", "GOOS", goos))
+	}
+	if len(goarch) > 0 {
+		cmd.Env = append(cmd.Env, fmt.Sprintf("%v=%v", "GOARCH", goarch))
 	}
 	cmd.Dir = path.Join(wd, "..", "src")
 	return RunCommand(cmd)
