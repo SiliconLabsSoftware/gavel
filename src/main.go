@@ -1,7 +1,11 @@
+/*
+Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
+
+*/
 package main
 
-import "fmt"
+import "silabs/gavel/cmd"
 
 func main() {
-	fmt.Println("Gavel: the GenAI validation and evaluation suite.")
+	cmd.Execute()
 }
