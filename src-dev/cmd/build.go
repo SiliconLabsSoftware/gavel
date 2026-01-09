@@ -1,5 +1,5 @@
 /*
-Copyright © 2024 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
+Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 */
 package cmd
 
@@ -9,7 +9,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// buildCmd represents the build command
 var buildCmd = &cobra.Command{
 	Use:   "build",
 	Short: "Builds gavel",

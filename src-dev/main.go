@@ -1,5 +1,5 @@
 /*
-Copyright © 2026 Silicon Labs
+Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 */
 package main
 
