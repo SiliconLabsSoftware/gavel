@@ -1,0 +1,20 @@
+{
+  "q-and-a": [
+    {
+      "question": "What is the capital of Slovenia?",
+      "expected": "Ljubljana"
+    },
+    {
+      "question": "What is the capital of Norway?",
+      "expected": "Oslo"
+    },
+    {
+      "question": "Who was George Washington?",
+      "expected": "George Washington (1732–1799) was the first president of the United States (1789–1797) and a Founding Father. He commanded the Continental Army during the Revolutionary War and presided over the Constitutional Convention. He is often called the Father of His Country."
+    },
+    {
+      "question": "What are the two roots of the equation x^2-5x+6=0?",
+      "expected": "The roots are 2 and 3."
+    }
+  ]
+}
