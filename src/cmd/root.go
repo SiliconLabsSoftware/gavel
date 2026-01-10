@@ -6,9 +6,12 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"silabs/wing/w_go"
 
 	"github.com/spf13/cobra"
 )
+
+var useEmoji = true
 
 var version string
 var rootCmd = &cobra.Command{
@@ -16,7 +19,7 @@ var rootCmd = &cobra.Command{
 	Short: "Gavel is the Gen AI test suite.",
 	Long:  "GAVEL stands for 'GenAi Validation and Evaluation of Llms'",
 	Run: func(cmd *cobra.Command, args []string) {
-		gavel := `Test suite for Silicon Labs Gen AI environment.
+		gavel := `%v Test suite for Silicon Labs Gen AI environment.
 	
 GAVEL stands for "GenAi Validation and Evaluation of Llms"
 
@@ -33,9 +36,13 @@ GAVEL stands for "GenAi Validation and Evaluation of Llms"
  .-------------.
 /_______________\
 
-Version: ` + version
-		fmt.Println(gavel)
+%v Version: ` + version + "\n"
+		fmt.Printf(gavel, _e(w_go.EmojiCoolGuy), _e(w_go.EmojiMagnifierRight))
 	},
+}
+
+func _e(emoji w_go.EmojiType) string {
+	return emoji.Emoji(useEmoji)
 }
 
 func Execute() {
@@ -50,4 +57,6 @@ func SetVersion(v string) {
 }
 
 func init() {
+	rootCmd.Flags().BoolP("", "v", false, "Enable verbose operation")
+	rootCmd.Flags().BoolVarP(&useEmoji, "no-emoji", "n", false, "Disable emoji output")
 }
