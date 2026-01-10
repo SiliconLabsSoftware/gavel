@@ -4,7 +4,7 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 package cmd
 
 import (
-	"silabs/gavel/gavel-dev/dev"
+	"silabs/wing/w_dev"
 
 	"github.com/spf13/cobra"
 )
@@ -15,7 +15,8 @@ var testCmd = &cobra.Command{
 	Short: "Runs the gavel self-check.",
 	Long:  `Self-check runs the basic consistency checks.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		_, err := dev.SelfcheckGavel()
+		_, err := w_dev.RunGoProgramFromSourceDirectory("../src", "selfcheck")
+
 		cobra.CheckErr(err)
 	},
 }

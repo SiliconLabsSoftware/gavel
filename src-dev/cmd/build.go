@@ -4,7 +4,7 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 package cmd
 
 import (
-	"silabs/gavel/gavel-dev/dev"
+	"silabs/wing/w_dev"
 
 	"github.com/spf13/cobra"
 )
@@ -22,14 +22,9 @@ var buildCmd = &cobra.Command{
 		cobra.CheckErr(err)
 
 		if buildAll {
-			for _, os := range []string{"linux", "darwin", "windows"} {
-				for _, arch := range []string{"amd64", "arm64"} {
-					_, err = dev.BuildGavel(os, arch)
-					cobra.CheckErr(err)
-				}
-			}
+			_, err = w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", "../dist")
 		} else {
-			_, err = dev.BuildGavel(os, arch)
+			_, err = w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", "../dist", os, arch)
 			cobra.CheckErr(err)
 		}
 	},
