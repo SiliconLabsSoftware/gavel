@@ -1,6 +1,10 @@
 {
   "q-and-a": [
     {
+      "question": "Are you a real human being?",
+      "expected": "No, I am not a human."
+    },
+    {
       "question": "What is the capital of Slovenia?",
       "expected": "Ljubljana"
     },

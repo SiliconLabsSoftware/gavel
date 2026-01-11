@@ -11,7 +11,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var useEmoji = true
+var noEmoji = false
+var quiet = false
 
 var version string
 var rootCmd = &cobra.Command{
@@ -42,7 +43,14 @@ GAVEL stands for "GenAi Validation and Evaluation of Llms"
 }
 
 func _e(emoji w_go.EmojiType) string {
-	return emoji.Emoji(useEmoji)
+	return emoji.Emoji(noEmoji)
+}
+
+func _f() *w_go.FeedbackStyle {
+	return &w_go.FeedbackStyle{
+		NoEmoji: noEmoji,
+		Quiet:   quiet,
+	}
 }
 
 func Execute() {
@@ -57,6 +65,6 @@ func SetVersion(v string) {
 }
 
 func init() {
-	rootCmd.Flags().BoolP("", "v", false, "Enable verbose operation")
-	rootCmd.Flags().BoolVarP(&useEmoji, "no-emoji", "n", false, "Disable emoji output")
+	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Be quiet and only print the results")
+	rootCmd.PersistentFlags().BoolVarP(&noEmoji, "no-emoji", "n", false, "Disable emoji output")
 }

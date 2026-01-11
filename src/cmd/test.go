@@ -23,7 +23,7 @@ var testCmd = &cobra.Command{
 		ctx, err := validation.CreateGavelContext()
 		cobra.CheckErr(err)
 
-		err = validation.RunSuiteFromFilename(ctx, fileName)
+		err = validation.RunSuiteFromFilename(ctx, fileName, _f())
 		cobra.CheckErr(err)
 	},
 }
