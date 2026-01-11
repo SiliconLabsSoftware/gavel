@@ -13,6 +13,7 @@ import (
 
 var noEmoji = false
 var quiet = false
+var agent = "cursor"
 
 var version string
 var rootCmd = &cobra.Command{
@@ -65,6 +66,7 @@ func SetVersion(v string) {
 }
 
 func init() {
-	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Be quiet and only print the results")
-	rootCmd.PersistentFlags().BoolVarP(&noEmoji, "no-emoji", "n", false, "Disable emoji output")
+	rootCmd.PersistentFlags().BoolVarP(&quiet, ArgQuiet, "q", false, "Be quiet and only print the results")
+	rootCmd.PersistentFlags().BoolVarP(&noEmoji, ArgNoEmoji, "n", false, "Disable emoji output")
+	rootCmd.PersistentFlags().StringVarP(&agent, ArgAgent, "a", "cursor", "The agent to use: cursor, copilot")
 }

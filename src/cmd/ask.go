@@ -5,12 +5,10 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/agent"
+	"silabs/gavel/validation"
 
 	"github.com/spf13/cobra"
 )
-
-const ArgQuestion = "question"
 
 // askCmd represents the ask command
 var askCmd = &cobra.Command{
@@ -20,9 +18,9 @@ var askCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		q, err := cmd.Flags().GetString(ArgQuestion)
 
-		agent, err := agent.CreateDefaultAgent()
+		context, err := validation.CreateGavelContext(agent)
 		cobra.CheckErr(err)
-		answer, err := agent.AskQuestion(q, _f())
+		answer, err := context.AskQuestion(q, _f())
 		cobra.CheckErr(err)
 		fmt.Println(answer)
 	},
@@ -30,6 +28,6 @@ var askCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(askCmd)
-	askCmd.Flags().StringP(ArgQuestion, "q", "", "Question asked to the agent.")
+	askCmd.Flags().String(ArgQuestion, "", "Question asked to the agent.")
 	askCmd.MarkFlagRequired(ArgQuestion)
 }
