@@ -4,6 +4,7 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 package cmd
 
 import (
+	"fmt"
 	"silabs/wing/w_dev"
 
 	"github.com/spf13/cobra"
@@ -22,10 +23,17 @@ var buildCmd = &cobra.Command{
 		cobra.CheckErr(err)
 
 		if buildAll {
-			_, err = w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", "../dist")
-		} else {
-			_, err = w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", "../dist", os, arch)
+			exeFiles, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", "../dist")
 			cobra.CheckErr(err)
+			fmt.Printf("All files built:\n")
+			for _, exeFile := range exeFiles {
+				fmt.Printf("  - %s\n", exeFile)
+			}
+		} else {
+			exeFile, err := w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", "../dist", os, arch)
+			cobra.CheckErr(err)
+			fmt.Printf("All files built:\n")
+			fmt.Printf("  - %s\n", exeFile)
 		}
 	},
 }
