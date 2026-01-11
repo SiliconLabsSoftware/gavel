@@ -47,7 +47,7 @@ func ScoreResult(context *GavelContext, test *QAndATest, answer string, f *w_go.
 	if err != nil {
 		return err
 	}
-	f.Printf("%v Scoring answer: %s\n", f.Emoji(w_go.EmojiScore), scoreStr)
+	f.Printf("%v Scoring answer: %s\n", f.Emoji(w_go.EmojiScore), f.FormatAiContent(scoreStr, true))
 
 	lines := strings.Split(scoreStr, "\n")
 	var finalScoreLine string
