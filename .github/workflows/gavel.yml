@@ -23,10 +23,10 @@ jobs:
             src-dev/go.sum
 
       - name: Build gavel
-        run: ./gd build
+        run: ./g build
 
       - name: Run gavel
-        run: ./g
+        run: ./g run
 
       - name: Self-check gavel
-        run: ./g check
+        run: ./g run -- check

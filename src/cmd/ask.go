@@ -22,7 +22,7 @@ var askCmd = &cobra.Command{
 
 		agent, err := agent.CreateDefaultAgent()
 		cobra.CheckErr(err)
-		answer, err := agent.AskQuestion(q)
+		answer, err := agent.AskQuestion(q, _f())
 		cobra.CheckErr(err)
 		fmt.Println(answer)
 	},

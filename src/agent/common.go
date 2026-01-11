@@ -5,9 +5,11 @@ Author: timotej.ecimovic@silabs.com
 
 package agent
 
+import "silabs/wing/w_go"
+
 type Agent interface {
 	Name() string
-	AskQuestion(prompt string) (string, error)
+	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
 }
 
 func CreateDefaultAgent() (Agent, error) {

@@ -6,9 +6,13 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"silabs/wing/w_go"
 
 	"github.com/spf13/cobra"
 )
+
+var noEmoji = false
+var quiet = false
 
 var version string
 var rootCmd = &cobra.Command{
@@ -16,7 +20,7 @@ var rootCmd = &cobra.Command{
 	Short: "Gavel is the Gen AI test suite.",
 	Long:  "GAVEL stands for 'GenAi Validation and Evaluation of Llms'",
 	Run: func(cmd *cobra.Command, args []string) {
-		gavel := `Test suite for Silicon Labs Gen AI environment.
+		gavel := `%v Test suite for Silicon Labs Gen AI environment.
 	
 GAVEL stands for "GenAi Validation and Evaluation of Llms"
 
@@ -33,9 +37,20 @@ GAVEL stands for "GenAi Validation and Evaluation of Llms"
  .-------------.
 /_______________\
 
-Version: ` + version
-		fmt.Println(gavel)
+%v Version: ` + version + "\n"
+		fmt.Printf(gavel, _e(w_go.EmojiCoolGuy), _e(w_go.EmojiMagnifierRight))
 	},
+}
+
+func _e(emoji w_go.EmojiType) string {
+	return emoji.Emoji(noEmoji)
+}
+
+func _f() *w_go.FeedbackStyle {
+	return &w_go.FeedbackStyle{
+		NoEmoji: noEmoji,
+		Quiet:   quiet,
+	}
 }
 
 func Execute() {
@@ -50,4 +65,6 @@ func SetVersion(v string) {
 }
 
 func init() {
+	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Be quiet and only print the results")
+	rootCmd.PersistentFlags().BoolVarP(&noEmoji, "no-emoji", "n", false, "Disable emoji output")
 }
