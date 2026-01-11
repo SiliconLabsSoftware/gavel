@@ -9,8 +9,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const ArgSuite = "suite"
-
 // testCmd represents the test command
 var testCmd = &cobra.Command{
 	Use:   "test",
@@ -20,7 +18,7 @@ var testCmd = &cobra.Command{
 		fileName, err := cmd.Flags().GetString(ArgSuite)
 		cobra.CheckErr(err)
 
-		ctx, err := validation.CreateGavelContext()
+		ctx, err := validation.CreateGavelContext(agent)
 		cobra.CheckErr(err)
 
 		err = validation.RunSuiteFromFilename(ctx, fileName, _f())
@@ -30,7 +28,6 @@ var testCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(testCmd)
-
 	testCmd.Flags().String(ArgSuite, "", "The test suite JSON file to execute.")
 	testCmd.MarkFlagRequired(ArgSuite)
 }

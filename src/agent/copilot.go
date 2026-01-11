@@ -29,7 +29,7 @@ func (c *CopilotAgent) Name() string {
 	return c.name
 }
 
-func CreateCopilotAgent() Agent {
+func createCopilotAgent() Agent {
 	x := &CopilotAgent{
 		name: "Github Copilot",
 	}
