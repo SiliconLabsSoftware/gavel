@@ -1,3 +1,4 @@
 [submodule "wing-go"]
 	path = wing-go
 	url = ../../SiliconLabsSoftware/wing-go.git
+	branch = main
