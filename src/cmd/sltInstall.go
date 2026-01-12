@@ -6,6 +6,8 @@ package cmd
 import (
 	"fmt"
 	"silabs/wing/w_dev"
+	"silabs/wing/w_go"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -13,7 +15,7 @@ import (
 var sltInstallCmd = &cobra.Command{
 	Use:   "install",
 	Short: "Installs the SLT.",
-	Long:  `Downloads slt from artifactory and installs it to ~/.silabs/.slt/`,
+	Long:  `Downloads SLT from artifactory and installs it to ~/.silabs/.slt/`,
 	Run: func(cmd *cobra.Command, args []string) {
 		var ctx *w_dev.SltContext
 		force, err := cmd.Flags().GetBool("force")
@@ -26,18 +28,18 @@ var sltInstallCmd = &cobra.Command{
 		}
 
 		if ctx != nil && !force {
-			fmt.Printf("Slt is already installed at: %s\n", ctx.BinaryLocation())
+			fmt.Printf("%v SLT is already installed at: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
 		} else {
 			ctx, err = w_dev.SltInstall()
 			cobra.CheckErr(err)
-			fmt.Printf("Slt installed to: %s\n", ctx.BinaryLocation())
+			fmt.Printf("%v SLT installed to: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
 		}
 
 		sltVersion, err := ctx.RunAndPrintVersion()
 		if err != nil {
 			cobra.CheckErr(err)
 		}
-		fmt.Printf("%s\n", sltVersion)
+		fmt.Printf("%v %s\n", _e(w_go.EmojiMagnifierRight), strings.TrimSpace(sltVersion))
 	},
 }
 
