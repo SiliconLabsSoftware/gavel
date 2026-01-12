@@ -1,0 +1,38 @@
+/*
+Copyright © 2026 Silicon Labs
+*/
+package cmd
+
+import (
+	"fmt"
+	"silabs/wing/w_dev"
+	"silabs/wing/w_go"
+	"strings"
+
+	"github.com/spf13/cobra"
+)
+
+var sltLocateCmd = &cobra.Command{
+	Use:   "locate",
+	Short: "Locates the SLT binary.",
+	Long:  `Run this to print out the location of the SLT binary.`,
+	Run: func(cmd *cobra.Command, args []string) {
+		ctx, err := w_dev.SltLocate()
+		if err != nil {
+			cobra.CheckErr(err)
+		}
+		if ctx == nil {
+			fmt.Printf("%v Could not find slt binary. Please run `gavel slt install` to install it.\n", _e(w_go.EmojiFail))
+		} else {
+			version, err := ctx.RunAndPrintVersion()
+			if err != nil {
+				cobra.CheckErr(err)
+			}
+			fmt.Printf("%v SLT is available at: %s\n%v %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation(), _e(w_go.EmojiMagnifierRight), strings.TrimSpace(version))
+		}
+	},
+}
+
+func init() {
+	sltCmd.AddCommand(sltLocateCmd)
+}
