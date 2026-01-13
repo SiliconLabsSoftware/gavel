@@ -18,7 +18,7 @@ var askCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		q, err := cmd.Flags().GetString(ArgQuestion)
 
-		context, err := validation.CreateGavelContext(agent)
+		context, err := validation.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
 		answer, err := context.AskQuestion(q, _f())
 		cobra.CheckErr(err)

@@ -6,14 +6,16 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"silabs/gavel/agent"
 	"silabs/wing/w_go"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
 
 var noEmoji = false
 var quiet = false
-var agent = "cursor"
+var selectedAgent = agent.DefaultAgent()
 
 var version string
 var rootCmd = &cobra.Command{
@@ -68,5 +70,5 @@ func SetVersion(v string) {
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&quiet, ArgQuiet, "q", false, "Be quiet and only print the results")
 	rootCmd.PersistentFlags().BoolVarP(&noEmoji, ArgNoEmoji, "n", false, "Disable emoji output")
-	rootCmd.PersistentFlags().StringVarP(&agent, ArgAgent, "a", "cursor", "The agent to use: cursor, copilot")
+	rootCmd.PersistentFlags().StringVarP(&selectedAgent, ArgAgent, "a", agent.DefaultAgent(), "The agent to use: "+strings.Join(agent.AllAgents(), ", "))
 }

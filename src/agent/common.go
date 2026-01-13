@@ -10,21 +10,35 @@ import (
 	"silabs/wing/w_go"
 )
 
+var agents = map[string]func() Agent{
+	"cursor":  createCursorAgent,
+	"copilot": createCopilotAgent,
+	"dummy":   createDummyAgent,
+}
+
 type Agent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
 	Version() (string, error)
 }
 
+func DefaultAgent() string {
+	return "dummy"
+}
+
+func AllAgents() []string {
+	names := make([]string, 0, len(agents))
+	for name := range agents {
+		names = append(names, name)
+	}
+	return names
+}
+
 func CreateAgent(name string) (Agent, error) {
-	switch name {
-	case "cursor":
-		return createCursorAgent(), nil
-	case "copilot":
-		return createCopilotAgent(), nil
-	case "dummy":
-		return createDummyAgent(), nil
-	default:
+	fn, ok := agents[name]
+	if !ok {
 		return nil, fmt.Errorf("unknown agent: %s", name)
 	}
+
+	return fn(), nil
 }

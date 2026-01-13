@@ -18,7 +18,7 @@ var testCmd = &cobra.Command{
 		fileName, err := cmd.Flags().GetString(ArgSuite)
 		cobra.CheckErr(err)
 
-		ctx, err := validation.CreateGavelContext(agent)
+		ctx, err := validation.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
 
 		err = validation.RunSuiteFromFilename(ctx, fileName, _f())

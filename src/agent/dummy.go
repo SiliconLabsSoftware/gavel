@@ -5,14 +5,24 @@ Author: timotej.ecimovic@silabs.com
 
 package agent
 
-import "silabs/wing/w_go"
+import (
+	"fmt"
+	"math/rand"
+	"silabs/wing/w_go"
+	"strings"
+)
 
 type DummyAgent struct {
 	name string
 }
 
 func (d *DummyAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	return "I don't really know. Why are you asking me this?", nil
+	if strings.Contains(prompt, "start with a string 'FINAL SCORE:'") {
+		score := rand.Intn(10) + 1
+		return fmt.Sprintf("Looks like you're asking me for a score, so I'll give you a random one:\n FINAL SCORE: %d\n", score), nil
+	} else {
+		return "I don't really know. Why are you asking me this?", nil
+	}
 }
 
 func (d *DummyAgent) Name() string {
@@ -25,7 +35,7 @@ func (d *DummyAgent) Version() (string, error) {
 
 func createDummyAgent() Agent {
 	x := &DummyAgent{
-		name: "Dummy",
+		name: "Village idiot",
 	}
 	return x
 }
