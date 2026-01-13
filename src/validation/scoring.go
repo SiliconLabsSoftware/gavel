@@ -52,7 +52,7 @@ func ScoreResult(context *GavelContext, test *QAndATest, answer string, f *w_go.
 	lines := strings.Split(scoreStr, "\n")
 	var finalScoreLine string
 	for i := len(lines) - 1; i >= 0; i-- {
-		if strings.HasPrefix(lines[i], "FINAL SCORE:") {
+		if strings.Contains(lines[i], "FINAL SCORE:") {
 			finalScoreLine = lines[i]
 			break
 		}
