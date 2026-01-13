@@ -13,6 +13,7 @@ import (
 type Agent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
+	Version() (string, error)
 }
 
 func CreateAgent(name string) (Agent, error) {
@@ -21,6 +22,8 @@ func CreateAgent(name string) (Agent, error) {
 		return createCursorAgent(), nil
 	case "copilot":
 		return createCopilotAgent(), nil
+	case "dummy":
+		return createDummyAgent(), nil
 	default:
 		return nil, fmt.Errorf("unknown agent: %s", name)
 	}

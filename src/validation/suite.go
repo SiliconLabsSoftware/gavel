@@ -14,6 +14,7 @@ import (
 
 type GavelContext struct {
 	agent     agent.Agent
+	errors    []string
 	sumScores int
 	numTests  int
 }
@@ -21,6 +22,19 @@ type GavelContext struct {
 func (ctx *GavelContext) AddResult(test *QAndATest, score int) {
 	ctx.sumScores += score
 	ctx.numTests++
+}
+
+func (ctx *GavelContext) ReportErrorResult(test *QAndATest, err error) {
+	ctx.numTests++
+	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label, err.Error()))
+}
+
+func (ctx *GavelContext) Version() (string, error) {
+	ver, err := ctx.agent.Version()
+	if err != nil {
+		return "", err
+	}
+	return ctx.agent.Name() + " version: " + ver, nil
 }
 
 func (ctx *GavelContext) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
@@ -42,6 +56,7 @@ func (ctx *GavelContext) AverageScore() float64 {
 }
 
 type QAndATest struct {
+	Label    string `json:"label"`
 	Question string `json:"question"`
 	Expected string `json:"expected"`
 }
@@ -87,9 +102,19 @@ func RunSuiteFromFilename(context *GavelContext, filename string, f *w_go.Feedba
 		if err != nil {
 			return err
 		}
-		ScoreResult(context, test, answer, f)
+		err = ScoreResult(context, test, answer, f)
+		if err != nil {
+			// Somethign was wrong
+			context.ReportErrorResult(test, err)
+		}
 	}
 
 	f.PrintfAnyway("%v Suite completed. Average Score: %.2f over %d tests.\n", f.Emoji(w_go.EmojiTrophy), context.AverageScore(), context.numTests)
+	if len(context.errors) > 0 {
+		f.PrintfAnyway("%v %d Errors occurred during the suite execution:\n", f.Emoji(w_go.EmojiFail), len(context.errors))
+		for _, err := range context.errors {
+			f.PrintfAnyway("  %v %s\n", f.Emoji(w_go.EmojiSubtree), err)
+		}
+	}
 	return nil
 }
