@@ -71,8 +71,8 @@ func ScoreResult(context *GavelContext, test *QAndATest, answer string, f *w_go.
 	if scoreValue < 1 || scoreValue > 10 {
 		return fmt.Errorf("score value out of range: %d", scoreValue)
 	}
-	f.Printf("%v Final Score extracted: %d\n", f.Emoji(w_go.EmojiScore), scoreValue)
 
+	f.Printf("%v Final Score extracted: %d\n", f.Emoji(w_go.EmojiScore), scoreValue)
 	context.AddResult(test, int(scoreValue))
 
 	return nil

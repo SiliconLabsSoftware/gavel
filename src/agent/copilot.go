@@ -8,21 +8,33 @@ package agent
 import (
 	"os/exec"
 	"silabs/wing/w_go"
+	"strings"
 )
 
-// This file contains Cursor integrations.
+// This file contains Copilot integrations.
+
+const copilotExe = "copilot"
 
 type CopilotAgent struct {
 	name string
 }
 
 func (c *CopilotAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command("copilot", "-p", prompt)
+	cmd := exec.Command(copilotExe, "-p", prompt)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
 	}
 	return string(out), nil
+}
+
+func (c *CopilotAgent) Version() (string, error) {
+	cmd := exec.Command(copilotExe, "-v")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
 }
 
 func (c *CopilotAgent) Name() string {
