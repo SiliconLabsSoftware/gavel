@@ -35,7 +35,7 @@ func (d *DummyAgent) Version() (string, error) {
 
 func createDummyAgent() Agent {
 	x := &DummyAgent{
-		name: "Dummy",
+		name: "Village idiot",
 	}
 	return x
 }

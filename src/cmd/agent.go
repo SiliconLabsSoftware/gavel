@@ -16,4 +16,5 @@ var agentCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(agentCmd)
+	agentCmd.PersistentFlags().Bool(ArgAll, false, "Use all agents when applicable.")
 }

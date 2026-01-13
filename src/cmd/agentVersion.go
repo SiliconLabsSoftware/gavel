@@ -5,7 +5,9 @@ package cmd
 
 import (
 	"fmt"
+	"silabs/gavel/agent"
 	"silabs/gavel/validation"
+	"silabs/wing/w_go"
 
 	"github.com/spf13/cobra"
 )
@@ -15,11 +17,23 @@ var agentVersionCmd = &cobra.Command{
 	Short: "Shows the version of the agent",
 	Long:  `Running this command will show the version of the agent.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		context, err := validation.CreateGavelContext(agent)
+		isAll, err := cmd.Flags().GetBool(ArgAll)
 		cobra.CheckErr(err)
-		version, err := context.Version()
-		cobra.CheckErr(err)
-		fmt.Println(version)
+		if isAll {
+			for _, name := range agent.AllAgents() {
+				ctx, err := validation.CreateGavelContext(name)
+				cobra.CheckErr(err)
+				version, err := ctx.Version()
+				cobra.CheckErr(err)
+				fmt.Printf("%v Version information for agent '%s':\n%s\n", _e(w_go.EmojiMagnifierRight), name, version)
+			}
+		} else {
+			ctx, err := validation.CreateGavelContext(selectedAgent)
+			cobra.CheckErr(err)
+			version, err := ctx.Version()
+			cobra.CheckErr(err)
+			fmt.Println(version)
+		}
 	},
 }
 
