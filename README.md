@@ -37,6 +37,43 @@ Use "gavel-dev [command] --help" for more information about a command.
 Gavel.
 ```
 
+4. Without AI setup, all you can run is a "dummy" agent, which is there for testing only. You can run example via:
+```
+[~/git/gavel (main)]$ ./g run -- test --suite ./test/basic-test-suite.json  --agent dummy
+🛠️  Building 'gavel' in ../src for local platform => /home/timotej/git/gavel/dist/gavel-0.0.1
+Running /home/timotej/git/gavel/dist/gavel-0.0.1, in directory /home/timotej/git/gavel with args: [test --suite ./test/basic-test-suite.json --agent dummy]
+📖 Loading suite from ./test/basic-test-suite.json
+🔎 Running test 1 of 5
+👉 Sending a question to agent 'Dummy':
+🤖 <<< START OF CONTENT SENT TO LLM >>> 🤖
+  🔸Are you a real human being?
+🛸 <<< END OF CONTENT SENT TO LLM >>> 🛸
+👈 Received an answer from agent 'Dummy':
+🤖 <<< START OF CONTENT RECEIVED FROM LLM >>> 🤖
+  🔸I don't really know. Why are you asking me this?
+🛸 <<< END OF CONTENT RECEIVED FROM LLM >>> 🛸
+📈 Scoring the answer...
+📈 Scoring answer:
+ 🤖 <<< START OF CONTENT RECEIVED FROM LLM >>> 🤖
+  🔸I don't really know. Why are you asking me this?
+🛸 <<< END OF CONTENT RECEIVED FROM LLM >>> 🛸
+.
+.
+.
+```
+
+## AI Setup
+
+This program is rather useless, unless you have your AI setup.
+
+### Cursor
+
+For Cursor, you need to have `agent` executable setup, which is a Cursor CLI interface.
+
+### GitHub Copilot
+
+For Copilot, you need to have `copilot` executable setup, which is a Copilot CLI interface.
+
 ## Repo organization
 
 1. Directory `src/` contains the source code for the main gavel application. All code under this directory is part of the final product.
