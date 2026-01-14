@@ -16,7 +16,7 @@ var checkCmd = &cobra.Command{
 	Short: "Entry point for selfchecks and environment validation.",
 	Long:  `Various check commands can be used to validate environment in which gavel runs.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Printf("%v Gavel selfcheck: all good.\n", _e(w_go.EmojiCheck))
+		fmt.Printf("%v Self-check: all good.\n", _e(w_go.EmojiCheck))
 	},
 }
 
