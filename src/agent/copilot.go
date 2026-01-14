@@ -6,6 +6,7 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"fmt"
 	"os/exec"
 	"silabs/wing/w_go"
 	"strings"
@@ -35,6 +36,10 @@ func (c *CopilotAgent) Version() (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+func (c *CopilotAgent) Setup(f *w_go.FeedbackStyle) error {
+	return fmt.Errorf("not implemented")
 }
 
 func (c *CopilotAgent) Name() string {

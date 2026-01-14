@@ -33,6 +33,11 @@ func (d *DummyAgent) Version() (string, error) {
 	return "0.0.1", nil
 }
 
+func (c *DummyAgent) Setup(f *w_go.FeedbackStyle) error {
+	f.Printf("There is no setup for the %s agent.\n", c.name)
+	return nil
+}
+
 func createDummyAgent() Agent {
 	x := &DummyAgent{
 		name: "Village idiot",

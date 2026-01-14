@@ -6,6 +6,7 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"fmt"
 	"os/exec"
 	"silabs/wing/w_go"
 	"strings"
@@ -31,6 +32,10 @@ func (c *CursorAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string,
 
 func (c *CursorAgent) Name() string {
 	return c.name
+}
+
+func (c *CursorAgent) Setup(f *w_go.FeedbackStyle) error {
+	return fmt.Errorf("not implemented")
 }
 
 func (c *CursorAgent) Version() (string, error) {

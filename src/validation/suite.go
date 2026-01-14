@@ -19,6 +19,22 @@ type GavelContext struct {
 	numTests  int
 }
 
+func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
+	// In a force mode, we just setup the agent.
+	if force {
+		return ctx.agent.Setup(f)
+	}
+
+	// If it's not a force mode, then let's check a version, and if it's there, then we just print that out and we're done.
+	version, err := ctx.agent.Version()
+	if err == nil {
+		f.Printf("%v Agent '%s' already exists, and the version version is: %s\n", f.Emoji(w_go.EmojiMagnifierRight), ctx.agent.Name(), version)
+		return nil
+	} else {
+		return ctx.agent.Setup(f)
+	}
+}
+
 func (ctx *GavelContext) AddResult(test *QAndATest, score int) {
 	ctx.sumScores += score
 	ctx.numTests++
