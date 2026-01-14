@@ -20,6 +20,7 @@ type Agent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
 	Version() (string, error)
+	Setup(f *w_go.FeedbackStyle) error
 }
 
 func DefaultAgent() string {
