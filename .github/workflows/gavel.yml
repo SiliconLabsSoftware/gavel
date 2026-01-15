@@ -30,3 +30,6 @@ jobs:
 
       - name: Self-check gavel
         run: ./g run -- check
+
+      - name: Setup all agents
+        run: ./g run -- agent setup --all
