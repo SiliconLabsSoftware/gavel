@@ -6,8 +6,8 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
-	"fmt"
 	"os/exec"
+	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
 	"strings"
 )
@@ -15,6 +15,7 @@ import (
 // This file contains Copilot integrations.
 
 const copilotExe = "copilot"
+const copilotSetupUrl = "https://gh.io/copilot-install"
 
 type CopilotAgent struct {
 	name string
@@ -39,7 +40,7 @@ func (c *CopilotAgent) Version() (string, error) {
 }
 
 func (c *CopilotAgent) Setup(f *w_go.FeedbackStyle) error {
-	return fmt.Errorf("not implemented")
+	return w_dev.CurlAndPipeToShell(copilotSetupUrl)
 }
 
 func (c *CopilotAgent) Name() string {
