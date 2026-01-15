@@ -20,18 +20,26 @@ type GavelContext struct {
 }
 
 func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
-	// In a force mode, we just setup the agent.
-	if force {
-		return ctx.agent.Setup(f)
+
+	// If we're not forcing, and agent exists, we just print it out and move on.
+	if !force {
+		version, err := ctx.agent.Version()
+		if err == nil {
+			f.Printf("%v Agent '%s' already exists, and the version version is: %s\n", f.Emoji(w_go.EmojiMagnifierRight), ctx.agent.Name(), version)
+			return nil
+		}
 	}
 
-	// If it's not a force mode, then let's check a version, and if it's there, then we just print that out and we're done.
+	err := ctx.agent.Setup(f)
+	if err != nil {
+		return err
+	}
 	version, err := ctx.agent.Version()
 	if err == nil {
-		f.Printf("%v Agent '%s' already exists, and the version version is: %s\n", f.Emoji(w_go.EmojiMagnifierRight), ctx.agent.Name(), version)
+		f.Printf("%v Agent '%s' was setup, and the version version is: %s\n", f.Emoji(w_go.EmojiMagnifierRight), ctx.agent.Name(), version)
 		return nil
 	} else {
-		return ctx.agent.Setup(f)
+		return fmt.Errorf("Setup executed, but version could not be determined: %v", err)
 	}
 }
 
