@@ -6,8 +6,8 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
-	"fmt"
 	"os/exec"
+	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
 	"strings"
 )
@@ -15,6 +15,7 @@ import (
 // This file contains Cursor integrations.
 
 const cursorExe = "agent"
+const cursorSetupUrl = "https://cursor.com/install"
 
 type CursorAgent struct {
 	name string
@@ -35,7 +36,7 @@ func (c *CursorAgent) Name() string {
 }
 
 func (c *CursorAgent) Setup(f *w_go.FeedbackStyle) error {
-	return fmt.Errorf("not implemented")
+	return w_dev.CurlAndPipeToShell(cursorSetupUrl)
 }
 
 func (c *CursorAgent) Version() (string, error) {

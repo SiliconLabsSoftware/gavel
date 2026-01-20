@@ -29,4 +29,7 @@ jobs:
         run: ./g run
 
       - name: Self-check gavel
-        run: ./g run -- check
+        run: ./g run -- selfcheck
+
+      - name: Setup all agents
+        run: ./g run -- agent setup --all

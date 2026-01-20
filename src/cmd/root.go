@@ -42,6 +42,7 @@ GAVEL stands for "GenAi Validation and Evaluation of Llms"
 
 %v Version: ` + version + "\n"
 		fmt.Printf(gavel, _e(w_go.EmojiCoolGuy), _e(w_go.EmojiMagnifierRight))
+		fmt.Println("For help, type: gavel --help")
 	},
 }
 
