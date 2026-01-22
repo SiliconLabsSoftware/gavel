@@ -17,3 +17,4 @@ require (
 )
 
 replace silabs/wing => ../wing-go
+replace silabs/ai => ../ai-go

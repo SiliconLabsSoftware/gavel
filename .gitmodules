@@ -2,3 +2,6 @@
 	path = wing-go
 	url = ../../SiliconLabsSoftware/wing-go.git
 	branch = main
+[submodule "ai-go"]
+	path = ai-go
+	url = ../../SiliconLabsSoftware/ai-go.git
