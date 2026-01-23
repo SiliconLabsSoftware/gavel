@@ -47,7 +47,7 @@ func (c *CopilotAgent) Name() string {
 	return c.name
 }
 
-func createCopilotAgent() Agent {
+func activateCopilotAgent() ActiveAgent {
 	x := &CopilotAgent{
 		name: "Github Copilot",
 	}

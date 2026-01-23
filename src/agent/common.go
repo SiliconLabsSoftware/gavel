@@ -8,6 +8,7 @@ package agent
 import (
 	"fmt"
 	"silabs/wing/w_go"
+	"sort"
 )
 
 const CURSOR = "cursor"
@@ -16,27 +17,41 @@ const CODEX = "codex"
 const CLAUDE = "claude"
 const DUMMY = "dummy"
 
-// This are the enabled agents. The first onein the list
-// is a default one. The rest of them are enabled.
-// Any other agents in the "agents" array that are not
-// listed here, exist but are disabled.
-var enabledAgents = []string{
-	DUMMY,
-	CURSOR,
-	COPILOT,
-	CODEX,
-	// CLAUDE, // Disabled for now, because it's blocked by IT.
+type ConfiguredAgent struct {
+	Name               string
+	IsEnabled          bool
+	ActivationFunction func() ActiveAgent
 }
 
-var agents = map[string]func() Agent{
-	CURSOR:  createCursorAgent,
-	COPILOT: createCopilotAgent,
-	CODEX:   createCodexAgent,
-	CLAUDE:  createClaudeAgent,
-	DUMMY:   createDummyAgent,
+var agents = map[string]ConfiguredAgent{
+	CURSOR: {
+		Name:               CURSOR,
+		IsEnabled:          true,
+		ActivationFunction: activateCursorAgent,
+	},
+	COPILOT: {
+		Name:               COPILOT,
+		IsEnabled:          true,
+		ActivationFunction: activateCopilotAgent,
+	},
+	CODEX: {
+		Name:               CODEX,
+		IsEnabled:          true,
+		ActivationFunction: activateCodexAgent,
+	},
+	CLAUDE: {
+		Name:               CLAUDE,
+		IsEnabled:          false, // IT is blocking this
+		ActivationFunction: activateClaudeAgent,
+	},
+	DUMMY: {
+		Name:               DUMMY,
+		IsEnabled:          true,
+		ActivationFunction: activateDummyAgent,
+	},
 }
 
-type Agent interface {
+type ActiveAgent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
 	Version() (string, error)
@@ -44,18 +59,39 @@ type Agent interface {
 }
 
 func DefaultAgent() string {
-	return "dummy"
+	return DUMMY
 }
 
-func AllAgents() []string {
-	return enabledAgents
+func Agent(name string) ConfiguredAgent {
+	return agents[name]
 }
 
-func CreateAgent(name string) (Agent, error) {
-	fn, ok := agents[name]
+func AllEnabledAgents() []string {
+	keys := make([]string, 0, len(agents))
+	for k := range agents {
+		if !agents[k].IsEnabled {
+			continue
+		}
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func AllAvailableAgents() []string {
+	keys := make([]string, 0, len(agents))
+	for k := range agents {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func ActivateAgent(name string) (ActiveAgent, error) {
+	ca, ok := agents[name]
 	if !ok {
 		return nil, fmt.Errorf("unknown agent: %s", name)
 	}
 
-	return fn(), nil
+	return ca.ActivationFunction(), nil
 }

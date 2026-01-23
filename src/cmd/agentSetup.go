@@ -23,7 +23,7 @@ var agentSetupCmd = &cobra.Command{
 		isForce, err := cmd.Flags().GetBool(ArgForce)
 		cobra.CheckErr(err)
 		if isAll {
-			for _, name := range agent.AllAgents() {
+			for _, name := range agent.AllEnabledAgents() {
 				fmt.Printf("%v Setting up agent: %s\n", _e(w_go.EmojiRocket), name)
 				ctx, err := validation.CreateGavelContext(name)
 				cobra.CheckErr(err)

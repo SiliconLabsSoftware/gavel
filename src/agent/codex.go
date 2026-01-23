@@ -44,7 +44,7 @@ func (c *CodexAgent) Version() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func createCodexAgent() Agent {
+func activateCodexAgent() ActiveAgent {
 	x := &CodexAgent{
 		name: "Codex",
 	}

@@ -38,7 +38,7 @@ func (c *DummyAgent) Setup(f *w_go.FeedbackStyle) error {
 	return nil
 }
 
-func createDummyAgent() Agent {
+func activateDummyAgent() ActiveAgent {
 	x := &DummyAgent{
 		name: "Village idiot",
 	}

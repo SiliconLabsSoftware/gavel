@@ -20,7 +20,7 @@ var agentVersionCmd = &cobra.Command{
 		isAll, err := cmd.Flags().GetBool(ArgAll)
 		cobra.CheckErr(err)
 		if isAll {
-			for _, name := range agent.AllAgents() {
+			for _, name := range agent.AllEnabledAgents() {
 				ctx, err := validation.CreateGavelContext(name)
 				cobra.CheckErr(err)
 				version, err := ctx.Version()

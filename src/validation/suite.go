@@ -13,7 +13,7 @@ import (
 )
 
 type GavelContext struct {
-	agent     agent.Agent
+	agent     agent.ActiveAgent
 	errors    []string
 	sumScores int
 	numTests  int
@@ -90,7 +90,7 @@ type Suite struct {
 }
 
 func CreateGavelContext(agentName string) (*GavelContext, error) {
-	agent, err := agent.CreateAgent(agentName)
+	agent, err := agent.ActivateAgent(agentName)
 	if err != nil {
 		return nil, err
 	}

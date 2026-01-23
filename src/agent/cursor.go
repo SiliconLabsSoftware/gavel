@@ -48,7 +48,7 @@ func (c *CursorAgent) Version() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func createCursorAgent() Agent {
+func activateCursorAgent() ActiveAgent {
 	x := &CursorAgent{
 		name: "Cursor",
 	}
