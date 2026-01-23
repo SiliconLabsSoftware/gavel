@@ -20,12 +20,13 @@ var agentVersionCmd = &cobra.Command{
 		isAll, err := cmd.Flags().GetBool(ArgAll)
 		cobra.CheckErr(err)
 		if isAll {
+			fmt.Printf("%v Agent versions:\n", _e(w_go.EmojiMagnifierRight))
 			for _, name := range agent.AllEnabledAgents() {
 				ctx, err := validation.CreateGavelContext(name)
 				cobra.CheckErr(err)
 				version, err := ctx.Version()
 				cobra.CheckErr(err)
-				fmt.Printf("%v Version information for agent '%s':\n%s\n", _e(w_go.EmojiMagnifierRight), name, version)
+				fmt.Printf("%v '%s': %s\n", _e(w_go.EmojiSubtree), name, version)
 			}
 		} else {
 			ctx, err := validation.CreateGavelContext(selectedAgent)
