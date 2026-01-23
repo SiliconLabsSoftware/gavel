@@ -40,7 +40,7 @@ func (c *ClaudeAgent) Version() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func createClaudeAgent() Agent {
+func activateClaudeAgent() ActiveAgent {
 	x := &ClaudeAgent{
 		name: "Claude",
 	}

@@ -31,5 +31,8 @@ jobs:
       - name: Self-check gavel
         run: ./g run -- selfcheck
 
+      - name: List all available agents
+        run: ./g run -- agent list
+
       - name: Setup all agents
         run: ./g run -- agent setup --all

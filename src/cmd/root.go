@@ -71,5 +71,5 @@ func SetVersion(v string) {
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&quiet, ArgQuiet, "q", false, "Be quiet and only print the results")
 	rootCmd.PersistentFlags().BoolVarP(&noEmoji, ArgNoEmoji, "n", false, "Disable emoji output")
-	rootCmd.PersistentFlags().StringVarP(&selectedAgent, ArgAgent, "a", agent.DefaultAgent(), "The agent to use: "+strings.Join(agent.AllAgents(), ", "))
+	rootCmd.PersistentFlags().StringVarP(&selectedAgent, ArgAgent, "a", agent.DefaultAgent(), "The agent to use: "+strings.Join(agent.AllAvailableAgents(), ", "))
 }
