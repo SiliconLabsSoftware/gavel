@@ -5,3 +5,4 @@
 [submodule "ai-go"]
 	path = ai-go
 	url = ../../SiliconLabsSoftware/ai-go.git
+	branch = main
