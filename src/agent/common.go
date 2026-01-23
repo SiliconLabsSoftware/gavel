@@ -13,6 +13,8 @@ import (
 var agents = map[string]func() Agent{
 	"cursor":  createCursorAgent,
 	"copilot": createCopilotAgent,
+	"codex":   createCodexAgent,
+	"claude":  createClaudeAgent,
 	"dummy":   createDummyAgent,
 }
 
