@@ -4,8 +4,10 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 import (
+	"fmt"
 	"silabs/gavel/agent"
 	"silabs/gavel/validation"
+	"silabs/wing/w_go"
 
 	"github.com/spf13/cobra"
 )
@@ -22,6 +24,7 @@ var agentSetupCmd = &cobra.Command{
 		cobra.CheckErr(err)
 		if isAll {
 			for _, name := range agent.AllAgents() {
+				fmt.Printf("%v Setting up agent: %s\n", _e(w_go.EmojiRocket), name)
 				ctx, err := validation.CreateGavelContext(name)
 				cobra.CheckErr(err)
 				err = ctx.SetupAgent(_f(), isForce)

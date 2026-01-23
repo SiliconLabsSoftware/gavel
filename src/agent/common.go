@@ -10,10 +10,30 @@ import (
 	"silabs/wing/w_go"
 )
 
+const CURSOR = "cursor"
+const COPILOT = "copilot"
+const CODEX = "codex"
+const CLAUDE = "claude"
+const DUMMY = "dummy"
+
+// This are the enabled agents. The first onein the list
+// is a default one. The rest of them are enabled.
+// Any other agents in the "agents" array that are not
+// listed here, exist but are disabled.
+var enabledAgents = []string{
+	DUMMY,
+	CURSOR,
+	COPILOT,
+	CODEX,
+	// CLAUDE, // Disabled for now, because it's blocked by IT.
+}
+
 var agents = map[string]func() Agent{
-	"cursor":  createCursorAgent,
-	"copilot": createCopilotAgent,
-	"dummy":   createDummyAgent,
+	CURSOR:  createCursorAgent,
+	COPILOT: createCopilotAgent,
+	CODEX:   createCodexAgent,
+	CLAUDE:  createClaudeAgent,
+	DUMMY:   createDummyAgent,
 }
 
 type Agent interface {
@@ -28,11 +48,7 @@ func DefaultAgent() string {
 }
 
 func AllAgents() []string {
-	names := make([]string, 0, len(agents))
-	for name := range agents {
-		names = append(names, name)
-	}
-	return names
+	return enabledAgents
 }
 
 func CreateAgent(name string) (Agent, error) {
