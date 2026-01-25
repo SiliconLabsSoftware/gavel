@@ -14,15 +14,19 @@ import (
 
 // This file contains Cursor integrations.
 
-const cursorExe = "agent"
 const cursorSetupUrl = "https://cursor.com/install"
 
 type CursorAgent struct {
-	name string
+	name            string
+	configuredAgent ConfiguredAgent
+}
+
+func (c *CursorAgent) ConfiguredAgent() ConfiguredAgent {
+	return c.configuredAgent
 }
 
 func (c *CursorAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(cursorExe, "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
@@ -40,7 +44,7 @@ func (c *CursorAgent) Setup(f *w_go.FeedbackStyle) error {
 }
 
 func (c *CursorAgent) Version() (string, error) {
-	cmd := exec.Command(cursorExe, "-v")
+	cmd := exec.Command(c.configuredAgent.Binary, "-v")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
@@ -48,9 +52,10 @@ func (c *CursorAgent) Version() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func activateCursorAgent() ActiveAgent {
+func activateCursorAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CursorAgent{
-		name: "Cursor",
+		name:            "Cursor",
+		configuredAgent: ca,
 	}
 	return x
 }

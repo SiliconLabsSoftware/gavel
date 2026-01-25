@@ -19,7 +19,16 @@ var agentListCmd = &cobra.Command{
 		fmt.Printf("%v Available agents:\n", _e(w_go.EmojiMagnifierRight))
 		for _, name := range agent.AllAvailableAgents() {
 			a := agent.Agent(name)
-			fmt.Printf("  %v %s (enabled: %v)\n", _e(w_go.EmojiSubtree), name, a.IsEnabled)
+			var state string
+			if a.IsEnabled {
+				state = "enabled"
+			} else {
+				state = "disabled"
+			}
+			fmt.Printf("  %v %s\n", _e(w_go.EmojiSubtree), name)
+			fmt.Printf("    %v Enablement state: %s\n", _e(w_go.EmojiPointRight), state)
+			fmt.Printf("    %v Documentation: %s\n", _e(w_go.EmojiGlobe), a.Url)
+			fmt.Printf("    %v Local binary to run: %s\n", _e(w_go.EmojiRocket), a.Binary)
 		}
 	},
 }

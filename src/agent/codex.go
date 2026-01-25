@@ -11,14 +11,23 @@ import (
 	"strings"
 )
 
-const codexExe = "codex"
-
 type CodexAgent struct {
-	name string
+	name            string
+	configuredAgent ConfiguredAgent
+}
+
+func (c *CodexAgent) ConfiguredAgent() ConfiguredAgent {
+	return c.configuredAgent
 }
 
 func (c *CodexAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	return "", nil
+	cmd := exec.Command(c.configuredAgent.Binary, "exec", prompt)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", err
+	}
+	answer := string(out)
+	return answer, nil
 }
 
 func (c *CodexAgent) Name() string {
@@ -36,7 +45,7 @@ func (c *CodexAgent) Setup(f *w_go.FeedbackStyle) error {
 }
 
 func (c *CodexAgent) Version() (string, error) {
-	cmd := exec.Command(codexExe, "--version")
+	cmd := exec.Command(c.configuredAgent.Binary, "--version")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
@@ -44,9 +53,10 @@ func (c *CodexAgent) Version() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func activateCodexAgent() ActiveAgent {
+func activateCodexAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CodexAgent{
-		name: "Codex",
+		name:            "Codex",
+		configuredAgent: ca,
 	}
 	return x
 }

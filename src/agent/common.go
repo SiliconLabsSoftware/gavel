@@ -19,33 +19,45 @@ const DUMMY = "dummy"
 
 type ConfiguredAgent struct {
 	Name               string
+	Url                string
+	Binary             string
 	IsEnabled          bool
-	ActivationFunction func() ActiveAgent
+	ActivationFunction func(ca ConfiguredAgent) ActiveAgent
 }
 
 var agents = map[string]ConfiguredAgent{
 	CURSOR: {
-		Name:               CURSOR,
+		Name:               "Cursor CLI agent",
+		Url:                "https://cursor.com/cli",
+		Binary:             "agent",
 		IsEnabled:          true,
 		ActivationFunction: activateCursorAgent,
 	},
 	COPILOT: {
-		Name:               COPILOT,
+		Name:               "Github Copilot CLI agent",
+		Url:                "https://github.com/features/copilot/cli",
+		Binary:             "copilot",
 		IsEnabled:          true,
 		ActivationFunction: activateCopilotAgent,
 	},
 	CODEX: {
-		Name:               CODEX,
+		Name:               "OpenAI Codex CLI agent",
+		Url:                "https://developers.openai.com/codex/cli/",
+		Binary:             "codex",
 		IsEnabled:          true,
 		ActivationFunction: activateCodexAgent,
 	},
 	CLAUDE: {
-		Name:               CLAUDE,
+		Name:               "Anthropic Claude CLI agent",
+		Url:                "https://code.claude.com/docs/en/cli-reference",
+		Binary:             "claude",
 		IsEnabled:          false, // IT is blocking this
 		ActivationFunction: activateClaudeAgent,
 	},
 	DUMMY: {
-		Name:               DUMMY,
+		Name:               "Dummy agent, village idiot",
+		Url:                "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		Binary:             "<none, used for testing>",
 		IsEnabled:          true,
 		ActivationFunction: activateDummyAgent,
 	},
@@ -56,6 +68,7 @@ type ActiveAgent interface {
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
 	Version() (string, error)
 	Setup(f *w_go.FeedbackStyle) error
+	ConfiguredAgent() ConfiguredAgent
 }
 
 func DefaultAgent() string {
@@ -93,5 +106,5 @@ func ActivateAgent(name string) (ActiveAgent, error) {
 		return nil, fmt.Errorf("unknown agent: %s", name)
 	}
 
-	return ca.ActivationFunction(), nil
+	return ca.ActivationFunction(ca), nil
 }
