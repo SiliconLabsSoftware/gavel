@@ -12,11 +12,15 @@ import (
 	"strings"
 )
 
-const claudeExe = "claude"
 const claudeSetupUrl = "https://claude.ai/install.sh"
 
 type ClaudeAgent struct {
-	name string
+	name            string
+	configuredAgent ConfiguredAgent
+}
+
+func (c *ClaudeAgent) ConfiguredAgent() ConfiguredAgent {
+	return c.configuredAgent
 }
 
 func (c *ClaudeAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
@@ -32,7 +36,7 @@ func (c *ClaudeAgent) Setup(f *w_go.FeedbackStyle) error {
 }
 
 func (c *ClaudeAgent) Version() (string, error) {
-	cmd := exec.Command(claudeExe, "--version")
+	cmd := exec.Command(c.configuredAgent.Binary, "--version")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
@@ -40,9 +44,10 @@ func (c *ClaudeAgent) Version() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func activateClaudeAgent() ActiveAgent {
+func activateClaudeAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &ClaudeAgent{
-		name: "Claude",
+		name:            "Claude",
+		configuredAgent: ca,
 	}
 	return x
 }

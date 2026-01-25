@@ -14,15 +14,19 @@ import (
 
 // This file contains Copilot integrations.
 
-const copilotExe = "copilot"
 const copilotSetupUrl = "https://gh.io/copilot-install"
 
 type CopilotAgent struct {
-	name string
+	name            string
+	configuredAgent ConfiguredAgent
+}
+
+func (c *CopilotAgent) ConfiguredAgent() ConfiguredAgent {
+	return c.configuredAgent
 }
 
 func (c *CopilotAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(copilotExe, "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
@@ -31,7 +35,7 @@ func (c *CopilotAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string
 }
 
 func (c *CopilotAgent) Version() (string, error) {
-	cmd := exec.Command(copilotExe, "-v")
+	cmd := exec.Command(c.configuredAgent.Binary, "-v")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
@@ -47,9 +51,10 @@ func (c *CopilotAgent) Name() string {
 	return c.name
 }
 
-func activateCopilotAgent() ActiveAgent {
+func activateCopilotAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CopilotAgent{
-		name: "Github Copilot",
+		name:            "Github Copilot",
+		configuredAgent: ca,
 	}
 	return x
 }

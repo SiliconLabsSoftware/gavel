@@ -13,9 +13,15 @@ import (
 )
 
 type DummyAgent struct {
-	name string
+	name            string
+	configuredAgent ConfiguredAgent
 }
 
+func (d *DummyAgent) ConfiguredAgent() ConfiguredAgent {
+	return d.configuredAgent
+}
+
+// This is obviously not a real agent, but it's useful for testing and development.
 func (d *DummyAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
 	if strings.Contains(prompt, "start with a string 'FINAL SCORE:'") {
 		score := rand.Intn(10) + 1
@@ -38,9 +44,10 @@ func (c *DummyAgent) Setup(f *w_go.FeedbackStyle) error {
 	return nil
 }
 
-func activateDummyAgent() ActiveAgent {
+func activateDummyAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &DummyAgent{
-		name: "Village idiot",
+		name:            "Village idiot",
+		configuredAgent: ca,
 	}
 	return x
 }
