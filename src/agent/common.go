@@ -15,6 +15,7 @@ const CURSOR = "cursor"
 const COPILOT = "copilot"
 const CODEX = "codex"
 const CLAUDE = "claude"
+const OPENCODE = "opencode"
 const DUMMY = "dummy"
 
 type ConfiguredAgent struct {
@@ -53,6 +54,13 @@ var agents = map[string]ConfiguredAgent{
 		Binary:             "claude",
 		IsEnabled:          false, // IT is blocking this
 		ActivationFunction: activateClaudeAgent,
+	},
+	OPENCODE: {
+		Name:               "Open Code CLI agent",
+		Url:                "https://opencode.ai/install",
+		Binary:             "opencode",
+		IsEnabled:          true,
+		ActivationFunction: activateOpenCodeAgent,
 	},
 	DUMMY: {
 		Name:               "Dummy agent, village idiot",

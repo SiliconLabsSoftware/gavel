@@ -1,0 +1,62 @@
+/*
+Copyright © 2026 Silicon Labs
+Author: timotej.ecimovic@silabs.com
+*/
+
+package agent
+
+import (
+	"os/exec"
+	"silabs/wing/w_dev"
+	"silabs/wing/w_go"
+	"strings"
+)
+
+// This file contains Open Code integrations.
+// Install: curl -fsSL https://opencode.ai/install | bash
+
+const opencodeSetupUrl = "https://opencode.ai/install"
+
+type OpenCodeAgent struct {
+	name            string
+	configuredAgent ConfiguredAgent
+}
+
+func (c *OpenCodeAgent) ConfiguredAgent() ConfiguredAgent {
+	return c.configuredAgent
+}
+
+func (c *OpenCodeAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
+	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", err
+	}
+	answer := string(out)
+	return answer, nil
+}
+
+func (c *OpenCodeAgent) Name() string {
+	return c.name
+}
+
+func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
+	return w_dev.CurlAndPipeToShell(opencodeSetupUrl)
+}
+
+func (c *OpenCodeAgent) Version() (string, error) {
+	cmd := exec.Command(c.configuredAgent.Binary, "-v")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+func activateOpenCodeAgent(ca ConfiguredAgent) ActiveAgent {
+	x := &OpenCodeAgent{
+		name:            "Open Code",
+		configuredAgent: ca,
+	}
+	return x
+}
