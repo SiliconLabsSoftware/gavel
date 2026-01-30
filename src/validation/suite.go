@@ -36,8 +36,8 @@ func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 	}
 }
 
-func (ctx *GavelContext) AddResult(test AiTest, score int) {
-	ctx.sumScores += score
+func (ctx *GavelContext) AddResult(test AiTest, grade GavelGrade) {
+	ctx.sumScores += grade.Score
 	ctx.numTests++
 }
 
@@ -105,10 +105,12 @@ func RunSuiteFromFilename(context *GavelContext, filename string, f *w_go.Feedba
 	}
 	for i, test := range suite.Tests() {
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
-		err = test.Run(context, f)
+		result, err := test.Run(context, f)
 		if err != nil {
 			// Somethign was wrong
 			context.ReportErrorResult(test, err)
+		} else {
+			context.AddResult(test, result.Grade())
 		}
 	}
 

@@ -4,7 +4,10 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 
 package validation
 
-import "silabs/wing/w_go"
+import (
+	"fmt"
+	"silabs/wing/w_go"
+)
 
 // A test represing a coding task. A pointer to this struct is an AiTest interface.
 
@@ -32,6 +35,6 @@ func (t *ProjectDirectoryTest) Label() string {
 	return t.TestLabel
 }
 
-func (t *ProjectDirectoryTest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) error {
-	return nil
+func (t *ProjectDirectoryTest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
+	return nil, fmt.Errorf("Not implemented yet.")
 }

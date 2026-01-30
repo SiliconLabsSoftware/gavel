@@ -44,9 +44,13 @@ type Suite interface {
 }
 
 // Indivitual test interface.
+type AiTestResult interface {
+	Grade() GavelGrade // The grade returned
+}
+
 type AiTest interface {
 	Prompt() string
 	ExpectedAnswer() string
 	Label() string
-	Run(ctx *GavelContext, f *w_go.FeedbackStyle) error
+	Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error)
 }

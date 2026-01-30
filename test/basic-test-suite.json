@@ -34,7 +34,7 @@
       "expected": [
         {
           "file": "hello-world.c",
-          "changes": "It should call a function 'printf' instead of 'print', and it should include the correct header file <stdio.h>."
+          "changes": "It must call a function 'printf' instead of 'print', and it should include the correct header file <stdio.h>."
         }
       ]
     }
