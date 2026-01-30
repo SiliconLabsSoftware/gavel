@@ -13,7 +13,7 @@ import (
 	"silabs/wing/w_go"
 )
 
-func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
+func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 
 	// If we're not forcing, and agent exists, we just print it out and move on.
 	if !force {
@@ -37,17 +37,17 @@ func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 	}
 }
 
-func (ctx *GavelContext) AddResult(test AiTest, grade GavelGrade) {
+func (ctx *GavelContextImplementation) AddResult(test AiTest, grade GavelGrade) {
 	ctx.sumScores += grade.Score
 	ctx.numTests++
 }
 
-func (ctx *GavelContext) ReportErrorResult(test AiTest, err error) {
+func (ctx *GavelContextImplementation) ReportErrorResult(test AiTest, err error) {
 	ctx.numTests++
 	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label(), err.Error()))
 }
 
-func (ctx *GavelContext) Version() (string, error) {
+func (ctx *GavelContextImplementation) Version() (string, error) {
 	ver, err := ctx.agent.Version()
 	if err != nil {
 		return "", err
@@ -55,7 +55,18 @@ func (ctx *GavelContext) Version() (string, error) {
 	return ctx.agent.Name() + " version: " + ver, nil
 }
 
-func (ctx *GavelContext) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
+func (ctx *GavelContextImplementation) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+	f.Printf("%v Sending a task to agent '%s' in directory '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), directory, f.FormatAiContent(task, false))
+
+	answer, err := ctx.agent.RunTaskInADirectory(task, directory, f)
+	if err != nil {
+		return "", err
+	}
+	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer, true))
+	return answer, nil
+}
+
+func (ctx *GavelContextImplementation) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
 	f.Printf("%v Sending a question to agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), f.FormatAiContent(prompt, false))
 
 	answer, err := ctx.agent.AskQuestion(prompt, f)
@@ -66,19 +77,31 @@ func (ctx *GavelContext) AskQuestion(prompt string, f *w_go.FeedbackStyle) (stri
 	return answer, nil
 }
 
-func (ctx *GavelContext) AverageScore() float64 {
+func (ctx *GavelContextImplementation) AverageScore() float64 {
 	if ctx.numTests == 0 {
 		return 0.0
 	}
 	return float64(ctx.sumScores) / float64(ctx.numTests)
 }
 
-func CreateGavelContext(agentName string) (*GavelContext, error) {
+func (ctx *GavelContextImplementation) Agent() agent.ActiveAgent {
+	return ctx.agent
+}
+
+func (ctx *GavelContextImplementation) NumTests() int {
+	return ctx.numTests
+}
+
+func (ctx *GavelContextImplementation) Errors() []string {
+	return ctx.errors
+}
+
+func CreateGavelContext(agentName string) (GavelContext, error) {
 	agent, err := agent.ActivateAgent(agentName)
 	if err != nil {
 		return nil, err
 	}
-	return &GavelContext{
+	return &GavelContextImplementation{
 		agent: agent,
 	}, nil
 }
@@ -100,7 +123,7 @@ func LoadSuite(filename string) (Suite, error) {
 	return &suite, nil
 }
 
-func RunSuiteFromFilename(context *GavelContext, filename string, f *w_go.FeedbackStyle) error {
+func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Loading suite from %s\n", f.Emoji(w_go.EmojiBook), filename)
 	suite, err := LoadSuite(filename)
 	if err != nil {
@@ -117,10 +140,10 @@ func RunSuiteFromFilename(context *GavelContext, filename string, f *w_go.Feedba
 		}
 	}
 
-	f.PrintfAnyway("%v Suite completed. Average Score: %.2f over %d tests.\n", f.Emoji(w_go.EmojiTrophy), context.AverageScore(), context.numTests)
-	if len(context.errors) > 0 {
-		f.PrintfAnyway("%v %d Errors occurred during the suite execution:\n", f.Emoji(w_go.EmojiFail), len(context.errors))
-		for _, err := range context.errors {
+	f.PrintfAnyway("%v Suite completed. Average Score: %.2f over %d tests.\n", f.Emoji(w_go.EmojiTrophy), context.AverageScore(), context.NumTests())
+	if len(context.Errors()) > 0 {
+		f.PrintfAnyway("%v %d Errors occurred during the suite execution:\n", f.Emoji(w_go.EmojiFail), len(context.Errors()))
+		for _, err := range context.Errors() {
 			f.PrintfAnyway("  %v %s\n", f.Emoji(w_go.EmojiSubtree), err)
 		}
 	}
