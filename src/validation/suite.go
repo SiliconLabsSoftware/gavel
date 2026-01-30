@@ -12,13 +12,6 @@ import (
 	"silabs/wing/w_go"
 )
 
-type GavelContext struct {
-	agent     agent.ActiveAgent
-	errors    []string
-	sumScores int
-	numTests  int
-}
-
 func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 
 	// If we're not forcing, and agent exists, we just print it out and move on.
@@ -43,14 +36,14 @@ func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 	}
 }
 
-func (ctx *GavelContext) AddResult(test *QAndATest, score int) {
+func (ctx *GavelContext) AddResult(test AiTest, score int) {
 	ctx.sumScores += score
 	ctx.numTests++
 }
 
-func (ctx *GavelContext) ReportErrorResult(test *QAndATest, err error) {
+func (ctx *GavelContext) ReportErrorResult(test AiTest, err error) {
 	ctx.numTests++
-	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label, err.Error()))
+	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label(), err.Error()))
 }
 
 func (ctx *GavelContext) Version() (string, error) {
@@ -77,16 +70,6 @@ func (ctx *GavelContext) AverageScore() float64 {
 		return 0.0
 	}
 	return float64(ctx.sumScores) / float64(ctx.numTests)
-}
-
-type QAndATest struct {
-	Label    string `json:"label"`
-	Question string `json:"question"`
-	Expected string `json:"expected"`
-}
-
-type Suite struct {
-	QAndA []*QAndATest `json:"q-and-a"`
 }
 
 func CreateGavelContext(agentName string) (*GavelContext, error) {
@@ -120,9 +103,9 @@ func RunSuiteFromFilename(context *GavelContext, filename string, f *w_go.Feedba
 	if err != nil {
 		return err
 	}
-	for i, test := range suite.QAndA {
-		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, len(suite.QAndA))
-		answer, err := context.AskQuestion(test.Question, f)
+	for i, test := range suite.Tests {
+		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, len(suite.Tests))
+		answer, err := context.AskQuestion(test.Prompt(), f)
 		if err != nil {
 			return err
 		}
