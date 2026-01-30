@@ -6,7 +6,9 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"os"
 	"os/exec"
+	"path"
 	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
 	"strings"
@@ -57,6 +59,11 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 
 func (c *OpenCodeAgent) Version() (string, error) {
 	cmd := exec.Command(c.configuredAgent.Binary, "-v")
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	cmd.Dir = path.Join(home, ".opencode", "bin")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
