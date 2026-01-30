@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"silabs/gavel/agent"
 	"silabs/wing/w_go"
 )
@@ -90,10 +91,12 @@ func LoadSuite(filename string) (Suite, error) {
 	}
 
 	var suite RawJsonSuite
+	suite.Root = filepath.Dir(filename)
 	err = json.Unmarshal(buf, &suite)
 	if err != nil {
 		return nil, err
 	}
+
 	return &suite, nil
 }
 

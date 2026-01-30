@@ -23,6 +23,14 @@ type ProjectDirectoryTest struct {
 	ExpectedResult []ProjectDirectoryTestExpectations `json:"expected"`
 }
 
+type ProjectDirectoryTestResult struct {
+	ObtainedGrade GavelGrade
+}
+
+func (r *ProjectDirectoryTestResult) Grade() GavelGrade {
+	return r.ObtainedGrade
+}
+
 func (t *ProjectDirectoryTest) Prompt() string {
 	return t.TestPrompt
 }
@@ -36,5 +44,17 @@ func (t *ProjectDirectoryTest) Label() string {
 }
 
 func (t *ProjectDirectoryTest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
-	return nil, fmt.Errorf("Not implemented yet.")
+	actualPrompt := fmt.Sprintf("Please look into your current directory and perform the following task:\n%s\nAfter you are done, please and final line with a string 'SUCCESS', if the task was succesful.", t.TestPrompt)
+	_, err := ctx.agent.RunTaskInADirectory(actualPrompt, t.Directory, f)
+	if err != nil {
+		return nil, err
+	}
+
+	// Ok, it claims it did something useful.
+	return &ProjectDirectoryTestResult{
+		ObtainedGrade: GavelGrade{
+			Score:       10,
+			Description: "Assumed success if no error was returned.",
+		},
+	}, nil
 }

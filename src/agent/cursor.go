@@ -25,8 +25,19 @@ func (c *CursorAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
+func (c *CursorAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+	return c.infer(task, directory, f)
+}
+
 func (c *CursorAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
+	return c.infer(prompt, "", f)
+}
+
+func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
 	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
+	if workingDirectory != "" {
+		cmd.Dir = workingDirectory
+	}
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err

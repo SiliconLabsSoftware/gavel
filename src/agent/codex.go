@@ -20,8 +20,20 @@ func (c *CodexAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
+func (c *CodexAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+	return c.infer(task, directory, f)
+}
+
 func (c *CodexAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
+	return c.infer(prompt, "", f)
+}
+
+func (c *CodexAgent) infer(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
+
 	cmd := exec.Command(c.configuredAgent.Binary, "exec", prompt)
+	if workingDir != "" {
+		cmd.Dir = workingDir
+	}
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err

@@ -74,6 +74,7 @@ var agents = map[string]ConfiguredAgent{
 type ActiveAgent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
+	RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error)
 	Version() (string, error)
 	Setup(f *w_go.FeedbackStyle) error
 	ConfiguredAgent() ConfiguredAgent
