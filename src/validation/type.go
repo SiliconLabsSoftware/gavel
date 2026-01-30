@@ -9,7 +9,21 @@ import (
 	"silabs/wing/w_go"
 )
 
-type GavelContext struct {
+// GavelContext is the interface for interacting with the gavel validation context
+type GavelContext interface {
+	SetupAgent(f *w_go.FeedbackStyle, force bool) error
+	AddResult(test AiTest, grade GavelGrade)
+	ReportErrorResult(test AiTest, err error)
+	Version() (string, error)
+	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
+	RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error)
+	AverageScore() float64
+	NumTests() int
+	Errors() []string
+}
+
+// GavelContextImplementation is the concrete implementation of GavelContext
+type GavelContextImplementation struct {
 	agent     agent.ActiveAgent
 	errors    []string
 	sumScores int
@@ -58,5 +72,5 @@ type AiTest interface {
 	Prompt() string
 	ExpectedAnswer() string
 	Label() string
-	Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error)
+	Run(ctx GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error)
 }

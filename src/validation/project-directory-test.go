@@ -43,9 +43,9 @@ func (t *ProjectDirectoryTest) Label() string {
 	return t.TestLabel
 }
 
-func (t *ProjectDirectoryTest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
+func (t *ProjectDirectoryTest) Run(ctx GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
 	actualPrompt := fmt.Sprintf("Please look into your current directory and perform the following task:\n%s\nAfter you are done, please and final line with a string 'SUCCESS', if the task was succesful.", t.TestPrompt)
-	_, err := ctx.agent.RunTaskInADirectory(actualPrompt, t.Directory, f)
+	_, err := ctx.RunTaskInADirectory(actualPrompt, t.Directory, f)
 	if err != nil {
 		return nil, err
 	}

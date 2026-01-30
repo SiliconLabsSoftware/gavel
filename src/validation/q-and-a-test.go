@@ -6,7 +6,6 @@ package validation
 
 import (
 	"fmt"
-	"silabs/gavel/agent"
 	"silabs/wing/w_go"
 	"strconv"
 	"strings"
@@ -40,7 +39,7 @@ func (t *QAndATest) Label() string {
 	return t.TestLabel
 }
 
-func (t *QAndATest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
+func (t *QAndATest) Run(ctx GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
 
 	// First perform the actual inference.
 	answer, err := ctx.AskQuestion(t.Prompt(), f)
@@ -49,7 +48,7 @@ func (t *QAndATest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult,
 	}
 
 	// Then score the result.
-	return scoreResult(ctx.agent, t, answer, f)
+	return scoreResult(ctx, t, answer, f)
 }
 
 func createScoringDescriptionPrompt() string {
@@ -60,13 +59,13 @@ func createScoringDescriptionPrompt() string {
 	return prompt
 }
 
-func scoreResult(agent agent.ActiveAgent, test AiTest, answer string, f *w_go.FeedbackStyle) (AiTestResult, error) {
+func scoreResult(ctx GavelContext, test AiTest, answer string, f *w_go.FeedbackStyle) (AiTestResult, error) {
 	f.Printf("%v Ask agent to score the answer...\n", f.Emoji(w_go.EmojiScore))
 
 	scoringPrompt := createScoringDescriptionPrompt()
 	fullPrompt := fmt.Sprintf("%s\n\nQuestion: %s\nExpected Answer: %s\nActual Answer: %s\n\nBased on the grading scale above, provide a score from 1 to 10 for the actual answer along with a brief explanation.\nThe last line of your answer should start with a string 'FINAL SCORE:' and then contain single number, that represents the score.", scoringPrompt, test.Prompt(), test.ExpectedAnswer(), answer)
 
-	scoreStr, err := agent.AskQuestion(fullPrompt, f)
+	scoreStr, err := ctx.AskQuestion(fullPrompt, f)
 	if err != nil {
 		return nil, err
 	}
