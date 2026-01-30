@@ -27,19 +27,38 @@ type AiTest interface {
 
 // An individual test representing a simple question and answer. A pointer to this struct is an AiTest interface.
 type QAndATest struct {
-	testLabel string
-	question  string
-	expected  string
+	testLabel      string
+	testPrompt     string
+	expectedOutput string
 }
 
 func (t *QAndATest) Prompt() string {
-	return t.question
+	return t.testPrompt
 }
 
 func (t *QAndATest) ExpectedAnswer() string {
-	return t.expected
+	return t.expectedOutput
 }
 
 func (t *QAndATest) Label() string {
+	return t.testLabel
+}
+
+// A test represing a coding task. A pointer to this struct is an AiTest interface.
+type CodingTest struct {
+	testLabel      string
+	taskPrompt     string
+	expectedOutput string
+}
+
+func (t *CodingTest) Prompt() string {
+	return t.taskPrompt
+}
+
+func (t *CodingTest) ExpectedAnswer() string {
+	return t.expectedOutput
+}
+
+func (t *CodingTest) Label() string {
 	return t.testLabel
 }
