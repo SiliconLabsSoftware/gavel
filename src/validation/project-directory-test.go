@@ -1,0 +1,60 @@
+/*
+Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
+*/
+
+package validation
+
+import (
+	"fmt"
+	"silabs/wing/w_go"
+)
+
+// A test represing a coding task. A pointer to this struct is an AiTest interface.
+
+type ProjectDirectoryTestExpectations struct {
+	File    string `json:"file"`
+	Changes string `json:"changes"`
+}
+
+type ProjectDirectoryTest struct {
+	TestLabel      string                             `json:"label"`
+	Directory      string                             `json:"directory"`
+	TestPrompt     string                             `json:"question"`
+	ExpectedResult []ProjectDirectoryTestExpectations `json:"expected"`
+}
+
+type ProjectDirectoryTestResult struct {
+	ObtainedGrade GavelGrade
+}
+
+func (r *ProjectDirectoryTestResult) Grade() GavelGrade {
+	return r.ObtainedGrade
+}
+
+func (t *ProjectDirectoryTest) Prompt() string {
+	return t.TestPrompt
+}
+
+func (t *ProjectDirectoryTest) ExpectedAnswer() string {
+	return ""
+}
+
+func (t *ProjectDirectoryTest) Label() string {
+	return t.TestLabel
+}
+
+func (t *ProjectDirectoryTest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
+	actualPrompt := fmt.Sprintf("Please look into your current directory and perform the following task:\n%s\nAfter you are done, please and final line with a string 'SUCCESS', if the task was succesful.", t.TestPrompt)
+	_, err := ctx.agent.RunTaskInADirectory(actualPrompt, t.Directory, f)
+	if err != nil {
+		return nil, err
+	}
+
+	// Ok, it claims it did something useful.
+	return &ProjectDirectoryTestResult{
+		ObtainedGrade: GavelGrade{
+			Score:       10,
+			Description: "Assumed success if no error was returned.",
+		},
+	}, nil
+}

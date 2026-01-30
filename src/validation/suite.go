@@ -8,16 +8,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"silabs/gavel/agent"
 	"silabs/wing/w_go"
 )
-
-type GavelContext struct {
-	agent     agent.ActiveAgent
-	errors    []string
-	sumScores int
-	numTests  int
-}
 
 func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 
@@ -43,14 +37,14 @@ func (ctx *GavelContext) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 	}
 }
 
-func (ctx *GavelContext) AddResult(test *QAndATest, score int) {
-	ctx.sumScores += score
+func (ctx *GavelContext) AddResult(test AiTest, grade GavelGrade) {
+	ctx.sumScores += grade.Score
 	ctx.numTests++
 }
 
-func (ctx *GavelContext) ReportErrorResult(test *QAndATest, err error) {
+func (ctx *GavelContext) ReportErrorResult(test AiTest, err error) {
 	ctx.numTests++
-	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label, err.Error()))
+	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label(), err.Error()))
 }
 
 func (ctx *GavelContext) Version() (string, error) {
@@ -79,16 +73,6 @@ func (ctx *GavelContext) AverageScore() float64 {
 	return float64(ctx.sumScores) / float64(ctx.numTests)
 }
 
-type QAndATest struct {
-	Label    string `json:"label"`
-	Question string `json:"question"`
-	Expected string `json:"expected"`
-}
-
-type Suite struct {
-	QAndA []*QAndATest `json:"q-and-a"`
-}
-
 func CreateGavelContext(agentName string) (*GavelContext, error) {
 	agent, err := agent.ActivateAgent(agentName)
 	if err != nil {
@@ -100,17 +84,19 @@ func CreateGavelContext(agentName string) (*GavelContext, error) {
 }
 
 // JSON loader for the suite
-func LoadSuite(filename string) (*Suite, error) {
+func LoadSuite(filename string) (Suite, error) {
 	buf, err := os.ReadFile(filename)
 	if err != nil {
 		return nil, err
 	}
 
-	var suite Suite
+	var suite RawJsonSuite
+	suite.Root = filepath.Dir(filename)
 	err = json.Unmarshal(buf, &suite)
 	if err != nil {
 		return nil, err
 	}
+
 	return &suite, nil
 }
 
@@ -120,16 +106,14 @@ func RunSuiteFromFilename(context *GavelContext, filename string, f *w_go.Feedba
 	if err != nil {
 		return err
 	}
-	for i, test := range suite.QAndA {
-		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, len(suite.QAndA))
-		answer, err := context.AskQuestion(test.Question, f)
-		if err != nil {
-			return err
-		}
-		err = ScoreResult(context, test, answer, f)
+	for i, test := range suite.Tests() {
+		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
+		result, err := test.Run(context, f)
 		if err != nil {
 			// Somethign was wrong
 			context.ReportErrorResult(test, err)
+		} else {
+			context.AddResult(test, result.Grade())
 		}
 	}
 

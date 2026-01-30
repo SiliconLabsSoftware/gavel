@@ -21,6 +21,10 @@ func (d *DummyAgent) ConfiguredAgent() ConfiguredAgent {
 	return d.configuredAgent
 }
 
+func (d *DummyAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+	return "I can stare at this all I want, but I will produce nothing. I am after all a village idiot!", nil
+}
+
 // This is obviously not a real agent, but it's useful for testing and development.
 func (d *DummyAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
 	if strings.Contains(prompt, "start with a string 'FINAL SCORE:'") {

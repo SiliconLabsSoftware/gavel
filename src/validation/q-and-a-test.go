@@ -1,0 +1,109 @@
+/*
+Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
+*/
+
+package validation
+
+import (
+	"fmt"
+	"silabs/gavel/agent"
+	"silabs/wing/w_go"
+	"strconv"
+	"strings"
+)
+
+// An individual test representing a simple question and answer. A pointer to this struct is an AiTest interface.
+type QAndATest struct {
+	TestLabel      string `json:"label"`
+	TestPrompt     string `json:"question"`
+	ExpectedOutput string `json:"expected"`
+}
+
+type QAndATestResult struct {
+	ObtainedAnswer string
+	ObtainedGrade  GavelGrade
+}
+
+func (r *QAndATestResult) Grade() GavelGrade {
+	return r.ObtainedGrade
+}
+
+func (t *QAndATest) Prompt() string {
+	return t.TestPrompt
+}
+
+func (t *QAndATest) ExpectedAnswer() string {
+	return t.ExpectedOutput
+}
+
+func (t *QAndATest) Label() string {
+	return t.TestLabel
+}
+
+func (t *QAndATest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
+
+	// First perform the actual inference.
+	answer, err := ctx.AskQuestion(t.Prompt(), f)
+	if err != nil {
+		return nil, err
+	}
+
+	// Then score the result.
+	return scoreResult(ctx.agent, t, answer, f)
+}
+
+func createScoringDescriptionPrompt() string {
+	prompt := "You are a grading assistant. You will be given a question, an expected answer, and an actual answer. Your task is to grade the actual answer on a scale from 1 to 10 based on how well it matches the expected answer. Use the following grading scale:\n\n"
+	for _, grade := range grades {
+		prompt += fmt.Sprintf("%d: %s\n", grade.Score, grade.Description)
+	}
+	return prompt
+}
+
+func scoreResult(agent agent.ActiveAgent, test AiTest, answer string, f *w_go.FeedbackStyle) (AiTestResult, error) {
+	f.Printf("%v Ask agent to score the answer...\n", f.Emoji(w_go.EmojiScore))
+
+	scoringPrompt := createScoringDescriptionPrompt()
+	fullPrompt := fmt.Sprintf("%s\n\nQuestion: %s\nExpected Answer: %s\nActual Answer: %s\n\nBased on the grading scale above, provide a score from 1 to 10 for the actual answer along with a brief explanation.\nThe last line of your answer should start with a string 'FINAL SCORE:' and then contain single number, that represents the score.", scoringPrompt, test.Prompt(), test.ExpectedAnswer(), answer)
+
+	scoreStr, err := agent.AskQuestion(fullPrompt, f)
+	if err != nil {
+		return nil, err
+	}
+	f.Printf("%v Answer score from the agent:\n%s\n", f.Emoji(w_go.EmojiScore), f.FormatAiContent(scoreStr, true))
+
+	lines := strings.Split(scoreStr, "\n")
+	var finalScoreLine string
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.Contains(lines[i], "FINAL SCORE:") {
+			finalScoreLine = lines[i]
+			break
+		}
+	}
+	if finalScoreLine == "" {
+		return nil, fmt.Errorf("could not find FINAL SCORE in the response")
+	}
+	scoreParts := strings.Split(finalScoreLine, ":")
+	if len(scoreParts) != 2 {
+		return nil, fmt.Errorf("invalid FINAL SCORE format")
+	}
+	scoreValue, err := strconv.ParseInt(strings.TrimSpace(scoreParts[1]), 10, 32)
+	if err != nil {
+		return nil, fmt.Errorf("invalid score value: %v", err)
+	}
+	if scoreValue < 1 || scoreValue > 10 {
+		return nil, fmt.Errorf("score value out of range: %d", scoreValue)
+	}
+
+	f.Printf("%v Final Score extracted: %d\n", f.Emoji(w_go.EmojiScore), scoreValue)
+	grade, err := GetGrade(int(scoreValue))
+	if err != nil {
+		return nil, err
+	}
+
+	result := &QAndATestResult{
+		ObtainedAnswer: answer,
+		ObtainedGrade:  grade,
+	}
+	return result, nil
+}

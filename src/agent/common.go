@@ -52,14 +52,14 @@ var agents = map[string]ConfiguredAgent{
 		Name:               "Anthropic Claude CLI agent",
 		Url:                "https://code.claude.com/docs/en/cli-reference",
 		Binary:             "claude",
-		IsEnabled:          false, // IT is blocking this
+		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateClaudeAgent,
 	},
 	OPENCODE: {
 		Name:               "Open Code CLI agent",
 		Url:                "https://opencode.ai/install",
 		Binary:             "opencode",
-		IsEnabled:          true,
+		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateOpenCodeAgent,
 	},
 	DUMMY: {
@@ -74,6 +74,7 @@ var agents = map[string]ConfiguredAgent{
 type ActiveAgent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
+	RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error)
 	Version() (string, error)
 	Setup(f *w_go.FeedbackStyle) error
 	ConfiguredAgent() ConfiguredAgent
