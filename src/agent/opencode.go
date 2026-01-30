@@ -57,13 +57,16 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 	return w_dev.CurlAndPipeToShell(opencodeSetupUrl)
 }
 
-func (c *OpenCodeAgent) Version() (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "-v")
+func (c *OpenCodeAgent) fullBinaryPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return "", err
+		return c.configuredAgent.Binary
 	}
-	cmd.Dir = path.Join(home, ".opencode", "bin")
+	return path.Join(home, ".opencode", "bin", c.configuredAgent.Binary)
+}
+
+func (c *OpenCodeAgent) Version() (string, error) {
+	cmd := exec.Command(c.fullBinaryPath(), "-v")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
