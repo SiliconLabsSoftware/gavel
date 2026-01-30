@@ -34,11 +34,3 @@ func GetGrade(score int) (GavelGrade, error) {
 	}
 	return GavelGrade{}, fmt.Errorf("invalid score: %d", score)
 }
-
-func CreateScoringDescriptionPrompt() string {
-	prompt := "You are a grading assistant. You will be given a question, an expected answer, and an actual answer. Your task is to grade the actual answer on a scale from 1 to 10 based on how well it matches the expected answer. Use the following grading scale:\n\n"
-	for _, grade := range grades {
-		prompt += fmt.Sprintf("%d: %s\n", grade.Score, grade.Description)
-	}
-	return prompt
-}

@@ -41,24 +41,36 @@ func (t *QAndATest) Label() string {
 }
 
 func (t *QAndATest) Run(ctx *GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
+
+	// First perform the actual inference.
 	answer, err := ctx.AskQuestion(t.Prompt(), f)
 	if err != nil {
 		return nil, err
 	}
-	return ScoreResult(ctx.agent, t, answer, f)
+
+	// Then score the result.
+	return scoreResult(ctx.agent, t, answer, f)
 }
 
-func ScoreResult(agent agent.ActiveAgent, test AiTest, answer string, f *w_go.FeedbackStyle) (AiTestResult, error) {
-	f.Printf("%v Scoring the answer...\n", f.Emoji(w_go.EmojiScore))
+func createScoringDescriptionPrompt() string {
+	prompt := "You are a grading assistant. You will be given a question, an expected answer, and an actual answer. Your task is to grade the actual answer on a scale from 1 to 10 based on how well it matches the expected answer. Use the following grading scale:\n\n"
+	for _, grade := range grades {
+		prompt += fmt.Sprintf("%d: %s\n", grade.Score, grade.Description)
+	}
+	return prompt
+}
 
-	scoringPrompt := CreateScoringDescriptionPrompt()
+func scoreResult(agent agent.ActiveAgent, test AiTest, answer string, f *w_go.FeedbackStyle) (AiTestResult, error) {
+	f.Printf("%v Ask agent to score the answer...\n", f.Emoji(w_go.EmojiScore))
+
+	scoringPrompt := createScoringDescriptionPrompt()
 	fullPrompt := fmt.Sprintf("%s\n\nQuestion: %s\nExpected Answer: %s\nActual Answer: %s\n\nBased on the grading scale above, provide a score from 1 to 10 for the actual answer along with a brief explanation.\nThe last line of your answer should start with a string 'FINAL SCORE:' and then contain single number, that represents the score.", scoringPrompt, test.Prompt(), test.ExpectedAnswer(), answer)
 
 	scoreStr, err := agent.AskQuestion(fullPrompt, f)
 	if err != nil {
 		return nil, err
 	}
-	f.Printf("%v Scoring answer:\n %s\n", f.Emoji(w_go.EmojiScore), f.FormatAiContent(scoreStr, true))
+	f.Printf("%v Answer score from the agent:\n%s\n", f.Emoji(w_go.EmojiScore), f.FormatAiContent(scoreStr, true))
 
 	lines := strings.Split(scoreStr, "\n")
 	var finalScoreLine string
