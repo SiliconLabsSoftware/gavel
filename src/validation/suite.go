@@ -83,13 +83,13 @@ func CreateGavelContext(agentName string) (*GavelContext, error) {
 }
 
 // JSON loader for the suite
-func LoadSuite(filename string) (*Suite, error) {
+func LoadSuite(filename string) (Suite, error) {
 	buf, err := os.ReadFile(filename)
 	if err != nil {
 		return nil, err
 	}
 
-	var suite Suite
+	var suite RawJsonSuite
 	err = json.Unmarshal(buf, &suite)
 	if err != nil {
 		return nil, err
@@ -103,13 +103,9 @@ func RunSuiteFromFilename(context *GavelContext, filename string, f *w_go.Feedba
 	if err != nil {
 		return err
 	}
-	for i, test := range suite.Tests {
-		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, len(suite.Tests))
-		answer, err := context.AskQuestion(test.Prompt(), f)
-		if err != nil {
-			return err
-		}
-		err = ScoreResult(context, test, answer, f)
+	for i, test := range suite.Tests() {
+		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
+		err = test.Run(context, f)
 		if err != nil {
 			// Somethign was wrong
 			context.ReportErrorResult(test, err)

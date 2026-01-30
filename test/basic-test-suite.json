@@ -25,5 +25,18 @@
       "question": "What are the two roots of the equation x^2-5x+6=0?",
       "expected": "The roots are 2 and 3."
     }
+  ],
+  "project-directory": [
+    {
+      "label": "Hello World C",
+      "directory": "hello",
+      "question": "Can you correct this C program so that it compiles and prints 'Hello, World!' to the console?",
+      "expected": [
+        {
+          "file": "hello-world.c",
+          "changes": "It should call a function 'printf' instead of 'print', and it should include the correct header file <stdio.h>."
+        }
+      ]
+    }
   ]
 }

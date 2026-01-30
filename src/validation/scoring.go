@@ -37,7 +37,7 @@ func CreateScoringDescriptionPrompt() string {
 	return prompt
 }
 
-func ScoreResult(context *GavelContext, test AiTest, answer string, f *w_go.FeedbackStyle) error {
+func (context *GavelContext) ScoreResult(test AiTest, answer string, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Scoring the answer...\n", f.Emoji(w_go.EmojiScore))
 
 	scoringPrompt := CreateScoringDescriptionPrompt()

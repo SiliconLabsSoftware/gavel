@@ -4,7 +4,10 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 
 package validation
 
-import "silabs/gavel/agent"
+import (
+	"silabs/gavel/agent"
+	"silabs/wing/w_go"
+)
 
 type GavelContext struct {
 	agent     agent.ActiveAgent
@@ -13,9 +16,31 @@ type GavelContext struct {
 	numTests  int
 }
 
+// Raw JSON of a suite
+type RawJsonSuite struct {
+	QATests []QAndATest            `json:"q-and-a"`
+	DirTest []ProjectDirectoryTest `json:"project-directory"`
+}
+
+func (rjs *RawJsonSuite) TestCount() int {
+	return len(rjs.QATests) + len(rjs.DirTest)
+}
+
+func (rjs *RawJsonSuite) Tests() []AiTest {
+	var tests []AiTest
+	for i := range rjs.QATests {
+		tests = append(tests, &rjs.QATests[i])
+	}
+	for i := range rjs.DirTest {
+		tests = append(tests, &rjs.DirTest[i])
+	}
+	return tests
+}
+
 // Suite of tests. Simply a collection of tests.
-type Suite struct {
-	Tests []AiTest
+type Suite interface {
+	Tests() []AiTest
+	TestCount() int
 }
 
 // Indivitual test interface.
@@ -23,42 +48,5 @@ type AiTest interface {
 	Prompt() string
 	ExpectedAnswer() string
 	Label() string
-}
-
-// An individual test representing a simple question and answer. A pointer to this struct is an AiTest interface.
-type QAndATest struct {
-	testLabel      string
-	testPrompt     string
-	expectedOutput string
-}
-
-func (t *QAndATest) Prompt() string {
-	return t.testPrompt
-}
-
-func (t *QAndATest) ExpectedAnswer() string {
-	return t.expectedOutput
-}
-
-func (t *QAndATest) Label() string {
-	return t.testLabel
-}
-
-// A test represing a coding task. A pointer to this struct is an AiTest interface.
-type CodingTest struct {
-	testLabel      string
-	taskPrompt     string
-	expectedOutput string
-}
-
-func (t *CodingTest) Prompt() string {
-	return t.taskPrompt
-}
-
-func (t *CodingTest) ExpectedAnswer() string {
-	return t.expectedOutput
-}
-
-func (t *CodingTest) Label() string {
-	return t.testLabel
+	Run(ctx *GavelContext, f *w_go.FeedbackStyle) error
 }
