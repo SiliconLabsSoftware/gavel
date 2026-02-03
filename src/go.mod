@@ -1,6 +1,6 @@
 module silabs/gavel
 
-go 1.22.5
+go 1.25.6
 
 require (
 	github.com/spf13/cobra v1.10.2
