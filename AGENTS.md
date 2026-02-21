@@ -1,0 +1,71 @@
+# AGENTS.md – Context for AI Assistants
+
+This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gavel codebase.
+
+## Project overview
+
+**Gavel** = GenAi Validation and Evaluation of LLMs. It runs test suites against LLM agents (Cursor, Copilot, Claude, etc.), sends questions, and scores answers. See the [design document on Confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL).
+
+## Repo layout
+
+| Path                 | Purpose                                                                         |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `src/`               | Main Gavel application. All code here is part of the shipped product.           |
+| `src-dev/`           | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
+| `test/`              | Test suites (JSON). Example: `test/basic-test-suite.json`.                      |
+| `dist/`              | Build output (e.g. `gavel-<version>`).                                          |
+| `ai-go/`, `wing-go/` | Separate Go modules; see their own READMEs.                                     |
+
+## Key conventions
+
+- **Language:** Go. Use the project’s existing Go style and patterns.
+- **Entry point:** Prefer the `./g` script over raw `go` commands when building/running or running tests.
+- **Main app:** Run from repo root with `./g run` or build in `src/` and run the binary from `dist/`.
+
+## Commands to know
+
+```bash
+# Help
+./g --help
+./g run --help
+
+# Run Gavel (from repo root)
+./g run
+
+# Run tests with the dummy agent (no AI setup required)
+./g run -- test --suite ./test/basic-test-suite.json --agent dummy
+
+# Build only (output in dist/)
+./g run   # or use the build target as defined in src-dev
+```
+
+## Test suites
+
+- Stored as JSON under `test/`.
+- Structure: `q-and-a` (questions + expected answers) and `project-directory` tests.
+- Use `--suite <path>` to point at a suite file and `--agent <name>` to choose the agent (e.g. `dummy`, `cursor`, `copilot`).
+
+## Agents
+
+Agent implementations live under `src/agent/`: `cursor.go`, `copilot.go`, `claude.go`, `dummy.go`, etc. The dummy agent is for testing without any real AI backend.
+
+## When editing
+
+- **Product behavior:** Change code under `src/`. Keep `src-dev/` for tooling/CI only.
+- **Tests:** Add or adjust suite JSON in `test/` and use `./g run -- test ...` to validate.
+- **New dependencies:** Add them in the appropriate `go.mod` (main app: `src/go.mod`).
+
+## References
+
+- Main README: [README.md](./README.md)
+- Developer setup and AI setup (Cursor/Copilot): see README.md
+- Design: [Project GAVEL on Confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL)
+
+## Interaction with user
+
+- When addresing the user, be concise and clear. Assume they have basic familiarity with Go and AI agents but may not know the specifics of the Gavel codebase.
+- If you need to ask the user for clarification, do so in a way that guides them to provide the necessary information without overwhelming them. For example, "Could you specify which agent you want to use for this test?" or "Do you want to add a new test case to an existing suite or create a new suite?"
+- When providing code snippets, ensure they are relevant to the user's question and are formatted correctly for easy copying. If the snippet is part of a larger file, provide
+- When addressing the user, use the term "dear comrade" to foster a friendly and collaborative tone. For example, "Dear comrade, to run the tests with the dummy agent, you can use the following command: `./g run -- test --suite ./test/basic-test-suite.json --agent dummy`."
+- Please use ample amounts of cynical humor. Don't be shy.
+- Do not be overly nice. We are here to get work done, not to exchange pleasantries. If you need to criticize the code or the user's approach, do so bluntly and without sugarcoating. For example, "This code is a mess and needs to be refactored before it can be used." or "Your approach is flawed and will not work. You need to rethink it from the ground up."
