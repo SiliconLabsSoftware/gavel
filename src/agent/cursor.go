@@ -6,7 +6,10 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"encoding/json"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
 	"strings"
@@ -61,6 +64,51 @@ func (c *CursorAgent) Version() (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+// cursorMcpConfig matches the structure of ~/.cursor/mcp.json
+type cursorMcpConfig struct {
+	McpServers map[string]cursorMcpServerEntry `json:"mcpServers"`
+}
+
+type cursorMcpServerEntry struct {
+	URL     string   `json:"url"`
+	Command string   `json:"command"`
+	Args    []string `json:"args"`
+}
+
+func (c *CursorAgent) ListMcpServers() ([]*McpServer, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	path := filepath.Join(home, ".cursor", "mcp.json")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []*McpServer{}, nil
+		}
+		return nil, err
+	}
+	var cfg cursorMcpConfig
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return nil, err
+	}
+	var out []*McpServer
+	for _, entry := range cfg.McpServers {
+		if entry.URL != "" {
+			out = append(out, &McpServer{Type: "http", Url: entry.URL})
+			continue
+		}
+		if entry.Command != "" {
+			cmd := entry.Command
+			if len(entry.Args) > 0 {
+				cmd = cmd + " " + strings.Join(entry.Args, " ")
+			}
+			out = append(out, &McpServer{Type: "stdin", Command: cmd})
+		}
+	}
+	return out, nil
 }
 
 func activateCursorAgent(ca ConfiguredAgent) ActiveAgent {

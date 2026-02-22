@@ -6,6 +6,7 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"errors"
 	"os/exec"
 	"silabs/wing/w_go"
 	"strings"
@@ -63,6 +64,10 @@ func (c *CodexAgent) Version() (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+func (c *CodexAgent) ListMcpServers() ([]*McpServer, error) {
+	return nil, errors.New("Not implemented")
 }
 
 func activateCodexAgent(ca ConfiguredAgent) ActiveAgent {

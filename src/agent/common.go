@@ -71,6 +71,14 @@ var agents = map[string]ConfiguredAgent{
 	},
 }
 
+// McpServer represents an MCP (Model Context Protocol) server.
+// Type is "http" or "stdin". For "http", Url is set; for "stdin", Command is set.
+type McpServer struct {
+	Type    string // "http" or "stdin"
+	Url     string // for type "http"
+	Command string // for type "stdin"
+}
+
 type ActiveAgent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
@@ -78,6 +86,7 @@ type ActiveAgent interface {
 	Version() (string, error)
 	Setup(f *w_go.FeedbackStyle) error
 	ConfiguredAgent() ConfiguredAgent
+	ListMcpServers() ([]*McpServer, error)
 }
 
 func DefaultAgent() string {

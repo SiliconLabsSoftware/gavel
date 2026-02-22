@@ -6,6 +6,7 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"errors"
 	"os/exec"
 	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
@@ -61,6 +62,10 @@ func (c *CopilotAgent) Setup(f *w_go.FeedbackStyle) error {
 
 func (c *CopilotAgent) Name() string {
 	return c.name
+}
+
+func (c *CopilotAgent) ListMcpServers() ([]*McpServer, error) {
+	return nil, errors.New("Not implemented")
 }
 
 func activateCopilotAgent(ca ConfiguredAgent) ActiveAgent {
