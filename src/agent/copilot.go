@@ -6,11 +6,15 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
-	"errors"
+	"encoding/json"
+	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
+
 	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
-	"strings"
 )
 
 // This file contains Copilot integrations.
@@ -64,12 +68,115 @@ func (c *CopilotAgent) Name() string {
 	return c.name
 }
 
+// copilotMcpConfig matches ~/.copilot/mcp-config.json (see --additional-mcp-config and --config-dir in copilot CLI).
+type copilotMcpConfig struct {
+	Servers map[string]copilotMcpServerEntry `json:"servers"`
+}
+
+type copilotMcpServerEntry struct {
+	URL     string   `json:"url,omitempty"`
+	Command string   `json:"command,omitempty"`
+	Args    []string `json:"args,omitempty"`
+}
+
+func (c *CopilotAgent) copilotMcpPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".copilot", "mcp-config.json"), nil
+}
+
 func (c *CopilotAgent) ListMcpServers() ([]*McpServer, error) {
-	return nil, errors.New("Not implemented")
+	path, err := c.copilotMcpPath()
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []*McpServer{}, nil
+		}
+		return nil, err
+	}
+	var cfg copilotMcpConfig
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return nil, err
+	}
+	if cfg.Servers == nil {
+		return []*McpServer{}, nil
+	}
+	var out []*McpServer
+	for name, entry := range cfg.Servers {
+		if entry.URL != "" {
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL})
+			continue
+		}
+		if entry.Command != "" {
+			cmd := entry.Command
+			if len(entry.Args) > 0 {
+				cmd = cmd + " " + strings.Join(entry.Args, " ")
+			}
+			out = append(out, &McpServer{Name: name, Type: STDIN, Command: cmd})
+		}
+	}
+	return out, nil
 }
 
 func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
-	return errors.New("Not implemented")
+	key := name
+	if server.Name != "" {
+		key = server.Name
+	}
+	if key == "" {
+		return fmt.Errorf("MCP server name is required")
+	}
+	path, err := c.copilotMcpPath()
+	if err != nil {
+		return err
+	}
+	copilotDir := filepath.Dir(path)
+
+	var cfg copilotMcpConfig
+	data, err := os.ReadFile(path)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if err == nil {
+		if err := json.Unmarshal(data, &cfg); err != nil {
+			return err
+		}
+	}
+	if cfg.Servers == nil {
+		cfg.Servers = make(map[string]copilotMcpServerEntry)
+	}
+
+	var entry copilotMcpServerEntry
+	switch server.Type {
+	case HTTP:
+		entry = copilotMcpServerEntry{URL: server.Url}
+	case STDIN:
+		parts := strings.Fields(server.Command)
+		if len(parts) == 0 {
+			return fmt.Errorf("command is required for type %s", STDIN)
+		}
+		entry = copilotMcpServerEntry{Command: parts[0]}
+		if len(parts) > 1 {
+			entry.Args = parts[1:]
+		}
+	default:
+		return fmt.Errorf("unsupported MCP server type: %s", server.Type)
+	}
+	cfg.Servers[key] = entry
+
+	out, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(copilotDir, 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, out, 0644)
 }
 
 func activateCopilotAgent(ca ConfiguredAgent) ActiveAgent {
