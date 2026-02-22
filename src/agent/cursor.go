@@ -97,7 +97,7 @@ func (c *CursorAgent) ListMcpServers() ([]*McpServer, error) {
 	var out []*McpServer
 	for _, entry := range cfg.McpServers {
 		if entry.URL != "" {
-			out = append(out, &McpServer{Type: "http", Url: entry.URL})
+			out = append(out, &McpServer{Type: HTTP, Url: entry.URL})
 			continue
 		}
 		if entry.Command != "" {
@@ -105,7 +105,7 @@ func (c *CursorAgent) ListMcpServers() ([]*McpServer, error) {
 			if len(entry.Args) > 0 {
 				cmd = cmd + " " + strings.Join(entry.Args, " ")
 			}
-			out = append(out, &McpServer{Type: "stdin", Command: cmd})
+			out = append(out, &McpServer{Type: STDIN, Command: cmd})
 		}
 	}
 	return out, nil

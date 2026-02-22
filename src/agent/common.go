@@ -71,12 +71,20 @@ var agents = map[string]ConfiguredAgent{
 	},
 }
 
+// McpServerType is the transport type of an MCP server.
+type McpServerType string
+
+const (
+	HTTP  McpServerType = "http"
+	STDIN McpServerType = "stdin"
+)
+
 // McpServer represents an MCP (Model Context Protocol) server.
-// Type is "http" or "stdin". For "http", Url is set; for "stdin", Command is set.
+// Type is HTTP or STDIN. For HTTP, Url is set; for STDIN, Command is set.
 type McpServer struct {
-	Type    string // "http" or "stdin"
-	Url     string // for type "http"
-	Command string // for type "stdin"
+	Type    McpServerType
+	Url     string // for type HTTP
+	Command string // for type STDIN
 }
 
 type ActiveAgent interface {
