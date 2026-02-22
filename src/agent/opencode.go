@@ -79,6 +79,10 @@ func (c *OpenCodeAgent) ListMcpServers() ([]*McpServer, error) {
 	return nil, errors.New("Not implemented")
 }
 
+func (c *OpenCodeAgent) AddMcpServer(name string, server *McpServer) error {
+	return errors.New("Not implemented")
+}
+
 func activateOpenCodeAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &OpenCodeAgent{
 		name:            "Open Code",

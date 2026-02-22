@@ -68,6 +68,10 @@ func (c *CopilotAgent) ListMcpServers() ([]*McpServer, error) {
 	return nil, errors.New("Not implemented")
 }
 
+func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
+	return errors.New("Not implemented")
+}
+
 func activateCopilotAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CopilotAgent{
 		name:            "Github Copilot",

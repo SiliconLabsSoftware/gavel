@@ -52,6 +52,10 @@ func (d *DummyAgent) ListMcpServers() ([]*McpServer, error) {
 	return nil, fmt.Errorf("Not implemented")
 }
 
+func (d *DummyAgent) AddMcpServer(name string, server *McpServer) error {
+	return fmt.Errorf("Not implemented")
+}
+
 func activateDummyAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &DummyAgent{
 		name:            "Village idiot",

@@ -25,15 +25,15 @@ var mcpListCmd = &cobra.Command{
 			return
 		}
 		fmt.Printf("%v MCP servers for %s:\n", _e(w_go.EmojiMagnifierRight), selectedAgent)
-		for i, s := range servers {
-			fmt.Printf("  %v [%d] type=%s", _e(w_go.EmojiSubtree), i+1, s.Type)
+		for _, s := range servers {
+			fmt.Printf("  %v %s\n", _e(w_go.EmojiPointRight), s.Name)
+			fmt.Printf("    %v type: %s\n", _e(w_go.EmojiSubtree), s.Type)
 			if s.Type == agent.HTTP && s.Url != "" {
-				fmt.Printf(" url=%s", s.Url)
+				fmt.Printf("    %v url: %s\n", _e(w_go.EmojiSubtree), s.Url)
 			}
 			if s.Type == agent.STDIN && s.Command != "" {
-				fmt.Printf(" command=%s", s.Command)
+				fmt.Printf("    %v command: %s\n", _e(w_go.EmojiSubtree), s.Command)
 			}
-			fmt.Println()
 		}
 	},
 }
