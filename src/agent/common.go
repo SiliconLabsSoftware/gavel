@@ -71,6 +71,22 @@ var agents = map[string]ConfiguredAgent{
 	},
 }
 
+// McpServerType is the transport type of an MCP server.
+type McpServerType string
+
+const (
+	HTTP  McpServerType = "http"
+	STDIN McpServerType = "stdin"
+)
+
+// McpServer represents an MCP (Model Context Protocol) server.
+// Type is HTTP or STDIN. For HTTP, Url is set; for STDIN, Command is set.
+type McpServer struct {
+	Type    McpServerType
+	Url     string // for type HTTP
+	Command string // for type STDIN
+}
+
 type ActiveAgent interface {
 	Name() string
 	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
@@ -78,6 +94,7 @@ type ActiveAgent interface {
 	Version() (string, error)
 	Setup(f *w_go.FeedbackStyle) error
 	ConfiguredAgent() ConfiguredAgent
+	ListMcpServers() ([]*McpServer, error)
 }
 
 func DefaultAgent() string {

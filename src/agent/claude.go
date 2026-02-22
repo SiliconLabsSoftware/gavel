@@ -6,6 +6,7 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"errors"
 	"os/exec"
 	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
@@ -50,6 +51,10 @@ func (c *ClaudeAgent) Version() (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+func (c *ClaudeAgent) ListMcpServers() ([]*McpServer, error) {
+	return nil, errors.New("Not implemented")
 }
 
 func activateClaudeAgent(ca ConfiguredAgent) ActiveAgent {

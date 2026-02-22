@@ -6,6 +6,7 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path"
@@ -72,6 +73,10 @@ func (c *OpenCodeAgent) Version() (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+func (c *OpenCodeAgent) ListMcpServers() ([]*McpServer, error) {
+	return nil, errors.New("Not implemented")
 }
 
 func activateOpenCodeAgent(ca ConfiguredAgent) ActiveAgent {

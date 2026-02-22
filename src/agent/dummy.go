@@ -48,6 +48,10 @@ func (c *DummyAgent) Setup(f *w_go.FeedbackStyle) error {
 	return nil
 }
 
+func (d *DummyAgent) ListMcpServers() ([]*McpServer, error) {
+	return nil, fmt.Errorf("Not implemented")
+}
+
 func activateDummyAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &DummyAgent{
 		name:            "Village idiot",
