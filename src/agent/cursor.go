@@ -7,6 +7,7 @@ package agent
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -95,9 +96,9 @@ func (c *CursorAgent) ListMcpServers() ([]*McpServer, error) {
 		return nil, err
 	}
 	var out []*McpServer
-	for _, entry := range cfg.McpServers {
+	for name, entry := range cfg.McpServers {
 		if entry.URL != "" {
-			out = append(out, &McpServer{Type: HTTP, Url: entry.URL})
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL})
 			continue
 		}
 		if entry.Command != "" {
@@ -105,10 +106,60 @@ func (c *CursorAgent) ListMcpServers() ([]*McpServer, error) {
 			if len(entry.Args) > 0 {
 				cmd = cmd + " " + strings.Join(entry.Args, " ")
 			}
-			out = append(out, &McpServer{Type: STDIN, Command: cmd})
+			out = append(out, &McpServer{Name: name, Type: STDIN, Command: cmd})
 		}
 	}
 	return out, nil
+}
+
+func (c *CursorAgent) AddMcpServer(name string, server *McpServer) error {
+	key := name
+	if server.Name != "" {
+		key = server.Name
+	}
+	if key == "" {
+		return fmt.Errorf("MCP server name is required")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	cursorDir := filepath.Join(home, ".cursor")
+	path := filepath.Join(cursorDir, "mcp.json")
+
+	var cfg cursorMcpConfig
+	data, err := os.ReadFile(path)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if err == nil {
+		if err := json.Unmarshal(data, &cfg); err != nil {
+			return err
+		}
+	}
+	if cfg.McpServers == nil {
+		cfg.McpServers = make(map[string]cursorMcpServerEntry)
+	}
+
+	var entry cursorMcpServerEntry
+	switch server.Type {
+	case HTTP:
+		entry = cursorMcpServerEntry{URL: server.Url}
+	case STDIN:
+		entry = cursorMcpServerEntry{Command: server.Command}
+	default:
+		return fmt.Errorf("unsupported MCP server type: %s", server.Type)
+	}
+	cfg.McpServers[key] = entry
+
+	out, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(cursorDir, 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, out, 0644)
 }
 
 func activateCursorAgent(ca ConfiguredAgent) ActiveAgent {

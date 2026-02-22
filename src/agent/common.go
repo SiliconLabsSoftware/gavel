@@ -81,7 +81,9 @@ const (
 
 // McpServer represents an MCP (Model Context Protocol) server.
 // Type is HTTP or STDIN. For HTTP, Url is set; for STDIN, Command is set.
+// Name is the key in the agent's mcp config (e.g. in Cursor's mcp.json).
 type McpServer struct {
+	Name    string
 	Type    McpServerType
 	Url     string // for type HTTP
 	Command string // for type STDIN
@@ -95,6 +97,7 @@ type ActiveAgent interface {
 	Setup(f *w_go.FeedbackStyle) error
 	ConfiguredAgent() ConfiguredAgent
 	ListMcpServers() ([]*McpServer, error)
+	AddMcpServer(name string, server *McpServer) error
 }
 
 func DefaultAgent() string {

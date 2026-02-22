@@ -57,6 +57,10 @@ func (c *ClaudeAgent) ListMcpServers() ([]*McpServer, error) {
 	return nil, errors.New("Not implemented")
 }
 
+func (c *ClaudeAgent) AddMcpServer(name string, server *McpServer) error {
+	return errors.New("Not implemented")
+}
+
 func activateClaudeAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &ClaudeAgent{
 		name:            "Claude",

@@ -70,6 +70,10 @@ func (c *CodexAgent) ListMcpServers() ([]*McpServer, error) {
 	return nil, errors.New("Not implemented")
 }
 
+func (c *CodexAgent) AddMcpServer(name string, server *McpServer) error {
+	return errors.New("Not implemented")
+}
+
 func activateCodexAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CodexAgent{
 		name:            "Codex",
