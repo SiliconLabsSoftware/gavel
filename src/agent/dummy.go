@@ -6,8 +6,11 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/rand"
+	"os"
+	"path/filepath"
 	"silabs/wing/w_go"
 	"strings"
 )
@@ -48,12 +51,105 @@ func (c *DummyAgent) Setup(f *w_go.FeedbackStyle) error {
 	return nil
 }
 
+// villageIdiotMcpConfig matches the structure of ~/.villageidiot/mcp.json (same format as ~/.cursor/mcp.json).
+type villageIdiotMcpConfig struct {
+	McpServers map[string]villageIdiotMcpServerEntry `json:"mcpServers"`
+}
+
+type villageIdiotMcpServerEntry struct {
+	URL     string   `json:"url"`
+	Command string   `json:"command"`
+	Args    []string `json:"args"`
+}
+
+func villageIdiotMcpPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".villageidiot", "mcp.json"), nil
+}
+
 func (d *DummyAgent) ListMcpServers() ([]*McpServer, error) {
-	return nil, fmt.Errorf("Not implemented")
+	path, err := villageIdiotMcpPath()
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []*McpServer{}, nil
+		}
+		return nil, err
+	}
+	var cfg villageIdiotMcpConfig
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return nil, err
+	}
+	var out []*McpServer
+	for name, entry := range cfg.McpServers {
+		if entry.URL != "" {
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL})
+			continue
+		}
+		if entry.Command != "" {
+			cmd := entry.Command
+			if len(entry.Args) > 0 {
+				cmd = cmd + " " + strings.Join(entry.Args, " ")
+			}
+			out = append(out, &McpServer{Name: name, Type: STDIN, Command: cmd})
+		}
+	}
+	return out, nil
 }
 
 func (d *DummyAgent) AddMcpServer(name string, server *McpServer) error {
-	return fmt.Errorf("Not implemented")
+	key := name
+	if server.Name != "" {
+		key = server.Name
+	}
+	if key == "" {
+		return fmt.Errorf("MCP server name is required")
+	}
+	path, err := villageIdiotMcpPath()
+	if err != nil {
+		return err
+	}
+	dir := filepath.Dir(path)
+
+	var cfg villageIdiotMcpConfig
+	data, err := os.ReadFile(path)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if err == nil {
+		if err := json.Unmarshal(data, &cfg); err != nil {
+			return err
+		}
+	}
+	if cfg.McpServers == nil {
+		cfg.McpServers = make(map[string]villageIdiotMcpServerEntry)
+	}
+
+	var entry villageIdiotMcpServerEntry
+	switch server.Type {
+	case HTTP:
+		entry = villageIdiotMcpServerEntry{URL: server.Url}
+	case STDIN:
+		entry = villageIdiotMcpServerEntry{Command: server.Command}
+	default:
+		return fmt.Errorf("unsupported MCP server type: %s", server.Type)
+	}
+	cfg.McpServers[key] = entry
+
+	out, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, out, 0644)
 }
 
 func activateDummyAgent(ca ConfiguredAgent) ActiveAgent {
