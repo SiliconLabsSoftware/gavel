@@ -6,10 +6,12 @@ Author: timotej.ecimovic@silabs.com
 package agent
 
 import (
-	"errors"
+	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path"
+	"path/filepath"
 	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
 	"strings"
@@ -75,12 +77,135 @@ func (c *OpenCodeAgent) Version() (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
+// opencodeConfigPath returns the global OpenCode config path (~/.config/opencode/opencode.json).
+func opencodeConfigPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".config", "opencode", "opencode.json"), nil
+}
+
 func (c *OpenCodeAgent) ListMcpServers() ([]*McpServer, error) {
-	return nil, errors.New("Not implemented")
+	path, err := opencodeConfigPath()
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []*McpServer{}, nil
+		}
+		return nil, err
+	}
+	var root map[string]interface{}
+	if err := json.Unmarshal(data, &root); err != nil {
+		return nil, err
+	}
+	mcpVal, ok := root["mcp"]
+	if !ok || mcpVal == nil {
+		return []*McpServer{}, nil
+	}
+	mcpMap, ok := mcpVal.(map[string]interface{})
+	if !ok {
+		return []*McpServer{}, nil
+	}
+	var out []*McpServer
+	for name, entryVal := range mcpMap {
+		entry, ok := entryVal.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		typ, _ := entry["type"].(string)
+		switch typ {
+		case "remote":
+			if url, _ := entry["url"].(string); url != "" {
+				out = append(out, &McpServer{Name: name, Type: HTTP, Url: url})
+			}
+		case "local":
+			cmdVal := entry["command"]
+			if arr, ok := cmdVal.([]interface{}); ok && len(arr) > 0 {
+				parts := make([]string, 0, len(arr))
+				for _, v := range arr {
+					if s, ok := v.(string); ok {
+						parts = append(parts, s)
+					}
+				}
+				if len(parts) > 0 {
+					out = append(out, &McpServer{Name: name, Type: STDIN, Command: strings.Join(parts, " ")})
+				}
+			}
+		}
+	}
+	return out, nil
 }
 
 func (c *OpenCodeAgent) AddMcpServer(name string, server *McpServer) error {
-	return errors.New("Not implemented")
+	key := name
+	if server.Name != "" {
+		key = server.Name
+	}
+	if key == "" {
+		return fmt.Errorf("MCP server name is required")
+	}
+	path, err := opencodeConfigPath()
+	if err != nil {
+		return err
+	}
+	dir := filepath.Dir(path)
+
+	var root map[string]interface{}
+	data, err := os.ReadFile(path)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if err == nil {
+		if err := json.Unmarshal(data, &root); err != nil {
+			return err
+		}
+	}
+	if root == nil {
+		root = make(map[string]interface{})
+	}
+	mcpVal, _ := root["mcp"]
+	mcpMap, _ := mcpVal.(map[string]interface{})
+	if mcpMap == nil {
+		mcpMap = make(map[string]interface{})
+		root["mcp"] = mcpMap
+	}
+
+	var entry map[string]interface{}
+	switch server.Type {
+	case HTTP:
+		entry = map[string]interface{}{
+			"type":    "remote",
+			"url":     server.Url,
+			"enabled": true,
+		}
+	case STDIN:
+		cmd := strings.TrimSpace(server.Command)
+		if cmd == "" {
+			return fmt.Errorf("MCP server command is required for stdin type")
+		}
+		parts := strings.Split(cmd, " ")
+		entry = map[string]interface{}{
+			"type":    "local",
+			"command": parts,
+			"enabled": true,
+		}
+	default:
+		return fmt.Errorf("unsupported MCP server type: %s", server.Type)
+	}
+	mcpMap[key] = entry
+
+	out, err := json.MarshalIndent(root, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, out, 0644)
 }
 
 func activateOpenCodeAgent(ca ConfiguredAgent) ActiveAgent {
