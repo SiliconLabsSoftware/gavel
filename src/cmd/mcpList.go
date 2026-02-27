@@ -34,6 +34,10 @@ var mcpListCmd = &cobra.Command{
 			if s.Type == agent.STDIN && s.Command != "" {
 				fmt.Printf("    %v command: %s\n", _e(w_go.EmojiSubtree), s.Command)
 			}
+			if s.ApiToken != "" {
+				masked := s.ApiToken[:4] + "..." + s.ApiToken[len(s.ApiToken)-4:]
+				fmt.Printf("    %v api-token: %s\n", _e(w_go.EmojiSubtree), masked)
+			}
 		}
 	},
 }

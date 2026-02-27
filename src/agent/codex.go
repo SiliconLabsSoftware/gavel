@@ -110,7 +110,17 @@ func (c *CodexAgent) ListMcpServers() ([]*McpServer, error) {
 			continue
 		}
 		if url, _ := entry["url"].(string); url != "" {
-			out = append(out, &McpServer{Name: name, Type: HTTP, Url: url})
+			s := &McpServer{Name: name, Type: HTTP, Url: url}
+			if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
+				flat := make(map[string]string, len(hdrs))
+				for k, v := range hdrs {
+					if sv, ok := v.(string); ok {
+						flat[k] = sv
+					}
+				}
+				s.ApiToken = bearerTokenFromHeaders(flat)
+			}
+			out = append(out, s)
 			continue
 		}
 		if cmd, _ := entry["command"].(string); cmd != "" {
@@ -171,6 +181,9 @@ func (c *CodexAgent) AddMcpServer(name string, server *McpServer) error {
 	case HTTP:
 		entry = map[string]interface{}{
 			"url": server.Url,
+		}
+		if h := bearerHeaders(server.ApiToken); h != nil {
+			entry["headers"] = h
 		}
 	case STDIN:
 		cmd := strings.TrimSpace(server.Command)

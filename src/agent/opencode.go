@@ -120,7 +120,17 @@ func (c *OpenCodeAgent) ListMcpServers() ([]*McpServer, error) {
 		switch typ {
 		case "remote":
 			if url, _ := entry["url"].(string); url != "" {
-				out = append(out, &McpServer{Name: name, Type: HTTP, Url: url})
+				s := &McpServer{Name: name, Type: HTTP, Url: url}
+				if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
+					flat := make(map[string]string, len(hdrs))
+					for k, v := range hdrs {
+						if sv, ok := v.(string); ok {
+							flat[k] = sv
+						}
+					}
+					s.ApiToken = bearerTokenFromHeaders(flat)
+				}
+				out = append(out, s)
 			}
 		case "local":
 			cmdVal := entry["command"]
@@ -181,6 +191,9 @@ func (c *OpenCodeAgent) AddMcpServer(name string, server *McpServer) error {
 			"type":    "remote",
 			"url":     server.Url,
 			"enabled": true,
+		}
+		if h := bearerHeaders(server.ApiToken); h != nil {
+			entry["headers"] = h
 		}
 	case STDIN:
 		cmd := strings.TrimSpace(server.Command)

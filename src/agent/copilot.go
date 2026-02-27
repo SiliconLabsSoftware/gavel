@@ -74,9 +74,10 @@ type copilotMcpConfig struct {
 }
 
 type copilotMcpServerEntry struct {
-	URL     string   `json:"url,omitempty"`
-	Command string   `json:"command,omitempty"`
-	Args    []string `json:"args,omitempty"`
+	URL     string            `json:"url,omitempty"`
+	Command string            `json:"command,omitempty"`
+	Args    []string          `json:"args,omitempty"`
+	Headers map[string]string `json:"headers,omitempty"`
 }
 
 func (c *CopilotAgent) copilotMcpPath() (string, error) {
@@ -109,7 +110,7 @@ func (c *CopilotAgent) ListMcpServers() ([]*McpServer, error) {
 	var out []*McpServer
 	for name, entry := range cfg.Servers {
 		if entry.URL != "" {
-			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL})
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, ApiToken: bearerTokenFromHeaders(entry.Headers)})
 			continue
 		}
 		if entry.Command != "" {
@@ -154,7 +155,7 @@ func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
 	var entry copilotMcpServerEntry
 	switch server.Type {
 	case HTTP:
-		entry = copilotMcpServerEntry{URL: server.Url}
+		entry = copilotMcpServerEntry{URL: server.Url, Headers: bearerHeaders(server.ApiToken)}
 	case STDIN:
 		parts := strings.Fields(server.Command)
 		if len(parts) == 0 {
