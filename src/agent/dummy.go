@@ -57,9 +57,10 @@ type villageIdiotMcpConfig struct {
 }
 
 type villageIdiotMcpServerEntry struct {
-	URL     string   `json:"url"`
-	Command string   `json:"command"`
-	Args    []string `json:"args"`
+	URL     string            `json:"url"`
+	Command string            `json:"command"`
+	Args    []string          `json:"args"`
+	Headers map[string]string `json:"headers,omitempty"`
 }
 
 func villageIdiotMcpPath() (string, error) {
@@ -89,7 +90,7 @@ func (d *DummyAgent) ListMcpServers() ([]*McpServer, error) {
 	var out []*McpServer
 	for name, entry := range cfg.McpServers {
 		if entry.URL != "" {
-			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL})
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, ApiToken: bearerTokenFromHeaders(entry.Headers)})
 			continue
 		}
 		if entry.Command != "" {
@@ -134,7 +135,7 @@ func (d *DummyAgent) AddMcpServer(name string, server *McpServer) error {
 	var entry villageIdiotMcpServerEntry
 	switch server.Type {
 	case HTTP:
-		entry = villageIdiotMcpServerEntry{URL: server.Url}
+		entry = villageIdiotMcpServerEntry{URL: server.Url, Headers: bearerHeaders(server.ApiToken)}
 	case STDIN:
 		entry = villageIdiotMcpServerEntry{Command: server.Command}
 	default:

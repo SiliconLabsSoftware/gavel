@@ -24,6 +24,8 @@ var mcpAddCmd = &cobra.Command{
 		cobra.CheckErr(err)
 		command, err := cmd.Flags().GetString(ArgMcpCommand)
 		cobra.CheckErr(err)
+		apiToken, err := cmd.Flags().GetString(ArgMcpApiToken)
+		cobra.CheckErr(err)
 
 		if name == "" {
 			cobra.CheckErr(fmt.Errorf("--%s is required", ArgMcpName))
@@ -47,10 +49,11 @@ var mcpAddCmd = &cobra.Command{
 		active, err := agent.ActivateAgent(selectedAgent)
 		cobra.CheckErr(err)
 		server := &agent.McpServer{
-			Name:    name,
-			Type:    mcpType,
-			Url:     url,
-			Command: command,
+			Name:     name,
+			Type:     mcpType,
+			Url:      url,
+			Command:  command,
+			ApiToken: apiToken,
 		}
 		err = active.AddMcpServer(name, server)
 		cobra.CheckErr(err)
@@ -64,6 +67,7 @@ func init() {
 	mcpAddCmd.Flags().String(ArgMcpType, "", "Transport type: http or stdin")
 	mcpAddCmd.Flags().String(ArgMcpUrl, "", "URL for type=http")
 	mcpAddCmd.Flags().String(ArgMcpCommand, "", "Command for type=stdin")
+	mcpAddCmd.Flags().String(ArgMcpApiToken, "", "API token sent as Bearer auth header (HTTP only)")
 	mcpAddCmd.MarkFlagRequired(ArgMcpName)
 	mcpAddCmd.MarkFlagRequired(ArgMcpType)
 }

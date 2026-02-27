@@ -83,10 +83,30 @@ const (
 // Type is HTTP or STDIN. For HTTP, Url is set; for STDIN, Command is set.
 // Name is the key in the agent's mcp config (e.g. in Cursor's mcp.json).
 type McpServer struct {
-	Name    string
-	Type    McpServerType
-	Url     string // for type HTTP
-	Command string // for type STDIN
+	Name     string
+	Type     McpServerType
+	Url      string // for type HTTP
+	Command  string // for type STDIN
+	ApiToken string // if set, sent as "Authorization: Bearer <token>" header for HTTP servers
+}
+
+// bearerTokenFromHeaders extracts a Bearer token from an Authorization header.
+func bearerTokenFromHeaders(headers map[string]string) string {
+	if auth, ok := headers["Authorization"]; ok {
+		const prefix = "Bearer "
+		if len(auth) > len(prefix) && auth[:len(prefix)] == prefix {
+			return auth[len(prefix):]
+		}
+	}
+	return ""
+}
+
+// bearerHeaders returns a headers map with the Authorization Bearer header, or nil.
+func bearerHeaders(token string) map[string]string {
+	if token == "" {
+		return nil
+	}
+	return map[string]string{"Authorization": "Bearer " + token}
 }
 
 type ActiveAgent interface {
