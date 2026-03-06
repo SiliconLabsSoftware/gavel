@@ -50,7 +50,7 @@ func (ctx *GavelContextImplementation) ReportErrorResult(test AiTest, err error)
 func (ctx *GavelContextImplementation) Version() (string, error) {
 	ver, err := ctx.agent.Version()
 	if err != nil {
-		return "", err
+		return ver, err
 	}
 	return ctx.agent.Name() + " version: " + ver, nil
 }
@@ -60,7 +60,7 @@ func (ctx *GavelContextImplementation) RunTaskInADirectory(task string, director
 
 	answer, err := ctx.agent.RunTaskInADirectory(task, directory, f)
 	if err != nil {
-		return "", err
+		return answer, err
 	}
 	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer, true))
 	return answer, nil
@@ -71,7 +71,7 @@ func (ctx *GavelContextImplementation) AskQuestion(prompt string, f *w_go.Feedba
 
 	answer, err := ctx.agent.AskQuestion(prompt, f)
 	if err != nil {
-		return "", err
+		return answer, err
 	}
 	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer, true))
 	return answer, nil
