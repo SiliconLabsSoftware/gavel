@@ -99,7 +99,7 @@ func (c *CursorAgent) ListMcpServers() ([]*McpServer, error) {
 	var out []*McpServer
 	for name, entry := range cfg.McpServers {
 		if entry.URL != "" {
-			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, ApiToken: bearerTokenFromHeaders(entry.Headers)})
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, HttpHeaders: httpHeadersFromMap(entry.Headers)})
 			continue
 		}
 		if entry.Command != "" {
@@ -145,7 +145,7 @@ func (c *CursorAgent) AddMcpServer(name string, server *McpServer) error {
 	var entry cursorMcpServerEntry
 	switch server.Type {
 	case HTTP:
-		entry = cursorMcpServerEntry{URL: server.Url, Headers: bearerHeaders(server.ApiToken)}
+		entry = cursorMcpServerEntry{URL: server.Url, Headers: httpHeadersToMap(server.HttpHeaders)}
 	case STDIN:
 		entry = cursorMcpServerEntry{Command: server.Command}
 	default:
