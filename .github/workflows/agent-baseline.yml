@@ -40,3 +40,6 @@ jobs:
 
       - name: Verify basic inference with ${{ matrix.agent }}
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Give me a one-sentence summary of War and Peace, shorter than 100 words."
+
+      - name: Install slt, which is how we get MCP servers.
+        run: ./gavel slt install
