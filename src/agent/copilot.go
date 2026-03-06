@@ -73,7 +73,9 @@ type copilotMcpConfig struct {
 }
 
 type copilotMcpServerEntry struct {
+	Type    string            `json:"type,omitempty"`
 	URL     string            `json:"url,omitempty"`
+	Tools   string            `json:"tools,omitempty"`
 	Command string            `json:"command,omitempty"`
 	Args    []string          `json:"args,omitempty"`
 	Headers map[string]string `json:"headers,omitempty"`
@@ -154,7 +156,7 @@ func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
 	var entry copilotMcpServerEntry
 	switch server.Type {
 	case HTTP:
-		entry = copilotMcpServerEntry{URL: server.Url, Headers: httpHeadersToMap(server.HttpHeaders)}
+		entry = copilotMcpServerEntry{Type: "http", URL: server.Url, Tools: "*", Headers: httpHeadersToMap(server.HttpHeaders)}
 	case STDIN:
 		parts := strings.Fields(server.Command)
 		if len(parts) == 0 {
