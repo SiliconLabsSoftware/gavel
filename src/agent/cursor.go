@@ -44,10 +44,9 @@ func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.Feed
 	}
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", err
+		return string(out), err
 	}
-	answer := string(out)
-	return answer, nil
+	return string(out), nil
 }
 
 func (c *CursorAgent) Name() string {

@@ -41,10 +41,9 @@ func (c *CodexAgent) infer(prompt string, workingDir string, f *w_go.FeedbackSty
 	}
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", err
+		return string(out), err
 	}
-	answer := string(out)
-	return answer, nil
+	return string(out), nil
 }
 
 func (c *CodexAgent) Name() string {

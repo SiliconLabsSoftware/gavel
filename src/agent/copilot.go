@@ -45,10 +45,9 @@ func (c *CopilotAgent) infer(prompt string, workingDirectory string, f *w_go.Fee
 	}
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", err
+		return string(out), err
 	}
-	answer := string(out)
-	return answer, nil
+	return string(out), nil
 }
 
 func (c *CopilotAgent) Version() (string, error) {
