@@ -39,7 +39,7 @@ func (c *CopilotAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string
 }
 
 func (c *CopilotAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, "--yolo", "-p", prompt)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
