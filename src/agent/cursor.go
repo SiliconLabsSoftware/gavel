@@ -38,8 +38,8 @@ func (c *CursorAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string,
 }
 
 func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
-	// We pass in --yolo, which assumes automatic trust. Hm....
-	cmd := exec.Command(c.configuredAgent.Binary, "--yolo", "-p", prompt)
+	// We pass in --trust which automatically trusts this directory.
+	cmd := exec.Command(c.configuredAgent.Binary, "--trust", "-p", prompt)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
