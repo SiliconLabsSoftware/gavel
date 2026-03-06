@@ -8,7 +8,7 @@ on:
 
 jobs:
   agent-baseline:
-    runs-on: ubuntu-latest
+    runs-on: silabs-internal
     env:
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
