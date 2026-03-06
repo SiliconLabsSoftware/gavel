@@ -1,0 +1,36 @@
+name: Agent Baseline
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+
+jobs:
+  agent-baseline:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        agent: [cursor, copilot]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: 'true'
+          token: ${{ secrets.PAT_TOKEN }}
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.6'
+          cache-dependency-path: |
+            src/go.sum
+            src-dev/go.sum
+
+      - name: Build gavel
+        run: ./g build
+
+      - name: Setup ${{ matrix.agent }} agent
+        run: src/gavel agent setup -a ${{ matrix.agent }}
+
+      - name: Verify ${{ matrix.agent }} agent
+        run: src/gavel agent version -a ${{ matrix.agent }}
