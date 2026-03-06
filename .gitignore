@@ -1,5 +1,7 @@
 .cursor/
 dist/
+gavel
+gavel.exe
 src/gavel
 src/gavel.exe
 src-dev/gavel-dev

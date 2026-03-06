@@ -30,7 +30,7 @@ jobs:
         run: ./g build
 
       - name: Setup ${{ matrix.agent }} agent
-        run: src/gavel agent setup -a ${{ matrix.agent }}
+        run: ./gavel agent setup -a ${{ matrix.agent }}
 
       - name: Verify ${{ matrix.agent }} agent
-        run: src/gavel agent version -a ${{ matrix.agent }}
+        run: ./gavel agent version -a ${{ matrix.agent }}
