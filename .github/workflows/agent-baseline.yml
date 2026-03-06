@@ -43,7 +43,7 @@ jobs:
         run: ./gavel agent version -a ${{ matrix.agent }}
 
       - name: Add the mcp.silabs.com server.
-        run: ./gavel mcp add -a ${{ matrix.agent }} --name silabs-mcp-com --type http --url https://mcp.silabs.com/mcp  --http-header x-origin-app:gavel-ci --api-token $${{ secrets.MCP_SILABS_TOKEN }}
+        run: ./gavel mcp add -a ${{ matrix.agent }} --name silabs-mcp-com --type http --url https://mcp.silabs.com/mcp  --http-header x-origin-app:gavel-ci --api-token ${{ secrets.MCP_SILABS_TOKEN }}
 
       - name: Double check MCP configuration.
         run: ./gavel mcp list -a ${{ matrix.agent }}
