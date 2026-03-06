@@ -117,7 +117,7 @@ func (c *CodexAgent) ListMcpServers() ([]*McpServer, error) {
 						flat[k] = sv
 					}
 				}
-				s.ApiToken = bearerTokenFromHeaders(flat)
+				s.HttpHeaders = httpHeadersFromMap(flat)
 			}
 			out = append(out, s)
 			continue
@@ -181,7 +181,7 @@ func (c *CodexAgent) AddMcpServer(name string, server *McpServer) error {
 		entry = map[string]interface{}{
 			"url": server.Url,
 		}
-		if h := bearerHeaders(server.ApiToken); h != nil {
+		if h := httpHeadersToMap(server.HttpHeaders); h != nil {
 			entry["headers"] = h
 		}
 	case STDIN:

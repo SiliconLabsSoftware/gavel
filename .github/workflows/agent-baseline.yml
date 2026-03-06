@@ -8,7 +8,7 @@ on:
 
 jobs:
   agent-baseline:
-    runs-on: ubuntu-latest
+    runs-on: silabs-internal
     env:
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
@@ -29,6 +29,10 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
+      - name: Add ~/.local/bin to PATH
+        run: |
+          echo "${HOME}/.local/bin" >> $GITHUB_PATH
+
       - name: Build gavel
         run: ./g build
 
@@ -38,5 +42,17 @@ jobs:
       - name: Verify ${{ matrix.agent }} agent
         run: ./gavel agent version -a ${{ matrix.agent }}
 
+      - name: Let's just check simple resolution.
+        run: curl https://mcp.silabs.com/mcp
+
+      - name: Add the mcp.silabs.com server.
+        run: ./gavel mcp add -a ${{ matrix.agent }} --name mcp-silabs-com --type http --url https://mcp.silabs.com/mcp  --http-header x-origin-app:gavel-ci --api-token ${{ secrets.MCP_SILABS_TOKEN }}
+
+      - name: Double check MCP configuration.
+        run: ./gavel mcp list -a ${{ matrix.agent }}
+
       - name: Verify basic inference with ${{ matrix.agent }}
-        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Give me a one-sentence summary of War and Peace, shorter than 100 words."
+        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what is available on the mcp-silabs-com MCP server?"
+
+      - name: Install slt, which is how we get MCP servers.
+        run: ./gavel slt install

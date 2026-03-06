@@ -82,31 +82,39 @@ const (
 // McpServer represents an MCP (Model Context Protocol) server.
 // Type is HTTP or STDIN. For HTTP, Url is set; for STDIN, Command is set.
 // Name is the key in the agent's mcp config (e.g. in Cursor's mcp.json).
+type HttpHeader struct {
+	HeaderName    string
+	HeaderContent string
+}
+
 type McpServer struct {
-	Name     string
-	Type     McpServerType
-	Url      string // for type HTTP
-	Command  string // for type STDIN
-	ApiToken string // if set, sent as "Authorization: Bearer <token>" header for HTTP servers
+	Name        string
+	Type        McpServerType
+	Url         string // for type HTTP
+	Command     string // for type STDIN
+	HttpHeaders []HttpHeader
 }
 
-// bearerTokenFromHeaders extracts a Bearer token from an Authorization header.
-func bearerTokenFromHeaders(headers map[string]string) string {
-	if auth, ok := headers["Authorization"]; ok {
-		const prefix = "Bearer "
-		if len(auth) > len(prefix) && auth[:len(prefix)] == prefix {
-			return auth[len(prefix):]
-		}
-	}
-	return ""
-}
-
-// bearerHeaders returns a headers map with the Authorization Bearer header, or nil.
-func bearerHeaders(token string) map[string]string {
-	if token == "" {
+func httpHeadersFromMap(headers map[string]string) []HttpHeader {
+	if len(headers) == 0 {
 		return nil
 	}
-	return map[string]string{"Authorization": "Bearer " + token}
+	out := make([]HttpHeader, 0, len(headers))
+	for k, v := range headers {
+		out = append(out, HttpHeader{HeaderName: k, HeaderContent: v})
+	}
+	return out
+}
+
+func httpHeadersToMap(headers []HttpHeader) map[string]string {
+	if len(headers) == 0 {
+		return nil
+	}
+	out := make(map[string]string, len(headers))
+	for _, h := range headers {
+		out[h.HeaderName] = h.HeaderContent
+	}
+	return out
 }
 
 type ActiveAgent interface {

@@ -108,7 +108,7 @@ func (c *ClaudeAgent) ListMcpServers() ([]*McpServer, error) {
 							flat[k] = sv
 						}
 					}
-					s.ApiToken = bearerTokenFromHeaders(flat)
+					s.HttpHeaders = httpHeadersFromMap(flat)
 				}
 				out = append(out, s)
 			}
@@ -173,7 +173,7 @@ func (c *ClaudeAgent) AddMcpServer(name string, server *McpServer) error {
 			"type": "http",
 			"url":  server.Url,
 		}
-		if h := bearerHeaders(server.ApiToken); h != nil {
+		if h := httpHeadersToMap(server.HttpHeaders); h != nil {
 			entry["headers"] = h
 		}
 	case STDIN:

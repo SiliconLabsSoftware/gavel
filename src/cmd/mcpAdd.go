@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"silabs/gavel/agent"
 	"silabs/wing/w_go"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -46,14 +47,34 @@ var mcpAddCmd = &cobra.Command{
 			cobra.CheckErr(fmt.Errorf("--%s must be %s or %s", ArgMcpType, agent.HTTP, agent.STDIN))
 		}
 
+		rawHeaders, err := cmd.Flags().GetStringArray(ArgMcpHttpHeader)
+		cobra.CheckErr(err)
+
 		active, err := agent.ActivateAgent(selectedAgent)
 		cobra.CheckErr(err)
+		var headers []agent.HttpHeader
+		if apiToken != "" {
+			headers = append(headers, agent.HttpHeader{
+				HeaderName:    "Authorization",
+				HeaderContent: "Bearer " + apiToken,
+			})
+		}
+		for _, raw := range rawHeaders {
+			idx := strings.Index(raw, ":")
+			if idx < 0 {
+				cobra.CheckErr(fmt.Errorf("invalid --%s value %q: expected format header_name:header_content", ArgMcpHttpHeader, raw))
+			}
+			headers = append(headers, agent.HttpHeader{
+				HeaderName:    raw[:idx],
+				HeaderContent: raw[idx+1:],
+			})
+		}
 		server := &agent.McpServer{
-			Name:     name,
-			Type:     mcpType,
-			Url:      url,
-			Command:  command,
-			ApiToken: apiToken,
+			Name:        name,
+			Type:        mcpType,
+			Url:         url,
+			Command:     command,
+			HttpHeaders: headers,
 		}
 		err = active.AddMcpServer(name, server)
 		cobra.CheckErr(err)
@@ -68,6 +89,7 @@ func init() {
 	mcpAddCmd.Flags().String(ArgMcpUrl, "", "URL for type=http")
 	mcpAddCmd.Flags().String(ArgMcpCommand, "", "Command for type=stdin")
 	mcpAddCmd.Flags().String(ArgMcpApiToken, "", "API token sent as Bearer auth header (HTTP only)")
+	mcpAddCmd.Flags().StringArray(ArgMcpHttpHeader, nil, "HTTP header in header_name:header_content format (can be specified multiple times)")
 	mcpAddCmd.MarkFlagRequired(ArgMcpName)
 	mcpAddCmd.MarkFlagRequired(ArgMcpType)
 }

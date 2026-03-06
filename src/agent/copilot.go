@@ -109,7 +109,7 @@ func (c *CopilotAgent) ListMcpServers() ([]*McpServer, error) {
 	var out []*McpServer
 	for name, entry := range cfg.Servers {
 		if entry.URL != "" {
-			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, ApiToken: bearerTokenFromHeaders(entry.Headers)})
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, HttpHeaders: httpHeadersFromMap(entry.Headers)})
 			continue
 		}
 		if entry.Command != "" {
@@ -154,7 +154,7 @@ func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
 	var entry copilotMcpServerEntry
 	switch server.Type {
 	case HTTP:
-		entry = copilotMcpServerEntry{URL: server.Url, Headers: bearerHeaders(server.ApiToken)}
+		entry = copilotMcpServerEntry{URL: server.Url, Headers: httpHeadersToMap(server.HttpHeaders)}
 	case STDIN:
 		parts := strings.Fields(server.Command)
 		if len(parts) == 0 {

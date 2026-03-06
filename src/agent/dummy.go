@@ -90,7 +90,7 @@ func (d *DummyAgent) ListMcpServers() ([]*McpServer, error) {
 	var out []*McpServer
 	for name, entry := range cfg.McpServers {
 		if entry.URL != "" {
-			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, ApiToken: bearerTokenFromHeaders(entry.Headers)})
+			out = append(out, &McpServer{Name: name, Type: HTTP, Url: entry.URL, HttpHeaders: httpHeadersFromMap(entry.Headers)})
 			continue
 		}
 		if entry.Command != "" {
@@ -135,7 +135,7 @@ func (d *DummyAgent) AddMcpServer(name string, server *McpServer) error {
 	var entry villageIdiotMcpServerEntry
 	switch server.Type {
 	case HTTP:
-		entry = villageIdiotMcpServerEntry{URL: server.Url, Headers: bearerHeaders(server.ApiToken)}
+		entry = villageIdiotMcpServerEntry{URL: server.Url, Headers: httpHeadersToMap(server.HttpHeaders)}
 	case STDIN:
 		entry = villageIdiotMcpServerEntry{Command: server.Command}
 	default:
