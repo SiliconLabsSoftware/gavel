@@ -42,8 +42,14 @@ jobs:
       - name: Verify ${{ matrix.agent }} agent
         run: ./gavel agent version -a ${{ matrix.agent }}
 
+      - name: Add the mcp.silabs.com server.
+        run: ./gavel mcp add -a ${{ matrix.agent }} --name silabs-mcp-com --type http --url https://mcp.silabs.com/mcp --api-token $${{ secrets.MCP_SILABS_TOKEN }} --http-header x-origin-app:gavel-ci
+
+      - name: Double check MCP configuration.
+        run: ./gavel mcp list -a ${{ matrix.agent }}
+
       - name: Verify basic inference with ${{ matrix.agent }}
-        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Give me a one-sentence summary of War and Peace, shorter than 100 words."
+        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what is available on the mcp-silabs.com MCP server?"
 
       - name: Install slt, which is how we get MCP servers.
         run: ./gavel slt install
