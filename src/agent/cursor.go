@@ -38,16 +38,16 @@ func (c *CursorAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string,
 }
 
 func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
+	// We pass in --trust which automatically trusts this directory.
+	cmd := exec.Command(c.configuredAgent.Binary, "--trust", "-p", prompt)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", err
+		return string(out), err
 	}
-	answer := string(out)
-	return answer, nil
+	return string(out), nil
 }
 
 func (c *CursorAgent) Name() string {

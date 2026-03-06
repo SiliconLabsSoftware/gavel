@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 	"silabs/wing/w_dev"
 
 	"github.com/spf13/cobra"
@@ -17,7 +18,7 @@ var buildCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		buildAll, err := cmd.Flags().GetBool("all")
 		cobra.CheckErr(err)
-		os, err := cmd.Flags().GetString("os")
+		targetOS, err := cmd.Flags().GetString("os")
 		cobra.CheckErr(err)
 		arch, err := cmd.Flags().GetString("arch")
 		cobra.CheckErr(err)
@@ -30,10 +31,16 @@ var buildCmd = &cobra.Command{
 				fmt.Printf("  - %s\n", exeFile)
 			}
 		} else {
-			exeFile, err := w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", "../dist", os, arch)
+			exeFile, err := w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", "../dist", targetOS, arch)
 			cobra.CheckErr(err)
 			fmt.Printf("All files built:\n")
 			fmt.Printf("  - %s\n", exeFile)
+
+			symlink := "../gavel"
+			_ = os.Remove(symlink)
+			err = os.Symlink("src/gavel", symlink)
+			cobra.CheckErr(err)
+			fmt.Printf("Symlink created: gavel -> src/gavel\n")
 		}
 	},
 }
