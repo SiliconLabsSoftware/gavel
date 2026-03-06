@@ -39,7 +39,7 @@ func (c *CursorAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string,
 
 func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
 	// We pass in --trust which automatically trusts this directory.
-	cmd := exec.Command(c.configuredAgent.Binary, "--trust", "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, "--trust", "--approve-mcps", "-p", prompt)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
