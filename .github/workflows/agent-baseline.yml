@@ -29,6 +29,10 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
+      - name: Add ~/.local/bin to PATH
+        run: |
+          echo "${HOME}/.local/bin" >> $GITHUB_PATH
+
       - name: Build gavel
         run: ./g build
 
