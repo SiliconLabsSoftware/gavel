@@ -1,4 +1,6 @@
 {
+  "id": "basic",
+  "description": "Basic test suite with general knowledge Q&A and a simple C project correction task.",
   "q-and-a": [
     {
       "label": "Humanity",

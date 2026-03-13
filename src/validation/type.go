@@ -32,13 +32,23 @@ type GavelContextImplementation struct {
 
 // Raw JSON of a suite
 type RawJsonSuite struct {
-	Root    string
-	QATests []QAndATest            `json:"q-and-a"`
-	DirTest []ProjectDirectoryTest `json:"project-directory"`
+	Root        string
+	Id          string                 `json:"id"`
+	Description string                 `json:"description"`
+	QATests     []QAndATest            `json:"q-and-a"`
+	DirTest     []ProjectDirectoryTest `json:"project-directory"`
 }
 
 func (rjs *RawJsonSuite) RootPath() string {
 	return rjs.Root
+}
+
+func (rjs *RawJsonSuite) SuiteId() string {
+	return rjs.Id
+}
+
+func (rjs *RawJsonSuite) SuiteDescription() string {
+	return rjs.Description
 }
 
 func (rjs *RawJsonSuite) TestCount() int {
@@ -59,6 +69,8 @@ func (rjs *RawJsonSuite) Tests() []AiTest {
 // Suite of tests. Simply a collection of tests.
 type Suite interface {
 	RootPath() string
+	SuiteId() string
+	SuiteDescription() string
 	Tests() []AiTest
 	TestCount() int
 }

@@ -1,4 +1,6 @@
 {
+  "id": "mcp-silabs-com",
+  "description": "Test suite for Silicon Labs MCP server queries covering sample app and board compatibility questions.",
   "q-and-a": [
     {
       "label": "Simple sample app test",
