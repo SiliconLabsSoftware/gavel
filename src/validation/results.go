@@ -81,7 +81,7 @@ func (sr *SuiteResult) WriteToFile(baseDir string) (string, error) {
 	}
 
 	t, _ := time.Parse(time.RFC3339, sr.ExecutionTime)
-	filename := fmt.Sprintf("result_%s.json", t.Format("060102_1504"))
+	filename := fmt.Sprintf("result_%s.json", t.Format("20060102_1504"))
 	fullPath := filepath.Join(resultsDir, filename)
 
 	buf, err := json.MarshalIndent(sr, "", "  ")
