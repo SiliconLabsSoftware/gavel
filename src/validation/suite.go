@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"silabs/gavel/agent"
 	"silabs/wing/w_go"
+	"time"
 )
 
 func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
@@ -135,16 +136,26 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 	if suite.SuiteDescription() != "" {
 		f.Printf("%v Description: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteDescription())
 	}
+
+	suiteStart := time.Now()
+	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart)
+
 	for i, test := range suite.Tests() {
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
+		testStart := time.Now()
 		result, err := test.Run(context, f)
+		testDuration := time.Since(testStart)
 		if err != nil {
-			// Somethign was wrong
 			context.ReportErrorResult(test, err)
+			suiteResult.RecordTestError(test.Label(), err, testDuration)
 		} else {
 			context.AddResult(test, result.Grade())
+			suiteResult.RecordTestResult(test.Label(), result.Grade(), testDuration)
 		}
 	}
+
+	totalDuration := time.Since(suiteStart)
+	suiteResult.Finalize(totalDuration, context.AverageScore())
 
 	f.PrintfAnyway("%v Suite completed. Average Score: %.2f over %d tests.\n", f.Emoji(w_go.EmojiTrophy), context.AverageScore(), context.NumTests())
 	if len(context.Errors()) > 0 {
@@ -153,5 +164,13 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 			f.PrintfAnyway("  %v %s\n", f.Emoji(w_go.EmojiSubtree), err)
 		}
 	}
+
+	resultPath, err := suiteResult.WriteToFile(".")
+	if err != nil {
+		f.PrintfAnyway("%v Failed to write results file: %v\n", f.Emoji(w_go.EmojiFail), err)
+	} else {
+		f.PrintfAnyway("%v Results written to %s\n", f.Emoji(w_go.EmojiBook), resultPath)
+	}
+
 	return nil
 }
