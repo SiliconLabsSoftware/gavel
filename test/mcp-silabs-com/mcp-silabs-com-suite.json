@@ -3,7 +3,12 @@
     {
       "label": "Simple sample app test",
       "question": "What sample application are available for Zigbee lighting?",
-      "answer": "zigbee_z3_light, zigbee_z4_light, zigbee_gp_z3_light_combo"
+      "expected": "zigbee_z3_light, zigbee_z4_light, zigbee_gp_z3_light_combo"
+    },
+    {
+      "label": "Simple board question",
+      "question": "What Silicon labs board can support both Zigbee and BLE in a dual protocol mode?",
+      "expected": "brd4186c, brd4187c, brd2601b are the recommended choice"
     }
   ]
 }
