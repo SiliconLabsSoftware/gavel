@@ -129,6 +129,12 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 	if err != nil {
 		return err
 	}
+	if suite.SuiteId() != "" {
+		f.Printf("%v Suite ID: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteId())
+	}
+	if suite.SuiteDescription() != "" {
+		f.Printf("%v Description: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteDescription())
+	}
 	for i, test := range suite.Tests() {
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
 		result, err := test.Run(context, f)
