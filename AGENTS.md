@@ -61,6 +61,10 @@ Agent implementations live under `src/agent/`: `cursor.go`, `copilot.go`, `claud
 - Developer setup and AI setup (Cursor/Copilot): see README.md
 - Design: [Project GAVEL on Confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL)
 
+## General activity
+
+- When writing scripts or programs to execute a user request, prefer using Go over python. Use the same version as the one that this project itself uses.
+
 ## Interaction with user
 
 - When addresing the user, be concise and clear. Assume they have basic familiarity with Go and AI agents but may not know the specifics of the Gavel codebase.
