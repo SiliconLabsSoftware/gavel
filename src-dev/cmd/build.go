@@ -22,6 +22,15 @@ var buildCmd = &cobra.Command{
 		cobra.CheckErr(err)
 		arch, err := cmd.Flags().GetString("arch")
 		cobra.CheckErr(err)
+		skipTests, err := cmd.Flags().GetBool("skip-tests")
+		cobra.CheckErr(err)
+
+		if !skipTests {
+			fmt.Println("Running unit tests before building...")
+			err = RunUnitTests("../src", false, true)
+			cobra.CheckErr(err)
+			fmt.Println("Unit tests passed.")
+		}
 
 		if buildAll {
 			exeFiles, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", "../dist")
@@ -50,4 +59,5 @@ func init() {
 	buildCmd.Flags().String("os", "", "GOOS to be used: linux, darwin, windows")
 	buildCmd.Flags().String("arch", "", "GOARCH to be used: amd64, arm64")
 	buildCmd.Flags().Bool("all", false, "Build for all architectures and OSes")
+	buildCmd.Flags().Bool("skip-tests", false, "Skip running unit tests before building")
 }
