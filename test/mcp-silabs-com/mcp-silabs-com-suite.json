@@ -1,0 +1,9 @@
+{
+  "q-and-a": [
+    {
+      "label": "Simple sample app test",
+      "question": "What sample application are available for Zigbee lighting?",
+      "answer": "zigbee_z3_light, zigbee_z4_light, zigbee_gp_z3_light_combo"
+    }
+  ]
+}
