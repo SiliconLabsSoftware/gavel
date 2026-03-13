@@ -11,6 +11,16 @@
       "label": "Simple board question",
       "question": "What Silicon labs board can support both Zigbee and BLE in a dual protocol mode?",
       "expected": "brd4186c, brd4187c, brd2601b are the recommended choice"
+    },
+    {
+      "label": "Basic MCP silabs.com questions",
+      "question": "How many tools are available on mcp-silabs-com MCP server?",
+      "excepted": "There is more than 10 tools available."
+    },
+    {
+      "label": "Tool sanity",
+      "question": "Is there tool named \"wompy\" available on silabs.com MCP server?",
+      "excepted": "No."
     }
   ]
 }
