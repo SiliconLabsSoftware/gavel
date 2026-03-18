@@ -59,3 +59,6 @@ jobs:
 
       - name: Install slt, which is how we get MCP servers.
         run: ./gavel slt install
+
+      - name: Summarize results.
+        run: ./gavel result
