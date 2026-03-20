@@ -17,7 +17,8 @@ jobs:
       SILABS_LITELLM_MODEL: o3
     strategy:
       matrix:
-        agent: [cursor, copilot, opencode]
+        #        agent: [cursor, copilot, opencode]
+        agent: [opencode]
     steps:
       - uses: actions/checkout@v4
         with:
