@@ -56,7 +56,11 @@ func (c *OpenCodeAgent) Name() string {
 }
 
 func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
-	return w_dev.CurlAndPipeToShell(opencodeSetupUrl)
+	err := w_dev.CurlAndPipeToShell(opencodeSetupUrl)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 func (c *OpenCodeAgent) fullBinaryPath() string {
@@ -120,15 +124,15 @@ func (c *OpenCodeAgent) ListMcpServers() ([]*McpServer, error) {
 		case "remote":
 			if url, _ := entry["url"].(string); url != "" {
 				s := &McpServer{Name: name, Type: HTTP, Url: url}
-			if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
-				flat := make(map[string]string, len(hdrs))
-				for k, v := range hdrs {
-					if sv, ok := v.(string); ok {
-						flat[k] = sv
+				if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
+					flat := make(map[string]string, len(hdrs))
+					for k, v := range hdrs {
+						if sv, ok := v.(string); ok {
+							flat[k] = sv
+						}
 					}
+					s.HttpHeaders = httpHeadersFromMap(flat)
 				}
-				s.HttpHeaders = httpHeadersFromMap(flat)
-			}
 				out = append(out, s)
 			}
 		case "local":
