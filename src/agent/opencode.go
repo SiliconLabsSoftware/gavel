@@ -12,9 +12,10 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
-	"silabs/wing/w_dev"
-	"silabs/wing/w_go"
 	"strings"
+
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 // This file contains Open Code integrations.
@@ -120,15 +121,15 @@ func (c *OpenCodeAgent) ListMcpServers() ([]*McpServer, error) {
 		case "remote":
 			if url, _ := entry["url"].(string); url != "" {
 				s := &McpServer{Name: name, Type: HTTP, Url: url}
-			if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
-				flat := make(map[string]string, len(hdrs))
-				for k, v := range hdrs {
-					if sv, ok := v.(string); ok {
-						flat[k] = sv
+				if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
+					flat := make(map[string]string, len(hdrs))
+					for k, v := range hdrs {
+						if sv, ok := v.(string); ok {
+							flat[k] = sv
+						}
 					}
+					s.HttpHeaders = httpHeadersFromMap(flat)
 				}
-				s.HttpHeaders = httpHeadersFromMap(flat)
-			}
 				out = append(out, s)
 			}
 		case "local":

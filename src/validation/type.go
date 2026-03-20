@@ -6,7 +6,8 @@ package validation
 
 import (
 	"silabs/gavel/agent"
-	"silabs/wing/w_go"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 // GavelContext is the interface for interacting with the gavel validation context

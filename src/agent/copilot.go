@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"silabs/wing/w_dev"
-	"silabs/wing/w_go"
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 // This file contains Copilot integrations.

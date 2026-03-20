@@ -9,11 +9,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GOPRIVATE: github.com/SiliconLabsSoftware/*
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: 'true'
           token: ${{ secrets.PAT_TOKEN }}
+
+      # Only util-go: PAT in URL for that repo’s HTTPS fetches (add another line per private module).
+      - name: HTTPS token auth for util-go (git insteadOf)
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.PAT_TOKEN }}@github.com/SiliconLabsSoftware/util-go".insteadOf "https://github.com/SiliconLabsSoftware/util-go"
+
       - name: Set up Go
         uses: actions/setup-go@v6
         with:

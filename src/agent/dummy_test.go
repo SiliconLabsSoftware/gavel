@@ -4,9 +4,10 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"silabs/wing/w_go"
 	"strings"
 	"testing"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 func newDummyAgent() *DummyAgent {

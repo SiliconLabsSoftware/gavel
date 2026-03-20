@@ -6,9 +6,10 @@ package validation
 
 import (
 	"fmt"
-	"silabs/wing/w_go"
 	"strconv"
 	"strings"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 // An individual test representing a simple question and answer. A pointer to this struct is an AiTest interface.
