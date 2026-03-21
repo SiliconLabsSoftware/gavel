@@ -12,7 +12,6 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
-	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
 	"strings"
 )
@@ -57,7 +56,10 @@ func (c *OpenCodeAgent) Name() string {
 
 func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 	// Run the official OpenCode installation script first so the binary is available.
-	if err := w_dev.CurlAndPipeToShell(opencodeSetupUrl); err != nil {
+	cmd := exec.Command("npm", "install", "-g", "opencode-ai")
+	out, err := cmd.CombinedOutput()
+	f.Printf("%s\n", string(out))
+	if err != nil {
 		return err
 	}
 

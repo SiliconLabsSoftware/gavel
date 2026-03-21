@@ -53,10 +53,10 @@ func (c *CodexAgent) Name() string {
 func (c *CodexAgent) Setup(f *w_go.FeedbackStyle) error {
 	cmd := exec.Command("npm", "install", "-g", "@openai/codex")
 	out, err := cmd.CombinedOutput()
+	f.Printf("%s\n", string(out))
 	if err != nil {
 		return err
 	}
-	f.Printf("%s\n", string(out))
 	return nil
 }
 
