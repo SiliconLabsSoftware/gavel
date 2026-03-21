@@ -42,19 +42,6 @@ func (c *OpenCodeAgent) infer(prompt string, workingDir string, f *w_go.Feedback
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}
-	// Copy existing environment and add OPENCODE_API_KEY if SILABS_LITELLM_TOKEN is set
-	env := os.Environ()
-	token := os.Getenv("SILABS_LITELLM_TOKEN")
-	if token != "" {
-		fmt.Println("Found SILABS_LITELLM_TOKEN environment variable; adding it to OpenCode configuration for authentication.")
-		env = append(env, "OPENCODE_API_KEY="+token)
-	} else {
-		token = os.Getenv("OPENCODE_API_KEY")
-		if token == "" {
-			fmt.Println("Could not find SILABS_LITELLM_TOKEN or OPENCODE_API_KEY environment variables; OpenCode agent may not work without it.")
-		}
-	}
-	cmd.Env = env
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err
