@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
 	"silabs/wing/w_go"
 	"strings"
@@ -115,16 +114,8 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 	return nil
 }
 
-func (c *OpenCodeAgent) fullBinaryPath() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return c.configuredAgent.Binary
-	}
-	return path.Join(home, ".opencode", "bin", c.configuredAgent.Binary)
-}
-
 func (c *OpenCodeAgent) Version() (string, error) {
-	cmd := exec.Command(c.fullBinaryPath(), "-v")
+	cmd := exec.Command("npx", c.configuredAgent.Binary, "--version")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
