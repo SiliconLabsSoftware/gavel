@@ -67,6 +67,35 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 		return err
 	}
 
+	authPath, err := opencodeAuthPath()
+	if err != nil {
+		return err
+	}
+	// Create an empty auth.json file if it doesn't exist, to ensure that the user can safely run `opencode auth` without having to worry about missing files.
+	if _, statErr := os.Stat(authPath); statErr != nil {
+		if os.IsNotExist(statErr) {
+			if err := os.MkdirAll(filepath.Dir(authPath), 0o755); err != nil {
+				return err
+			}
+			token := os.Getenv("SILABS_LITELLM_TOKEN")
+			if token == "" {
+				return fmt.Errorf("SILABS_LITELLM_TOKEN environment variable is required for authenticating the default OpenCode provider configuration")
+			}
+			defaultAuth := fmt.Sprintf(
+				`{
+  "silabs-litellm": {
+    "type": "api",
+    "key": "%s"
+  }
+}`, token)
+			if err := os.WriteFile(authPath, []byte(defaultAuth+"\n"), 0o644); err != nil {
+				return err
+			}
+		} else {
+			return statErr
+		}
+	}
+
 	// After installation, ensure that the default configuration file exists at
 	//   ~/.config/opencode/opencode.json
 	// If the file (or its parent directories) do not exist yet, create them and
@@ -121,6 +150,14 @@ func (c *OpenCodeAgent) Version() (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+func opencodeAuthPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".local", "share", "opencode", "auth.json"), nil
 }
 
 // opencodeConfigPath returns the global OpenCode config path (~/.config/opencode/opencode.json).
