@@ -46,6 +46,9 @@ jobs:
       - name: Verify ${{ matrix.agent }} agent
         run: ./gavel agent version -a ${{ matrix.agent }}
 
+      - name: Test inference with ${{ matrix.agent }}, and without any MCP servers.
+        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what this project contains?"
+
       - name: Let's just check simple resolution.
         run: curl https://mcp.silabs.com/mcp
 
