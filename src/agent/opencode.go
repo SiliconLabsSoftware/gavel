@@ -56,10 +56,55 @@ func (c *OpenCodeAgent) Name() string {
 }
 
 func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
-	err := w_dev.CurlAndPipeToShell(opencodeSetupUrl)
+	// Run the official OpenCode installation script first so the binary is available.
+	if err := w_dev.CurlAndPipeToShell(opencodeSetupUrl); err != nil {
+		return err
+	}
+
+	// After installation, ensure that the default configuration file exists at
+	//   ~/.config/opencode/opencode.json
+	// If the file (or its parent directories) do not exist yet, create them and
+	// write a default configuration template so that other helpers expecting a
+	// config file can safely read/modify it.
+	cfgPath, err := opencodeConfigPath()
 	if err != nil {
 		return err
 	}
+	// Create parent directory structure if necessary.
+	if err := os.MkdirAll(filepath.Dir(cfgPath), 0o755); err != nil {
+		return err
+	}
+	// Only create the file if it does not already exist, to avoid clobbering any
+	// user-specific configuration that might be present.
+	if _, statErr := os.Stat(cfgPath); statErr != nil {
+		if os.IsNotExist(statErr) {
+			// Multiline raw string literal containing the default JSON
+			defaultCfg := `{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "silabs-litellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Silabs LiteLLM",
+      "options": {
+        "baseURL": "https://litellm-aus.silabs.net"
+      },
+      "models": {
+        "o3": {
+          "name": "O3"
+        }
+      }
+    }
+  }
+}`
+			if writeErr := os.WriteFile(cfgPath, []byte(defaultCfg+"\n"), 0o644); writeErr != nil {
+				return writeErr
+			}
+		} else {
+			// Unexpected error accessing the file => propagate
+			return statErr
+		}
+	}
+
 	return nil
 }
 
