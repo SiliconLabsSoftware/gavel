@@ -42,6 +42,12 @@ func (c *OpenCodeAgent) infer(prompt string, workingDir string, f *w_go.Feedback
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}
+	// Copy existing environment and add PROVIDER_API_KEY if SILABS_LITELLM_TOKEN is set
+	env := os.Environ()
+	if token := os.Getenv("SILABS_LITELLM_TOKEN"); token != "" {
+		env = append(env, "PROVIDER_API_KEY="+token)
+	}
+	cmd.Env = env
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err
