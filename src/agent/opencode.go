@@ -39,7 +39,7 @@ func (c *OpenCodeAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (strin
 }
 
 func (c *OpenCodeAgent) infer(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
+	cmd := exec.Command("npx", c.configuredAgent.Binary, "run", prompt)
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}
@@ -55,8 +55,13 @@ func (c *OpenCodeAgent) Name() string {
 }
 
 func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
+	// Ensure local node_modules directory exists because some npm operations expect it.
+	if err := os.MkdirAll("node_modules", 0o755); err != nil {
+		return err
+	}
+
 	// Run the official OpenCode installation script first so the binary is available.
-	cmd := exec.Command("npm", "install", "-g", "opencode-ai")
+	cmd := exec.Command("npm", "install", "opencode-ai")
 	out, err := cmd.CombinedOutput()
 	f.Printf("%s\n", string(out))
 	if err != nil {
@@ -67,7 +72,7 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 	//   ~/.config/opencode/opencode.json
 	// If the file (or its parent directories) do not exist yet, create them and
 	// write a default configuration template so that other helpers expecting a
-	// config file can safely read/modify it.
+	// config file can safelopeny read/modify it.
 	cfgPath, err := opencodeConfigPath()
 	if err != nil {
 		return err
