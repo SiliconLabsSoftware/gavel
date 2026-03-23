@@ -79,17 +79,18 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 			}
 			token := os.Getenv("SILABS_LITELLM_TOKEN")
 			if token == "" {
-				return fmt.Errorf("SILABS_LITELLM_TOKEN environment variable is required for authenticating the default OpenCode provider configuration")
-			}
-			defaultAuth := fmt.Sprintf(
-				`{
+				fmt.Printf("SILABS_LITELLM_TOKEN environment variable is not present, skipping writing authorization file.")
+			} else {
+				defaultAuth := fmt.Sprintf(
+					`{
   "silabs-litellm": {
     "type": "api",
     "key": "%s"
   }
 }`, token)
-			if err := os.WriteFile(authPath, []byte(defaultAuth+"\n"), 0o644); err != nil {
-				return err
+				if err := os.WriteFile(authPath, []byte(defaultAuth+"\n"), 0o644); err != nil {
+					return err
+				}
 			}
 		} else {
 			return statErr
@@ -114,25 +115,32 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 	if _, statErr := os.Stat(cfgPath); statErr != nil {
 		if os.IsNotExist(statErr) {
 			// Multiline raw string literal containing the default JSON
-			defaultCfg := `{
+			litellmServer := os.Getenv("SILABS_LITELLM_SERVER")
+			litellmModel := os.Getenv("SILABS_LITELLM_MODEL")
+			if litellmServer != "" && litellmModel != "" {
+				defaultCfgTemplate := `{
   "$schema": "https://opencode.ai/config.json",
   "provider": {
     "silabs-litellm": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Silabs LiteLLM",
       "options": {
-        "baseURL": "https://litellm-aus.silabs.net"
+        "baseURL": "%s"
       },
       "models": {
-        "o3": {
-          "name": "O3"
+        "%s": {
+          "name": "%s"
         }
       }
     }
   }
 }`
-			if writeErr := os.WriteFile(cfgPath, []byte(defaultCfg+"\n"), 0o644); writeErr != nil {
-				return writeErr
+				defaultCfg := fmt.Sprintf(defaultCfgTemplate, litellmServer, litellmModel, litellmModel)
+				if writeErr := os.WriteFile(cfgPath, []byte(defaultCfg+"\n"), 0o644); writeErr != nil {
+					return writeErr
+				}
+			} else {
+				fmt.Printf("Warning: SILABS_LITELLM_SERVER and SILABS_LITELLM_MODEL environment variables are not set, skipping writing default OpenCode config\n")
 			}
 		} else {
 			// Unexpected error accessing the file => propagate
