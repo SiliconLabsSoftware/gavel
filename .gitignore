@@ -8,3 +8,7 @@ src-dev/gavel-dev
 src-dev/gavel-dev.exe
 PanGPA*
 result/
+
+node_modules/
+package-lock.json
+package.json

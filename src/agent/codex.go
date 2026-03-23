@@ -35,7 +35,7 @@ func (c *CodexAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, 
 
 func (c *CodexAgent) infer(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
 
-	cmd := exec.Command(c.configuredAgent.Binary, "exec", prompt)
+	cmd := exec.Command("npx", c.configuredAgent.Binary, "exec", prompt)
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}
@@ -51,17 +51,22 @@ func (c *CodexAgent) Name() string {
 }
 
 func (c *CodexAgent) Setup(f *w_go.FeedbackStyle) error {
-	cmd := exec.Command("npm", "install", "-g", "@openai/codex")
+	// Ensure local node_modules directory exists because some npm operations expect it.
+	if err := os.MkdirAll("node_modules", 0o755); err != nil {
+		return err
+	}
+
+	cmd := exec.Command("npm", "install", "@openai/codex")
 	out, err := cmd.CombinedOutput()
+	f.Printf("%s\n", string(out))
 	if err != nil {
 		return err
 	}
-	f.Printf("%s\n", string(out))
 	return nil
 }
 
 func (c *CodexAgent) Version() (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "--version")
+	cmd := exec.Command("npx", c.configuredAgent.Binary, "--version")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err

@@ -12,9 +12,13 @@ jobs:
     env:
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+      SILABS_LITELLM_TOKEN: ${{ secrets.SILABS_LITELLM_TOKEN }}
+      SILABS_LITELLM_SERVER: https://litellm-aus.silabs.net
+      SILABS_LITELLM_MODEL: o3
     strategy:
+      fail-fast: false
       matrix:
-        agent: [cursor, copilot]
+        agent: [cursor, copilot, opencode]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +46,9 @@ jobs:
       - name: Verify ${{ matrix.agent }} agent
         run: ./gavel agent version -a ${{ matrix.agent }}
 
+      - name: Test inference with ${{ matrix.agent }}, and without any MCP servers.
+        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what this project contains?"
+
       - name: Let's just check simple resolution.
         run: curl https://mcp.silabs.com/mcp
 
@@ -59,3 +66,6 @@ jobs:
 
       - name: Install slt, which is how we get MCP servers.
         run: ./gavel slt install
+
+      - name: Summarize results.
+        run: ./gavel result

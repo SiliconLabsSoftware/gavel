@@ -10,9 +10,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
-	"silabs/wing/w_dev"
 	"silabs/wing/w_go"
 	"strings"
 )
@@ -40,7 +38,7 @@ func (c *OpenCodeAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (strin
 }
 
 func (c *OpenCodeAgent) infer(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "-p", prompt)
+	cmd := exec.Command("npx", c.configuredAgent.Binary, "run", prompt)
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}
@@ -56,24 +54,110 @@ func (c *OpenCodeAgent) Name() string {
 }
 
 func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
-	return w_dev.CurlAndPipeToShell(opencodeSetupUrl)
-}
-
-func (c *OpenCodeAgent) fullBinaryPath() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return c.configuredAgent.Binary
+	// Ensure local node_modules directory exists because some npm operations expect it.
+	if err := os.MkdirAll("node_modules", 0o755); err != nil {
+		return err
 	}
-	return path.Join(home, ".opencode", "bin", c.configuredAgent.Binary)
+
+	// Run the official OpenCode installation script first so the binary is available.
+	cmd := exec.Command("npm", "install", "opencode-ai")
+	out, err := cmd.CombinedOutput()
+	f.Printf("%s\n", string(out))
+	if err != nil {
+		return err
+	}
+
+	authPath, err := opencodeAuthPath()
+	if err != nil {
+		return err
+	}
+	// Create an empty auth.json file if it doesn't exist, to ensure that the user can safely run `opencode auth` without having to worry about missing files.
+	if _, statErr := os.Stat(authPath); statErr != nil {
+		if os.IsNotExist(statErr) {
+			if err := os.MkdirAll(filepath.Dir(authPath), 0o755); err != nil {
+				return err
+			}
+			token := os.Getenv("SILABS_LITELLM_TOKEN")
+			if token == "" {
+				return fmt.Errorf("SILABS_LITELLM_TOKEN environment variable is required for authenticating the default OpenCode provider configuration")
+			}
+			defaultAuth := fmt.Sprintf(
+				`{
+  "silabs-litellm": {
+    "type": "api",
+    "key": "%s"
+  }
+}`, token)
+			if err := os.WriteFile(authPath, []byte(defaultAuth+"\n"), 0o644); err != nil {
+				return err
+			}
+		} else {
+			return statErr
+		}
+	}
+
+	// After installation, ensure that the default configuration file exists at
+	//   ~/.config/opencode/opencode.json
+	// If the file (or its parent directories) do not exist yet, create them and
+	// write a default configuration template so that other helpers expecting a
+	// config file can safelopeny read/modify it.
+	cfgPath, err := opencodeConfigPath()
+	if err != nil {
+		return err
+	}
+	// Create parent directory structure if necessary.
+	if err := os.MkdirAll(filepath.Dir(cfgPath), 0o755); err != nil {
+		return err
+	}
+	// Only create the file if it does not already exist, to avoid clobbering any
+	// user-specific configuration that might be present.
+	if _, statErr := os.Stat(cfgPath); statErr != nil {
+		if os.IsNotExist(statErr) {
+			// Multiline raw string literal containing the default JSON
+			defaultCfg := `{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "silabs-litellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Silabs LiteLLM",
+      "options": {
+        "baseURL": "https://litellm-aus.silabs.net"
+      },
+      "models": {
+        "o3": {
+          "name": "O3"
+        }
+      }
+    }
+  }
+}`
+			if writeErr := os.WriteFile(cfgPath, []byte(defaultCfg+"\n"), 0o644); writeErr != nil {
+				return writeErr
+			}
+		} else {
+			// Unexpected error accessing the file => propagate
+			return statErr
+		}
+	}
+
+	return nil
 }
 
 func (c *OpenCodeAgent) Version() (string, error) {
-	cmd := exec.Command(c.fullBinaryPath(), "-v")
+	cmd := exec.Command("npx", c.configuredAgent.Binary, "--version")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+func opencodeAuthPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".local", "share", "opencode", "auth.json"), nil
 }
 
 // opencodeConfigPath returns the global OpenCode config path (~/.config/opencode/opencode.json).
@@ -120,15 +204,15 @@ func (c *OpenCodeAgent) ListMcpServers() ([]*McpServer, error) {
 		case "remote":
 			if url, _ := entry["url"].(string); url != "" {
 				s := &McpServer{Name: name, Type: HTTP, Url: url}
-			if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
-				flat := make(map[string]string, len(hdrs))
-				for k, v := range hdrs {
-					if sv, ok := v.(string); ok {
-						flat[k] = sv
+				if hdrs, ok := entry["headers"].(map[string]interface{}); ok {
+					flat := make(map[string]string, len(hdrs))
+					for k, v := range hdrs {
+						if sv, ok := v.(string); ok {
+							flat[k] = sv
+						}
 					}
+					s.HttpHeaders = httpHeadersFromMap(flat)
 				}
-				s.HttpHeaders = httpHeadersFromMap(flat)
-			}
 				out = append(out, s)
 			}
 		case "local":

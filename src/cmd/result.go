@@ -1,0 +1,79 @@
+/*
+Copyright © 2026 Silicon Labs
+*/
+package cmd
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"silabs/gavel/validation"
+	"silabs/wing/w_go"
+
+	"github.com/spf13/cobra"
+)
+
+var resultCmd = &cobra.Command{
+	Use:   "result",
+	Short: "Aggregate and print totals from all result JSON files in a directory.",
+	Long:  `Reads all JSON result files in the result directory, combines totals, and prints total duration, total number of tests, and average grade.`,
+	Run: func(cmd *cobra.Command, args []string) {
+		dir, err := cmd.Flags().GetString(ArgResultDir)
+		cobra.CheckErr(err)
+
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			cobra.CheckErr(fmt.Errorf("result dir %q: %w", dir, err))
+		}
+
+		var totalDuration float64
+		var totalTests int
+		var weightedScoreSum float64
+		var filesRead int
+
+		fmt.Printf("%v Summarizing result files:\n", _e(w_go.EmojiRocket))
+		for _, e := range entries {
+			if e.IsDir() {
+				continue
+			}
+			ext := filepath.Ext(e.Name())
+			if ext != ".json" {
+				continue
+			}
+			path := filepath.Join(dir, e.Name())
+			data, err := os.ReadFile(path)
+			if err != nil {
+				cobra.CheckErr(fmt.Errorf("read %q: %w", path, err))
+			}
+			var sr validation.SuiteResult
+			if err := json.Unmarshal(data, &sr); err != nil {
+				cobra.CheckErr(fmt.Errorf("decode %q: %w", path, err))
+			}
+			totalDuration += sr.Summary.TotalDurationSeconds
+			totalTests += sr.Summary.TotalTests
+			weightedScoreSum += sr.Summary.AverageScore * float64(sr.Summary.TotalTests)
+			filesRead++
+
+			fmt.Printf("  %v %s: %d tests, %.3fs, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalTests, sr.Summary.TotalDurationSeconds, sr.Summary.AverageScore)
+		}
+
+		if filesRead == 0 {
+			fmt.Fprintf(os.Stderr, "No JSON result files found in %q\n", dir)
+			os.Exit(1)
+		}
+
+		avgGrade := 0.0
+		if totalTests > 0 {
+			avgGrade = weightedScoreSum / float64(totalTests)
+		}
+
+		fmt.Println("---")
+		fmt.Printf("%v Total duration: %.3fs, total tests: %d, average grade: %.2f\n", _e(w_go.EmojiTrophy), totalDuration, totalTests, avgGrade)
+	},
+}
+
+func init() {
+	rootCmd.AddCommand(resultCmd)
+	resultCmd.Flags().StringP(ArgResultDir, "d", "result", "Directory containing result JSON files")
+}
