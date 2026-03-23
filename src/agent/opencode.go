@@ -15,11 +15,6 @@ import (
 	"strings"
 )
 
-// This file contains Open Code integrations.
-// Install: curl -fsSL https://opencode.ai/install | bash
-
-const opencodeSetupUrl = "https://opencode.ai/install"
-
 type OpenCodeAgent struct {
 	name            string
 	configuredAgent ConfiguredAgent
@@ -59,7 +54,7 @@ func (c *OpenCodeAgent) Setup(f *w_go.FeedbackStyle) error {
 		return err
 	}
 
-	// Run the official OpenCode installation script first so the binary is available.
+	// Run the official OpenCode installation script first so the binary is available. We use the npm mechanism.
 	cmd := exec.Command("npm", "install", "opencode-ai")
 	out, err := cmd.CombinedOutput()
 	f.Printf("%s\n", string(out))
