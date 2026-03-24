@@ -46,7 +46,7 @@ func TestProjectDirectoryTestRunWithDummy(t *testing.T) {
 		TestPrompt: "Do something useful",
 	}
 	f := quietFeedback()
-	result, err := test.Run(ctx, f)
+	result, err := test.Run(ctx, test.Directory, f)
 	if err != nil {
 		t.Fatalf("Run() error: %v", err)
 	}

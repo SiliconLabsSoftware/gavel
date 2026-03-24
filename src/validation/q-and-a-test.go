@@ -39,7 +39,7 @@ func (t *QAndATest) Label() string {
 	return t.TestLabel
 }
 
-func (t *QAndATest) Run(ctx GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error) {
+func (t *QAndATest) Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiTestResult, error) {
 
 	// First perform the actual inference.
 	answer, err := ctx.AskQuestion(t.Prompt(), f)

@@ -144,9 +144,9 @@ func TestLoadSuiteInvalidJSON(t *testing.T) {
 }
 
 func TestLoadRealBasicSuite(t *testing.T) {
-	suitePath := filepath.Join("..", "test", "basic-test-suite.json")
+	suitePath := filepath.Join("..", "test", "basic-q-and-a-suite.json")
 	if _, err := os.Stat(suitePath); os.IsNotExist(err) {
-		t.Skip("basic-test-suite.json not found, skipping")
+		t.Skipf("%s not found, skipping", suitePath)
 	}
 	suite, err := LoadSuite(suitePath)
 	if err != nil {
