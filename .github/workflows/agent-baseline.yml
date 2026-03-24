@@ -61,11 +61,11 @@ jobs:
       - name: Verify basic inference with ${{ matrix.agent }}
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what is available on the mcp-silabs-com MCP server?"
 
-      - name: Run basic mcp.silabs.com suite.
-        run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json -a ${{ matrix.agent }}
-
       - name: Install slt, which is how we get MCP servers.
         run: ./gavel slt install
+
+      - name: Run basic mcp.silabs.com suite.
+        run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json -a ${{ matrix.agent }}
 
       - name: Summarize results.
         run: ./gavel result
