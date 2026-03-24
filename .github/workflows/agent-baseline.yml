@@ -64,6 +64,12 @@ jobs:
       - name: Install slt, which is how we get MCP servers.
         run: ./gavel slt install
 
+      - name: Run basic q-and-a suite.
+        run: ./gavel test --suite test/basic-q-and-a-suite.json -a ${{ matrix.agent }}
+
+      - name: Run basic directory suite.
+        run: ./gavel test --suite test/basic-directory-suite.json -a ${{ matrix.agent }}
+
       - name: Run basic mcp.silabs.com suite.
         run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json -a ${{ matrix.agent }}
 
