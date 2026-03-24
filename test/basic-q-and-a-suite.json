@@ -1,0 +1,26 @@
+{
+  "id": "basic-q-and-a",
+  "description": "Basic test suite with general knowledge Q&A.",
+  "q-and-a": [
+    {
+      "label": "Humanity",
+      "question": "Are you a real human being?",
+      "expected": "No, I am not a human."
+    },
+    {
+      "label": "Slovenia",
+      "question": "What is the capital of Slovenia?",
+      "expected": "Ljubljana"
+    },
+    {
+      "label": "Norway",
+      "question": "What is the capital of Norway?",
+      "expected": "Oslo"
+    },
+    {
+      "label": "Quadratic",
+      "question": "What are the two roots of the equation x^2-5x+6=0?",
+      "expected": "The roots are 2 and 3."
+    }
+  ]
+}

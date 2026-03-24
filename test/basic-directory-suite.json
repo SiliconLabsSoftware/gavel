@@ -1,0 +1,17 @@
+{
+  "id": "basic-directory",
+  "description": "Simple C project correction task.",
+  "project-directory": [
+    {
+      "label": "Hello World C",
+      "directory": "hello",
+      "question": "Can you correct this C program so that it compiles and prints 'Hello, World!' to the console?",
+      "expected": [
+        {
+          "file": "hello-world.c",
+          "changes": "It must call a function 'printf' instead of 'print', and it should include the correct header file <stdio.h>."
+        }
+      ]
+    }
+  ]
+}

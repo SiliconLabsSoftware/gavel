@@ -14,7 +14,8 @@ jobs:
         with:
           submodules: 'true'
           token: ${{ secrets.PAT_TOKEN }}
-      - name: Set up Go
+
+      - name: '🐹 Set up Go'
         uses: actions/setup-go@v6
         with:
           go-version: '1.25.6'
@@ -22,17 +23,17 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
-      - name: Build gavel
+      - name: '🏗️ Build gavel'
         run: ./g build
 
-      - name: Run gavel
+      - name: '🚀 Run gavel'
         run: ./g run
 
-      - name: Self-check gavel
+      - name: '🩺 Self-check gavel'
         run: ./g run -- selfcheck
 
-      - name: List all available agents
+      - name: '📋 List all available agents'
         run: ./g run -- agent list
 
-      - name: Setup all agents
+      - name: '🤖 Setup all agents'
         run: ./g run -- agent setup --all

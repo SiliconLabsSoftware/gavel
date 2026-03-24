@@ -59,7 +59,7 @@ func TestQAndATestRunWithDummy(t *testing.T) {
 		ExpectedOutput: "4",
 	}
 	f := quietFeedback()
-	result, err := test.Run(ctx, f)
+	result, err := test.Run(ctx, "/tmp", f)
 	if err != nil {
 		t.Fatalf("Run() error: %v", err)
 	}

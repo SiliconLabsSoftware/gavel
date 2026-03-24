@@ -25,7 +25,7 @@ jobs:
           submodules: 'true'
           token: ${{ secrets.PAT_TOKEN }}
 
-      - name: Set up Go
+      - name: '🐹 Set up Go'
         uses: actions/setup-go@v6
         with:
           go-version: '1.25.6'
@@ -33,39 +33,45 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
-      - name: Add ~/.local/bin to PATH
+      - name: '🛤️ Add ~/.local/bin to PATH'
         run: |
           echo "${HOME}/.local/bin" >> $GITHUB_PATH
 
-      - name: Build gavel
+      - name: '🏗️ Build gavel'
         run: ./g build
 
-      - name: Setup ${{ matrix.agent }} agent
+      - name: '🤖 Setup ${{ matrix.agent }} agent'
         run: ./gavel agent setup -a ${{ matrix.agent }}
 
-      - name: Verify ${{ matrix.agent }} agent
+      - name: '🔎 Verify ${{ matrix.agent }} agent'
         run: ./gavel agent version -a ${{ matrix.agent }}
 
-      - name: Test inference with ${{ matrix.agent }}, and without any MCP servers.
+      - name: '🧪 Test inference with ${{ matrix.agent }}, and without any MCP servers.'
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what this project contains?"
 
-      - name: Let's just check simple resolution.
+      - name: "🌐 Let's just check simple resolution."
         run: curl https://mcp.silabs.com/mcp
 
-      - name: Add the mcp.silabs.com server.
+      - name: '➕ Add the mcp.silabs.com server.'
         run: ./gavel mcp add -a ${{ matrix.agent }} --name mcp-silabs-com --type http --url https://mcp.silabs.com/mcp  --http-header x-origin-app:gavel-ci --api-token ${{ secrets.MCP_SILABS_TOKEN }}
 
-      - name: Double check MCP configuration.
+      - name: '🔍 Double check MCP configuration.'
         run: ./gavel mcp list -a ${{ matrix.agent }}
 
-      - name: Verify basic inference with ${{ matrix.agent }}
+      - name: '🧠 Verify basic inference with ${{ matrix.agent }}'
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what is available on the mcp-silabs-com MCP server?"
 
-      - name: Run basic mcp.silabs.com suite.
-        run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json -a ${{ matrix.agent }}
-
-      - name: Install slt, which is how we get MCP servers.
+      - name: '📦 Install slt, which is how we get MCP servers.'
         run: ./gavel slt install
 
-      - name: Summarize results.
+      - name: '📋 Run basic q-and-a suite.'
+        run: ./gavel test --suite test/basic-q-and-a-suite.json -a ${{ matrix.agent }}
+
+      - name: '📁 Run basic directory suite.'
+        run: ./gavel test --suite test/basic-directory-suite.json -a ${{ matrix.agent }}
+
+      - name: '🌍 Run basic mcp.silabs.com suite.'
+        run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json -a ${{ matrix.agent }}
+
+      - name: '📊 Summarize results.'
         run: ./gavel result

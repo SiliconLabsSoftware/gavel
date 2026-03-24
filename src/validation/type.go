@@ -84,5 +84,5 @@ type AiTest interface {
 	Prompt() string
 	ExpectedAnswer() string
 	Label() string
-	Run(ctx GavelContext, f *w_go.FeedbackStyle) (AiTestResult, error)
+	Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiTestResult, error)
 }

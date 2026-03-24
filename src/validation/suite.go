@@ -143,7 +143,7 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 	for i, test := range suite.Tests() {
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
 		testStart := time.Now()
-		result, err := test.Run(context, f)
+		result, err := test.Run(context, suite.RootPath(), f)
 		testDuration := time.Since(testStart)
 		if err != nil {
 			context.ReportErrorResult(test, err)
