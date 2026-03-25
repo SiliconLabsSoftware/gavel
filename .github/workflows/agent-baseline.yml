@@ -13,7 +13,7 @@ jobs:
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
       SILABS_LITELLM_TOKEN: ${{ secrets.SILABS_LITELLM_TOKEN }}
-      SILABS_LITELLM_SERVER: https://litellm.silabs.net
+      SILABS_LITELLM_SERVER: https://litellm-aus.silabs.net
       SILABS_LITELLM_MODEL: gpt-5-mini
     strategy:
       fail-fast: false
