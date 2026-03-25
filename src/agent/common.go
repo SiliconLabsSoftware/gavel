@@ -119,8 +119,7 @@ func httpHeadersToMap(headers []HttpHeader) map[string]string {
 
 type ActiveAgent interface {
 	Name() string
-	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
-	RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error)
+	Prompt(prompt string, directory string, f *w_go.FeedbackStyle) (string, error)
 	Version() (string, error)
 	Setup(f *w_go.FeedbackStyle) error
 	ConfiguredAgent() ConfiguredAgent

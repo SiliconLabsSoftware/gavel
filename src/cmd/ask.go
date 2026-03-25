@@ -20,7 +20,7 @@ var askCmd = &cobra.Command{
 
 		context, err := validation.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
-		answer, err := context.AskQuestion(q, _f())
+		answer, err := context.Prompt(q, "", _f())
 		fmt.Println(answer)
 		cobra.CheckErr(err)
 	},

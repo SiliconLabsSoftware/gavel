@@ -29,12 +29,8 @@ func (c *CursorAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
-func (c *CursorAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+func (c *CursorAgent) Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
 	return c.infer(task, directory, f)
-}
-
-func (c *CursorAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(prompt, "", f)
 }
 
 func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {

@@ -15,8 +15,7 @@ type GavelContext interface {
 	AddResult(test AiTest, grade GavelGrade)
 	ReportErrorResult(test AiTest, err error)
 	Version() (string, error)
-	AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error)
-	RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error)
+	Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error)
 	AverageScore() float64
 	NumTests() int
 	Errors() []string

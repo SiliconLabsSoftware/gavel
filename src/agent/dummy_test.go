@@ -54,7 +54,7 @@ func TestDummyAgentSetup(t *testing.T) {
 
 func TestDummyAgentAskQuestionScoring(t *testing.T) {
 	d := newDummyAgent()
-	answer, err := d.AskQuestion("Please start with a string 'FINAL SCORE:' and give a number", feedbackStyle())
+	answer, err := d.Prompt("Please start with a string 'FINAL SCORE:' and give a number", "", feedbackStyle())
 	if err != nil {
 		t.Fatalf("AskQuestion() error: %v", err)
 	}
@@ -65,7 +65,7 @@ func TestDummyAgentAskQuestionScoring(t *testing.T) {
 
 func TestDummyAgentAskQuestionGeneral(t *testing.T) {
 	d := newDummyAgent()
-	answer, err := d.AskQuestion("What is 2+2?", feedbackStyle())
+	answer, err := d.Prompt("What is 2+2?", "", feedbackStyle())
 	if err != nil {
 		t.Fatalf("AskQuestion() error: %v", err)
 	}
@@ -76,7 +76,7 @@ func TestDummyAgentAskQuestionGeneral(t *testing.T) {
 
 func TestDummyAgentRunTaskInADirectory(t *testing.T) {
 	d := newDummyAgent()
-	answer, err := d.RunTaskInADirectory("do something", "/tmp", feedbackStyle())
+	answer, err := d.Prompt("do something", "/tmp", feedbackStyle())
 	if err != nil {
 		t.Fatalf("RunTaskInADirectory() error: %v", err)
 	}

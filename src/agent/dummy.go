@@ -24,17 +24,12 @@ func (d *DummyAgent) ConfiguredAgent() ConfiguredAgent {
 	return d.configuredAgent
 }
 
-func (d *DummyAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
-	return "I can stare at this all I want, but I will produce nothing. I am after all a village idiot!", nil
-}
-
-// This is obviously not a real agent, but it's useful for testing and development.
-func (d *DummyAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	if strings.Contains(prompt, "start with a string 'FINAL SCORE:'") {
+func (d *DummyAgent) Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+	if strings.Contains(task, "start with a string 'FINAL SCORE:'") {
 		score := rand.Intn(10) + 1
 		return fmt.Sprintf("Looks like you're asking me for a score, so I'll give you a random one:\n FINAL SCORE: %d\n", score), nil
 	} else {
-		return "I don't really know. Why are you asking me this?", nil
+		return "I don't really know. Why are you asking me this? I am a village idiot, so it's not likely you will get much help here!", nil
 	}
 }
 

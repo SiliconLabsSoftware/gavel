@@ -42,7 +42,7 @@ func (t *QAndATest) Label() string {
 func (t *QAndATest) Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiTestResult, error) {
 
 	// First perform the actual inference.
-	answer, err := ctx.AskQuestion(t.Prompt(), f)
+	answer, err := ctx.Prompt(t.Prompt(), rootDirectory, f)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +65,7 @@ func scoreResult(ctx GavelContext, test AiTest, answer string, f *w_go.FeedbackS
 	scoringPrompt := createScoringDescriptionPrompt()
 	fullPrompt := fmt.Sprintf("%s\n\nQuestion: %s\nExpected Answer: %s\nActual Answer: %s\n\nBased on the grading scale above, provide a score from 1 to 10 for the actual answer along with a brief explanation.\nThe last line of your answer should start with a string 'FINAL SCORE:' and then contain single number, that represents the score.", scoringPrompt, test.Prompt(), test.ExpectedAnswer(), answer)
 
-	scoreStr, err := ctx.AskQuestion(fullPrompt, f)
+	scoreStr, err := ctx.Prompt(fullPrompt, "", f)
 	if err != nil {
 		return nil, err
 	}

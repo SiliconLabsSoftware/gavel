@@ -30,15 +30,7 @@ func (c *CopilotAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
-func (c *CopilotAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(task, directory, f)
-}
-
-func (c *CopilotAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(prompt, "", f)
-}
-
-func (c *CopilotAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
+func (c *CopilotAgent) Prompt(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
 	cmd := exec.Command(c.configuredAgent.Binary, "--yolo", "-p", prompt)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
