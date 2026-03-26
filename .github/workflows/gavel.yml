@@ -26,7 +26,8 @@ jobs:
             src-dev/go.sum
 
       - name: 'Configure git'
-        run: git config --global url."ssh://git@github.com/".insteadOf "https://github.com/"
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.PAT_TOKEN }}@github.com/SiliconLabsSoftware/util-go".insteadOf "https://github.com/SiliconLabsSoftware/util-go"
 
       - name: '🏗️ Build gavel'
         run: ./g build
