@@ -204,7 +204,7 @@ func TestClaudeListMcpServersNoMcpKey(t *testing.T) {
 
 func TestClaudeInferReturnsEmpty(t *testing.T) {
 	c := newClaudeAgent()
-	answer, err := c.AskQuestion("test", feedbackStyle())
+	answer, err := c.Prompt("test", "", feedbackStyle())
 	if err != nil {
 		t.Fatalf("AskQuestion() error: %v", err)
 	}
@@ -215,7 +215,7 @@ func TestClaudeInferReturnsEmpty(t *testing.T) {
 
 func TestClaudeRunTaskInADirectory(t *testing.T) {
 	c := newClaudeAgent()
-	answer, err := c.RunTaskInADirectory("test", "/tmp", feedbackStyle())
+	answer, err := c.Prompt("test", "/tmp", feedbackStyle())
 	if err != nil {
 		t.Fatalf("RunTaskInADirectory() error: %v", err)
 	}

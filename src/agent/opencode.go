@@ -24,15 +24,7 @@ func (c *OpenCodeAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
-func (c *OpenCodeAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(task, directory, f)
-}
-
-func (c *OpenCodeAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(prompt, "", f)
-}
-
-func (c *OpenCodeAgent) infer(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
+func (c *OpenCodeAgent) Prompt(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
 	cmd := exec.Command("npx", c.configuredAgent.Binary, "run", prompt)
 	if workingDir != "" {
 		cmd.Dir = workingDir

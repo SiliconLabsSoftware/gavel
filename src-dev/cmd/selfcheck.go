@@ -4,7 +4,7 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 package cmd
 
 import (
-	"silabs/wing/w_dev"
+	"silabs/util/w_dev"
 
 	"github.com/spf13/cobra"
 )

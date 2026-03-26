@@ -4,7 +4,7 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 package cmd
 
 import (
-	"silabs/wing/w_dev"
+	"silabs/util/w_dev"
 
 	"github.com/spf13/cobra"
 )
@@ -14,7 +14,7 @@ var runCmd = &cobra.Command{
 	Short: "Builds and runs gavel program.",
 	Long:  `Useful shortcut to execute gavel via the dev script.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		err := w_dev.BuildAndRunGoProgramFromSourceDirectory("gavel", "../src", "../dist", args...)
+		err := w_dev.BuildAndRunGoProgramFromSourceDirectory("gavel", "../src", GavelVersion(), "../dist", args...)
 		cobra.CheckErr(err)
 	},
 }

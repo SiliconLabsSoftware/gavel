@@ -56,21 +56,10 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 	return ctx.agent.Name() + " version: " + ver, nil
 }
 
-func (ctx *GavelContextImplementation) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
-	f.Printf("%v Sending a task to agent '%s' in directory '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), directory, f.FormatAiContent(task, false))
+func (ctx *GavelContextImplementation) Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+	f.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), directory, f.FormatAiContent(task, false))
 
-	answer, err := ctx.agent.RunTaskInADirectory(task, directory, f)
-	if err != nil {
-		return answer, err
-	}
-	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer, true))
-	return answer, nil
-}
-
-func (ctx *GavelContextImplementation) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	f.Printf("%v Sending a question to agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), f.FormatAiContent(prompt, false))
-
-	answer, err := ctx.agent.AskQuestion(prompt, f)
+	answer, err := ctx.agent.Prompt(task, directory, f)
 	if err != nil {
 		return answer, err
 	}

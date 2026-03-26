@@ -27,15 +27,7 @@ func (c *ClaudeAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
-func (c *ClaudeAgent) RunTaskInADirectory(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(task, directory, f)
-}
-
-func (c *ClaudeAgent) AskQuestion(prompt string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(prompt, "", f)
-}
-
-func (c *ClaudeAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
+func (c *ClaudeAgent) Prompt(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
 	return "", nil
 }
 

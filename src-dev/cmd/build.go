@@ -6,7 +6,7 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"silabs/wing/w_dev"
+	"silabs/util/w_dev"
 
 	"github.com/spf13/cobra"
 )
@@ -33,14 +33,14 @@ var buildCmd = &cobra.Command{
 		}
 
 		if buildAll {
-			exeFiles, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", "../dist")
+			exeFiles, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", GavelVersion(), "../dist")
 			cobra.CheckErr(err)
 			fmt.Printf("All files built:\n")
 			for _, exeFile := range exeFiles {
 				fmt.Printf("  - %s\n", exeFile)
 			}
 		} else {
-			exeFile, err := w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", "../dist", targetOS, arch)
+			exeFile, err := w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", GavelVersion(), "../dist", targetOS, arch)
 			cobra.CheckErr(err)
 			fmt.Printf("All files built:\n")
 			fmt.Printf("  - %s\n", exeFile)
