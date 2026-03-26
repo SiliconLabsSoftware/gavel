@@ -38,6 +38,9 @@ jobs:
         run: |
           echo "${HOME}/.local/bin" >> $GITHUB_PATH
 
+      - name: 'Configure git'
+        run: git config --global url."ssh://git@github.com/".insteadOf "https://github.com/"
+
       - name: '🏗️ Build gavel'
         run: ./g build
 
