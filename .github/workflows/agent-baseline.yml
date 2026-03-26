@@ -38,10 +38,10 @@ jobs:
         run: |
           echo "${HOME}/.local/bin" >> $GITHUB_PATH
 
-      - name: 'Configure git'
+      - name: '🪛 Configure git'
         run: git config --global url."https://x-access-token:${{ secrets.PAT_TOKEN }}@github.com/SiliconLabsSoftware/util-go".insteadOf "https://github.com/SiliconLabsSoftware/util-go"
 
-      - name: '🏗️ Build gavel'
+      - name: '🛠️ Build gavel'
         run: ./g build
 
       - name: '🤖 Setup ${{ matrix.agent }} agent'
