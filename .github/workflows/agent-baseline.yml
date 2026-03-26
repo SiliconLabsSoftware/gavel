@@ -10,6 +10,7 @@ jobs:
   agent-baseline:
     runs-on: silabs-internal
     env:
+      GOPRIVATE: github.com/SiliconLabsSoftware/*
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
       SILABS_LITELLM_TOKEN: ${{ secrets.SILABS_LITELLM_TOKEN }}
