@@ -31,17 +31,12 @@ runs:
         esac
         export GAVEL_ASSET_SUFFIX
 
-        if [[ -z "${GITHUB_ACTION_REPOSITORY:-}" ]]; then
-          echo "GITHUB_ACTION_REPOSITORY is not set; invoke this action via uses: owner/repo@ref" >&2
-          exit 1
-        fi
-
         node <<'NODE'
         const fs = require('fs');
         const path = require('path');
         const { execFileSync } = require('child_process');
 
-        const repo = process.env.GITHUB_ACTION_REPOSITORY;
+        const repo = 'SiliconLabsSoftware/gavel'
         const suffix = process.env.GAVEL_ASSET_SUFFIX;
         const token = process.env.GITHUB_TOKEN || '';
 
