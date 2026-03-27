@@ -1,4 +1,4 @@
-name: gavel-release
+name: Gavel Release
 
 on:
   push:
@@ -14,7 +14,7 @@ jobs:
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: 'true'
           token: ${{ secrets.PAT_TOKEN }}
