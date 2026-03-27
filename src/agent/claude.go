@@ -11,9 +11,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"silabs/wing/w_dev"
-	"silabs/wing/w_go"
 	"strings"
+
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 const claudeSetupUrl = "https://claude.ai/install.sh"

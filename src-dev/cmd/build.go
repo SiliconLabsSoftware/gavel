@@ -6,7 +6,8 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"silabs/util/w_dev"
+
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
 
 	"github.com/spf13/cobra"
 )

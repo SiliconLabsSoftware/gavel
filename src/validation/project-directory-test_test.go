@@ -1,8 +1,9 @@
 package validation
 
 import (
-	"silabs/wing/w_go"
 	"testing"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 func quietFeedback() *w_go.FeedbackStyle {

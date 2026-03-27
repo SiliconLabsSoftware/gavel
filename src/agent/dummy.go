@@ -11,8 +11,9 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
-	"silabs/wing/w_go"
 	"strings"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 type DummyAgent struct {

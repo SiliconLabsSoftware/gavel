@@ -7,7 +7,8 @@ import (
 	"fmt"
 	"silabs/gavel/agent"
 	"silabs/gavel/validation"
-	"silabs/wing/w_go"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
 )

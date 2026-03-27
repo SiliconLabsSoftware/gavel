@@ -3,9 +3,9 @@ module silabs/gavel/gavel-dev
 go 1.25.6
 
 require (
+	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260327161053-fa5a9a7665f2
+	github.com/SiliconLabsSoftware/util-go v0.0.0
 	github.com/spf13/cobra v1.10.2
-	silabs/util v0.0.0-00010101000000-000000000000
-	silabs/wing v0.0.0-00010101000000-000000000000
 )
 
 require (
@@ -18,11 +18,8 @@ require (
 )
 
 require (
-	github.com/SiliconLabsSoftware/util-go v0.0.0-20260324161856-0221728c2241 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/spf13/pflag v1.0.9 // indirect
 )
 
-replace silabs/wing => ../sdm/client-go
-
-replace silabs/util => ../util-go
+replace github.com/SiliconLabsSoftware/util-go => ../util-go

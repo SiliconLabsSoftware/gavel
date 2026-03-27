@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"silabs/util/w_dev"
-	"silabs/wing/w_api"
+
+	"github.com/SiliconLabsSoftware/sdm/client-go/w_api"
+
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
 
 	"github.com/spf13/cobra"
 )

@@ -28,7 +28,7 @@ jobs:
             src-dev/go.sum
 
       - name: '🪛 Configure git'
-        run: git config --global url."https://x-access-token:${{ secrets.PAT_TOKEN }}@github.com/SiliconLabsSoftware/util-go".insteadOf "https://github.com/SiliconLabsSoftware/util-go"
+        run: git config --global url."https://x-access-token:${{ secrets.PAT_TOKEN }}@github.com/SiliconLabsSoftware/sdm".insteadOf "https://github.com/SiliconLabsSoftware/sdm"
 
       - name: '📌 Sync VERSION from release tag'
         run: |
