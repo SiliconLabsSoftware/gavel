@@ -1,4 +1,4 @@
-name: gavel-release
+name: Gavel Release
 
 on:
   push:
