@@ -19,7 +19,8 @@ var releaseCmd = &cobra.Command{
 	Use:   "release",
 	Short: "Create a release-x.y.z git tag from src/VERSION",
 	Long: `Reads the version from src/VERSION, creates a lightweight git tag named
-release-<version> at the current HEAD. With --push, also pushes the tag to origin.`,
+release-<version> at the current HEAD. Omit --push to create the tag locally only.
+With --push <remote>, also pushes the tag to that git remote.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		data, err := os.ReadFile("../src/VERSION")
 		if err != nil {
@@ -33,23 +34,28 @@ release-<version> at the current HEAD. With --push, also pushes the tag to origi
 		}
 		tagName := "release-" + version
 
-		doPush, err := cmd.Flags().GetBool(argReleasePush)
+		remote, err := cmd.Flags().GetString(argReleasePush)
 		cobra.CheckErr(err)
+		remote = strings.TrimSpace(remote)
+		if cmd.Flags().Changed(argReleasePush) && remote == "" {
+			fmt.Fprintln(os.Stderr, "error: --push requires a non-empty remote name (e.g. --push origin)")
+			os.Exit(1)
+		}
 
-		err = w_dev.CreateTag(tagName, doPush)
+		err = w_dev.CreateTag(tagName, remote)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%v\n", err)
 			os.Exit(1)
 		}
 
 		fmt.Printf("Created tag %s\n", tagName)
-		if doPush {
-			fmt.Println("Pushed tag to origin")
+		if remote != "" {
+			fmt.Printf("Pushed tag to remote %s\n", remote)
 		}
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(releaseCmd)
-	releaseCmd.Flags().Bool(argReleasePush, false, "Push the tag to origin after creating it")
+	releaseCmd.Flags().String(argReleasePush, "", "Push the tag to this git remote after creating it (omit for local only)")
 }
