@@ -9,7 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"silabs/gavel/validation"
-	"silabs/wing/w_go"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
 )

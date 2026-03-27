@@ -5,6 +5,3 @@
 [submodule "util-go"]
 	path = util-go
 	url = git@github.com:SiliconLabsSoftware/util-go.git
-[submodule "sdm"]
-	path = sdm
-	url = git@github.com:SiliconLabsSoftware/sdm.git

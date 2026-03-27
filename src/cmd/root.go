@@ -7,8 +7,9 @@ import (
 	"fmt"
 	"os"
 	"silabs/gavel/agent"
-	"silabs/wing/w_go"
 	"strings"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
 )
@@ -24,7 +25,7 @@ var rootCmd = &cobra.Command{
 	Long:  "GAVEL stands for 'GenAi Validation and Evaluation of Llms'",
 	Run: func(cmd *cobra.Command, args []string) {
 		gavel := `%v Test suite for Silicon Labs Gen AI environment.
-	
+
 GAVEL stands for "GenAi Validation and Evaluation of Llms"
 
    ___________

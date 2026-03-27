@@ -14,7 +14,7 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 | `src-dev/`           | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
 | `test/`              | Test suites (JSON). Example: `test/basic-q-and-a-suite.json`.                   |
 | `dist/`              | Build output (e.g. `gavel-<version>`).                                          |
-| `ai-go/`, `wing-go/` | Separate Go modules; see their own READMEs.                                     |
+| `ai-go/`, `util-go/`        | Separate Go module; see its README.                                            |
 
 ## Key conventions
 

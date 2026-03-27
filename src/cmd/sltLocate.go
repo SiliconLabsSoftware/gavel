@@ -5,9 +5,10 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/wing/w_dev"
-	"silabs/wing/w_go"
 	"strings"
+
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
 )

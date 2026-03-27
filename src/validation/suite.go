@@ -10,8 +10,9 @@ import (
 	"os"
 	"path/filepath"
 	"silabs/gavel/agent"
-	"silabs/wing/w_go"
 	"time"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force bool) error {

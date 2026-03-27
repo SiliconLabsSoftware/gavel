@@ -7,8 +7,9 @@ package agent
 
 import (
 	"fmt"
-	"silabs/wing/w_go"
 	"sort"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 const CURSOR = "cursor"

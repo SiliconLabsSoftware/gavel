@@ -7,7 +7,8 @@ package validation
 import (
 	"fmt"
 	"path/filepath"
-	"silabs/wing/w_go"
+
+	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 // A test represing a coding task. A pointer to this struct is an AiTest interface.
