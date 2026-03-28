@@ -14,14 +14,20 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
+
+        if ! command -v gh >/dev/null 2>&1; then
+          echo "This action requires the GitHub CLI (gh). Use a GitHub-hosted runner or install gh on self-hosted runners." >&2
+          exit 1
+        fi
 
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64)     GAVEL_ASSET_SUFFIX='linux-amd64.zip' ;;
           Linux-ARM64)   GAVEL_ASSET_SUFFIX='linux-arm64.zip' ;;
           Windows-X64)   GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
-          Windows-ARM64) GAVEL_ASSET_SUFFIX='windows-arm64.zip' ;;
+          Windows-ARM64) GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
           macOS-X64)     GAVEL_ASSET_SUFFIX='darwin-amd64.zip' ;;
           macOS-ARM64)   GAVEL_ASSET_SUFFIX='darwin-arm64.zip' ;;
           *)
@@ -29,80 +35,32 @@ runs:
             exit 1
             ;;
         esac
-        export GAVEL_ASSET_SUFFIX
 
-        node <<'NODE'
-        const fs = require('fs');
-        const path = require('path');
-        const { execFileSync } = require('child_process');
+        # Releases are published on this repo (not the caller's repo when the workflow is elsewhere).
+        GAVEL_RELEASE_REPO='SiliconLabsSoftware/gavel'
+        PATTERN="gavel-*-${GAVEL_ASSET_SUFFIX}"
 
-        const repo = 'SiliconLabsSoftware/gavel'
-        const suffix = process.env.GAVEL_ASSET_SUFFIX;
-        const token = process.env.GITHUB_TOKEN || '';
+        gh release download --repo "${GAVEL_RELEASE_REPO}" --pattern "${PATTERN}" --clobber
 
-        const headers = {
-          Accept: 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-        };
-        if (token) {
-          headers.Authorization = `Bearer ${token}`;
-        }
+        shopt -s nullglob
+        zips=(gavel-*-"${GAVEL_ASSET_SUFFIX}")
+        if [[ ${#zips[@]} -ne 1 ]]; then
+          echo "Expected exactly one asset matching ${PATTERN} after download, found ${#zips[@]}." >&2
+          exit 1
+        fi
+        ZIP="${zips[0]}"
 
-        async function main() {
-          const apiUrl = `https://api.github.com/repos/${repo}/releases/latest`;
-          const res = await fetch(apiUrl, { headers });
-          if (!res.ok) {
-            console.error(
-              `GitHub API error fetching latest release: ${res.status} ${res.statusText}`
-            );
-            process.exit(1);
-          }
-          const data = await res.json();
-          const asset = (data.assets || []).find(
-            (a) =>
-              a.name &&
-              a.name.startsWith('gavel-') &&
-              a.name.endsWith(suffix)
-          );
-          if (!asset?.browser_download_url) {
-            console.error(
-              `No release asset matching gavel-*-${suffix} in latest release of ${repo}`
-            );
-            process.exit(1);
-          }
-
-          const dl = await fetch(asset.browser_download_url, { headers });
-          if (!dl.ok) {
-            console.error(`Download failed: ${dl.status} ${dl.statusText}`);
-            process.exit(1);
-          }
-          const zipPath = path.join(process.cwd(), 'gavel-release.zip');
-          fs.writeFileSync(zipPath, Buffer.from(await dl.arrayBuffer()));
-
-          if (process.platform === 'win32') {
-            const env = { ...process.env, GAVEL_ZIP_PATH: zipPath };
-            execFileSync(
-              'powershell.exe',
-              [
-                '-NoProfile',
-                '-Command',
-                'Expand-Archive -LiteralPath $env:GAVEL_ZIP_PATH -DestinationPath . -Force',
-              ],
-              { stdio: 'inherit', env }
-            );
-          } else {
-            execFileSync('unzip', ['-o', zipPath], { stdio: 'inherit' });
-          }
-
-          fs.unlinkSync(zipPath);
-          console.log(`Downloaded and extracted ${asset.name}`);
-        }
-
-        main().catch((err) => {
-          console.error(err);
-          process.exit(1);
-        });
-        NODE
+        if [[ "${RUNNER_OS}" == "Windows" ]]; then
+          if command -v cygpath >/dev/null 2>&1; then
+            export GAVEL_ZIP_PATH="$(cygpath -w "${ZIP}")"
+          else
+            export GAVEL_ZIP_PATH="${ZIP}"
+          fi
+          powershell.exe -NoProfile -Command 'Expand-Archive -LiteralPath $env:GAVEL_ZIP_PATH -DestinationPath . -Force'
+        else
+          unzip -o "${ZIP}"
+        fi
+        rm -f "${ZIP}"
 
         if [[ -f gavel.exe ]]; then
           ./gavel.exe
