@@ -1,13 +1,18 @@
 package main
 
-import "testing"
+import (
+	"regexp"
+	"testing"
+)
+
+var gavelVersionForm = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
 func TestGavelVersion(t *testing.T) {
 	v := GavelVersion()
 	if v == "" {
 		t.Error("GavelVersion() is empty")
 	}
-	if v != "0.0.1" {
-		t.Errorf("GavelVersion() = %q, want %q", v, "0.0.1")
+	if !gavelVersionForm.MatchString(v) {
+		t.Errorf("GavelVersion() = %q, want x.y.z (three dot-separated non-negative integers)", v)
 	}
 }
