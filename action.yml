@@ -17,7 +17,6 @@ runs:
     - name: Download latest release and run Gavel
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.gh_token }}
         GH_TOKEN: ${{ inputs.gh_token }}
       run: |
         set -euo pipefail
