@@ -89,7 +89,7 @@ This repository ships a [composite action](https://docs.github.com/en/actions/sh
 
 ### What it does
 
-The action ensures a Gavel release binary is available in the **current working directory** of the step, then executes it. Optional input **`args`** supplies extra command-line tokens; when `args` is empty or omitted, the binary runs with no additional arguments.
+The action ensures a Gavel release binary is available in the **current working directory** of the step, then executes it. Optional input **`agent`** prepends `--agent <name>` to the invocation (global agent selection, same as `gavel -a`). Optional input **`prompt`** passes `--prompt` with the full string as one argument (so spaces inside the question are preserved). Optional input **`args`** supplies further command-line tokens when you are not using **`prompt`**, or supplies tokens before **`--prompt`** when **`prompt`** is set (see below). When **`prompt`** is set and **`args`** is empty, the action implies the **`ask`** subcommand.
 
 1. **Presence check (skip download).** Before touching the network, the script looks for an existing binary in the step’s working directory:
    - On Windows runners: `gavel.exe`
@@ -101,7 +101,10 @@ The action ensures a Gavel release binary is available in the **current working 
    - The action maps `RUNNER_OS` and `RUNNER_ARCH` to a release zip asset on **`SiliconLabsSoftware/gavel`** (the action always pulls releases from that repository, not from the workflow’s caller repository).
    - It runs `gh release download` with a pattern `gavel-*-<platform>.zip`, expects exactly one matching file, extracts it into the current directory, and deletes the zip.
 
-3. **Run.** The action runs `./gavel.exe` on Windows if `gavel.exe` exists; otherwise it runs `chmod +x gavel` and `./gavel`. If **`args`** is set to a non-empty string, that string is split on whitespace (spaces, tabs, and newlines) into separate arguments, which are passed to the binary in order—so `args: agents list` results in `./gavel agents list` (or `./gavel.exe agents list` on Windows). If **`args`** is empty, the binary behaves as when invoked with no extra arguments (for example its banner and `gavel --help` hint).
+3. **Run.** The action runs `./gavel.exe` on Windows if `gavel.exe` exists; otherwise it runs `chmod +x gavel` and `./gavel`. If **`agent`** is set, `--agent <value>` is passed first. If **`prompt`** is set, the action appends `--prompt` and the prompt value as a **single** argument (via the environment, not whitespace splitting), then:
+   - If **`args`** is empty: it runs `ask` before **`--prompt`**, e.g. `./gavel --agent cursor ask --prompt 'What is the purpose of this project?'`.
+   - If **`args`** is non-empty: that string is split on whitespace and passed before **`--prompt`**—use `args: ask` (and optional extra tokens) so the CLI receives a valid command, e.g. `./gavel ask --prompt '…'`.
+   If **`prompt`** is not set and **`args`** is non-empty, **`args`** is split and passed after any **`--agent`**. If **`agent`**, **`args`**, and **`prompt`** are all empty, the binary behaves as when invoked with no extra arguments (for example its banner and `gavel --help` hint).
 
 Supported runner combinations match the published release assets: Linux x64/ARM64, Windows x64/ARM64 (same Windows zip), macOS x64/ARM64. Other `RUNNER_OS`/`RUNNER_ARCH` pairs cause the step to fail with an explicit error.
 
@@ -110,9 +113,11 @@ Supported runner combinations match the published release assets: Linux x64/ARM6
 | Input      | Required | Description                                                                                                                                                                                                                                                                                                                                                 |
 | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gh_token` | Yes      | Token passed to `gh` as `GH_TOKEN`. Must allow reading release assets from `SiliconLabsSoftware/gavel` when a download is performed. In many workflows, `${{ secrets.GITHUB_TOKEN }}` is sufficient for **public** releases on github.com. Private releases or enterprise setups may need a token with `contents: read` (or equivalent) on that repository. |
-| `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agents list` runs `./gavel agents list`.                                                                                                                                                    |
+| `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agent list` runs `./gavel agent list`.                                                                                                                                                        |
+| `agent`    | No       | When set, the action passes `--agent <value>` before `args` (same as `gavel --agent` / `-a`). Use a name from `gavel agent list` (for example `cursor`, `copilot`, `claude`, `codex`, `opencode`, `dummy`). Default is empty (gavel’s built-in default agent).                                                                                           |
+| `prompt`   | No       | When set, passes `--prompt` with this full string (spaces allowed). With empty `args`, implies `ask`. With non-empty `args`, split `args` is passed first—include `ask` when you want the same as `gavel ask --prompt "…"`. Default is empty.                                                                                                                |
 
-`gh_token` is always required by the action definition so callers pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run. `args` is optional and only affects the final invocation.
+`gh_token` is always required by the action definition so callers pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run. `args`, `agent`, and `prompt` are optional and only affect the final invocation.
 
 ### Minimal example
 
@@ -138,10 +143,42 @@ jobs:
       - uses: SiliconLabsSoftware/gavel@main
         with:
           gh_token: ${{ secrets.GITHUB_TOKEN }}
-          args: agents list
+          args: agent list
 ```
 
-This runs `./gavel agents list` in the step’s working directory (after ensuring the binary is present). Combine `args` with any layout you already use (`working-directory`, cache restore, and so on).
+This runs `./gavel agent list` in the step’s working directory (after ensuring the binary is present). Combine `args` with any layout you already use (`working-directory`, cache restore, and so on).
+
+### Example with a selected agent
+
+```yaml
+jobs:
+  test-cursor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: SiliconLabsSoftware/gavel@main
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          agent: cursor
+          args: test --suite path/to/suite.json
+```
+
+This runs `./gavel --agent cursor test --suite path/to/suite.json`. You can still pass `-a` or `--agent` inside `args` if you insist on confusing the next person who reads the workflow; the action always places the input-driven `--agent` first.
+
+### Example with a prompt (`ask`)
+
+```yaml
+jobs:
+  ask-about-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: SiliconLabsSoftware/gavel@main
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          agent: cursor
+          prompt: What is the purpose of this project?
+```
+
+This runs `./gavel --agent cursor ask --prompt 'What is the purpose of this project?'` (the prompt is one argument; no need to quote it in YAML unless the string contains characters YAML treats specially). To add other `ask` flags, set `args` as well, for example `args: ask -q`.
 
 ### Permissions
 
@@ -183,6 +220,8 @@ The file `.gavel-version` here is optional; it can be a small file you bump when
 
 ### Limitations
 
-- **`args` splitting:** Arguments are derived by splitting `args` on whitespace. A single shell token that itself contains spaces (for example a path with spaces) cannot be represented faithfully in `args` alone; use a `run:` step, a wrapper script, or another pattern if you need that.
+- **`args` splitting:** Arguments are derived by splitting `args` on whitespace. A single shell token that itself contains spaces (for example a path with spaces) cannot be represented faithfully in `args` alone; use the **`prompt`** input for multi-word `--prompt` text, or a `run:` step / wrapper script for other flags that need embedded spaces.
+- **`agent` vs `args`:** The `agent` input is a single token (no spaces). If you also pass `--agent` or `-a` in `args`, both apply in order; prefer one or the other unless you enjoy debugging Cobra flag precedence.
+- **`prompt`:** The value is passed through an environment variable into bash, so spaces and most characters are fine. Very exotic content (for example embedded ASCII control characters) is untested; for multiline prompts prefer a workflow `env` block or a file if you hit limits.
 - **Working directory:** The presence check and extraction both use the composite step’s current directory. Set `defaults.run.working-directory` or the step’s `working-directory` if your layout requires it.
 - **Release source:** Assets always come from `SiliconLabsSoftware/gavel` on GitHub, not from the repository that hosts the workflow.
