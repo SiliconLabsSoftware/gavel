@@ -59,7 +59,12 @@ func (c *CodexAgent) Setup(f *w_go.FeedbackStyle) error {
 }
 
 func (c *CodexAgent) Version() (string, error) {
-	cmd := exec.Command("npx", c.configuredAgent.Binary, "--version")
+	fullCmd, err := c.configuredAgent.FullPathBinary()
+	if err != nil {
+		return "", err
+	}
+
+	cmd := exec.Command("npx", fullCmd, "--version")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err
