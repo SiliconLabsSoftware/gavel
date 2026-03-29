@@ -14,6 +14,7 @@ This repo is the implementation following the
   - [What it does](#what-it-does)
   - [Inputs](#inputs)
   - [Minimal example](#minimal-example)
+  - [Example with arguments](#example-with-arguments)
   - [Permissions](#permissions)
   - [Skipping the download (cache or pre-seeded binary)](#skipping-the-download-cache-or-pre-seeded-binary)
   - [Runner prerequisites summary](#runner-prerequisites-summary)
@@ -88,7 +89,7 @@ This repository ships a [composite action](https://docs.github.com/en/actions/sh
 
 ### What it does
 
-The action ensures a Gavel release binary is available in the **current working directory** of the step, then executes it **with no command-line arguments**.
+The action ensures a Gavel release binary is available in the **current working directory** of the step, then executes it. Optional input **`args`** supplies extra command-line tokens; when `args` is empty or omitted, the binary runs with no additional arguments.
 
 1. **Presence check (skip download).** Before touching the network, the script looks for an existing binary in the step’s working directory:
    - On Windows runners: `gavel.exe`
@@ -100,7 +101,7 @@ The action ensures a Gavel release binary is available in the **current working 
    - The action maps `RUNNER_OS` and `RUNNER_ARCH` to a release zip asset on **`SiliconLabsSoftware/gavel`** (the action always pulls releases from that repository, not from the workflow’s caller repository).
    - It runs `gh release download` with a pattern `gavel-*-<platform>.zip`, expects exactly one matching file, extracts it into the current directory, and deletes the zip.
 
-3. **Run.** The action runs `./gavel.exe` on Windows if `gavel.exe` exists; otherwise it runs `chmod +x gavel` and `./gavel`. With no arguments, the Gavel binary prints its banner and a pointer to `gavel --help`; it does not run a test suite by itself. To pass subcommands or flags (for example `test`), call the binary from your own workflow step after checkout or cache restore instead of relying on this action alone, or fork and extend the action.
+3. **Run.** The action runs `./gavel.exe` on Windows if `gavel.exe` exists; otherwise it runs `chmod +x gavel` and `./gavel`. If **`args`** is set to a non-empty string, that string is split on whitespace (spaces, tabs, and newlines) into separate arguments, which are passed to the binary in order—so `args: agents list` results in `./gavel agents list` (or `./gavel.exe agents list` on Windows). If **`args`** is empty, the binary behaves as when invoked with no extra arguments (for example its banner and `gavel --help` hint).
 
 Supported runner combinations match the published release assets: Linux x64/ARM64, Windows x64/ARM64 (same Windows zip), macOS x64/ARM64. Other `RUNNER_OS`/`RUNNER_ARCH` pairs cause the step to fail with an explicit error.
 
@@ -109,8 +110,9 @@ Supported runner combinations match the published release assets: Linux x64/ARM6
 | Input      | Required | Description                                                                                                                                                                                                                                                                                                                                                 |
 | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gh_token` | Yes      | Token passed to `gh` as `GH_TOKEN`. Must allow reading release assets from `SiliconLabsSoftware/gavel` when a download is performed. In many workflows, `${{ secrets.GITHUB_TOKEN }}` is sufficient for **public** releases on github.com. Private releases or enterprise setups may need a token with `contents: read` (or equivalent) on that repository. |
+| `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agents list` runs `./gavel agents list`.                                                                                                                                                    |
 
-The input is declared required so callers always pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run.
+`gh_token` is always required by the action definition so callers pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run. `args` is optional and only affects the final invocation.
 
 ### Minimal example
 
@@ -125,6 +127,21 @@ jobs:
 ```
 
 Use a tag or SHA instead of `main` when you want reproducible CI.
+
+### Example with arguments
+
+```yaml
+jobs:
+  list-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: SiliconLabsSoftware/gavel@main
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          args: agents list
+```
+
+This runs `./gavel agents list` in the step’s working directory (after ensuring the binary is present). Combine `args` with any layout you already use (`working-directory`, cache restore, and so on).
 
 ### Permissions
 
@@ -166,6 +183,6 @@ The file `.gavel-version` here is optional; it can be a small file you bump when
 
 ### Limitations
 
-- **No arguments:** The action always invokes the binary with zero arguments. Use a separate `run:` step if you need `gavel test …` or other subcommands.
+- **`args` splitting:** Arguments are derived by splitting `args` on whitespace. A single shell token that itself contains spaces (for example a path with spaces) cannot be represented faithfully in `args` alone; use a `run:` step, a wrapper script, or another pattern if you need that.
 - **Working directory:** The presence check and extraction both use the composite step’s current directory. Set `defaults.run.working-directory` or the step’s `working-directory` if your layout requires it.
 - **Release source:** Assets always come from `SiliconLabsSoftware/gavel` on GitHub, not from the repository that hosts the workflow.
