@@ -23,6 +23,7 @@ type ConfiguredAgent struct {
 	Name               string
 	Url                string
 	Binary             string
+	BinaryLocation     string
 	IsEnabled          bool
 	ActivationFunction func(ca ConfiguredAgent) ActiveAgent
 }
@@ -32,6 +33,7 @@ var agents = map[string]ConfiguredAgent{
 		Name:               "Cursor CLI agent",
 		Url:                "https://cursor.com/cli",
 		Binary:             "agent",
+		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCursorAgent,
 	},
@@ -39,6 +41,7 @@ var agents = map[string]ConfiguredAgent{
 		Name:               "Github Copilot CLI agent",
 		Url:                "https://github.com/features/copilot/cli",
 		Binary:             "copilot",
+		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCopilotAgent,
 	},
@@ -46,6 +49,7 @@ var agents = map[string]ConfiguredAgent{
 		Name:               "OpenAI Codex CLI agent",
 		Url:                "https://developers.openai.com/codex/cli/",
 		Binary:             "codex",
+		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateCodexAgent,
 	},
@@ -53,6 +57,7 @@ var agents = map[string]ConfiguredAgent{
 		Name:               "Anthropic Claude CLI agent",
 		Url:                "https://code.claude.com/docs/en/cli-reference",
 		Binary:             "claude",
+		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateClaudeAgent,
 	},
@@ -60,6 +65,7 @@ var agents = map[string]ConfiguredAgent{
 		Name:               "Open Code CLI agent",
 		Url:                "https://opencode.ai/install",
 		Binary:             "opencode",
+		BinaryLocation:     "",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateOpenCodeAgent,
 	},
@@ -67,6 +73,7 @@ var agents = map[string]ConfiguredAgent{
 		Name:               "Dummy agent, village idiot",
 		Url:                "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
 		Binary:             "<none, used for testing>",
+		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateDummyAgent,
 	},

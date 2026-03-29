@@ -16,18 +16,24 @@ import (
 )
 
 func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
+	appendGithubPath := func() error {
+		return agent.AppendBinaryLocationToGithubPath(ctx.agent.ConfiguredAgent())
+	}
 
 	// If we're not forcing, and agent exists, we just print it out and move on.
 	if !force {
 		version, err := ctx.agent.Version()
 		if err == nil {
 			f.Printf("%v Agent '%s' already exists, and the version version is: %s\n", f.Emoji(w_go.EmojiMagnifierRight), ctx.agent.Name(), version)
-			return nil
+			return appendGithubPath()
 		}
 	}
 
 	err := ctx.agent.Setup(f)
 	if err != nil {
+		return err
+	}
+	if err := appendGithubPath(); err != nil {
 		return err
 	}
 	version, err := ctx.agent.Version()
