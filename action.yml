@@ -13,7 +13,17 @@ inputs:
     required: true
   args:
     description: >-
-      Optional space-separated arguments passed to the gavel binary (for example "agents list"). When empty, gavel is invoked with no extra arguments.
+      Optional space-separated arguments passed to the gavel binary (for example "agent list"). When empty, gavel is invoked with no extra arguments.
+    required: false
+    default: ''
+  agent:
+    description: >-
+      When set, passes "--agent <value>" to gavel before any args (same as the CLI global -a/--agent flag). Valid values: claude, codex, copilot, cursor, dummy, opencode. Leave empty to use gavel's default agent.
+    required: false
+    default: ''
+  prompt:
+    description: >-
+      When set, passes "--prompt" with this value as a single argument (safe for spaces). Intended for the "ask" subcommand. If "args" is empty, "ask" is implied so the invocation is valid; if "args" is non-empty, it is passed first (include "ask" when you want a prompt-only ask flow with other flags).
     required: false
     default: ''
 runs:
@@ -24,6 +34,8 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.gh_token }}
         GAVEL_ARGS: ${{ inputs.args }}
+        GAVEL_INPUT_AGENT: ${{ inputs.agent }}
+        GAVEL_INPUT_PROMPT: ${{ inputs.prompt }}
       run: |
         set -euo pipefail
 
@@ -87,8 +99,22 @@ runs:
         fi
 
         declare -a __gavel_argv=()
-        if [[ -n "${GAVEL_ARGS}" ]]; then
-          read -r -a __gavel_argv <<< "${GAVEL_ARGS}"
+        if [[ -n "${GAVEL_INPUT_AGENT:-}" ]]; then
+          __gavel_argv+=(--agent "${GAVEL_INPUT_AGENT}")
+        fi
+        if [[ -n "${GAVEL_INPUT_PROMPT:-}" ]]; then
+          if [[ -n "${GAVEL_ARGS}" ]]; then
+            read -r -a _gavel_args_extra <<< "${GAVEL_ARGS}"
+            __gavel_argv+=("${_gavel_args_extra[@]}")
+          else
+            __gavel_argv+=(ask)
+          fi
+          __gavel_argv+=(--prompt "${GAVEL_INPUT_PROMPT}")
+        else
+          if [[ -n "${GAVEL_ARGS}" ]]; then
+            read -r -a _gavel_args_extra <<< "${GAVEL_ARGS}"
+            __gavel_argv+=("${_gavel_args_extra[@]}")
+          fi
         fi
 
         if [[ -f gavel.exe ]]; then
