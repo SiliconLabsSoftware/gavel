@@ -14,7 +14,7 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 | `src-dev/`           | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
 | `test/`              | Test suites (JSON). Example: `test/basic-q-and-a-suite.json`.                   |
 | `dist/`              | Build output (e.g. `gavel-<version>`).                                          |
-| `ai-go/`, `util-go/`        | Separate Go module; see its README.                                            |
+| `ai-go/`, `util-go/` | Separate Go module; see its README.                                             |
 
 ## Key conventions
 
@@ -64,6 +64,8 @@ Agent implementations live under `src/agent/`: `cursor.go`, `copilot.go`, `claud
 ## General activity
 
 - When writing scripts or programs to execute a user request, prefer using Go over python. Use the same version as the one that this project itself uses.
+- When modifying action.yml, always check the content in "Use as a Github action" section of the README.md file to ensure that the changes are compatible with the expected usage of the action.
+- When writing code, follow the existing style and patterns in the Gavel codebase. This includes naming conventions, error handling, and overall structure. If you need to introduce a new pattern, make sure it is consistent with the existing code and is well-documented.
 
 ## Interaction with user
 
