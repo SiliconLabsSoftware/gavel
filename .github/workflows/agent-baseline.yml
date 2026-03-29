@@ -8,6 +8,7 @@ on:
 
 jobs:
   agent-baseline:
+    name: Run agents through baseline tests
     runs-on: silabs-internal
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*

@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    name: Build and Test Gavel
     runs-on: ubuntu-latest
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*

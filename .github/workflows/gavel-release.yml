@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   release:
+    name: Build and Publish Gavel Release
     runs-on: silabs-internal
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*
@@ -55,3 +56,14 @@ jobs:
             dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  validate-release:
+    name: Validate Gavel Release
+    runs-on: silabs-internal
+    needs: release
+    steps:
+      - name: '⚖️ Gavel: selfcheck.'
+        uses: SiliconLabsSoftware/gavel@main
+        with:
+          args: 'selfcheck'
+          gh_token: ${{ secrets.PAT_TOKEN }}
