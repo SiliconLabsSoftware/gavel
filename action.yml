@@ -6,15 +6,19 @@ description: >-
 branding:
   icon: check-square
   color: gray-dark
-
+inputs:
+  gh_token:
+    description: >-
+      GitHub token with permission to read repository contents. Required if using a private repo or self-hosted runner without GitHub CLI.
+    required: true
 runs:
   using: composite
   steps:
     - name: Download latest release and run Gavel
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ secrets.SILABS_SVC_DEVOPS_GITHUB_PRIVATE_KEY }}
-        GH_TOKEN: ${{ secrets.SILABS_SVC_DEVOPS_GITHUB_PRIVATE_KEY }}
+        GITHUB_TOKEN: ${{ inputs.gh_token }}
+        GH_TOKEN: ${{ inputs.gh_token }}
       run: |
         set -euo pipefail
 
