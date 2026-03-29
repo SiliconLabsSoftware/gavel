@@ -21,49 +21,64 @@ runs:
       run: |
         set -euo pipefail
 
-        if ! command -v gh >/dev/null 2>&1; then
-          echo "This action requires the GitHub CLI (gh). Use a GitHub-hosted runner or install gh on self-hosted runners." >&2
-          exit 1
-        fi
-
-        case "${RUNNER_OS}-${RUNNER_ARCH}" in
-          Linux-X64)     GAVEL_ASSET_SUFFIX='linux-amd64.zip' ;;
-          Linux-ARM64)   GAVEL_ASSET_SUFFIX='linux-arm64.zip' ;;
-          Windows-X64)   GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
-          Windows-ARM64) GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
-          macOS-X64)     GAVEL_ASSET_SUFFIX='darwin-amd64.zip' ;;
-          macOS-ARM64)   GAVEL_ASSET_SUFFIX='darwin-arm64.zip' ;;
-          *)
-            echo "Unsupported runner OS/ARCH: ${RUNNER_OS}-${RUNNER_ARCH}" >&2
-            exit 1
-            ;;
-        esac
-
-        # Releases are published on this repo (not the caller's repo when the workflow is elsewhere).
-        GAVEL_RELEASE_REPO='SiliconLabsSoftware/gavel'
-        PATTERN="gavel-*-${GAVEL_ASSET_SUFFIX}"
-
-        gh release download --repo "${GAVEL_RELEASE_REPO}" --pattern "${PATTERN}" --clobber
-
-        shopt -s nullglob
-        zips=(gavel-*-"${GAVEL_ASSET_SUFFIX}")
-        if [[ ${#zips[@]} -ne 1 ]]; then
-          echo "Expected exactly one asset matching ${PATTERN} after download, found ${#zips[@]}." >&2
-          exit 1
-        fi
-        ZIP="${zips[0]}"
-
+        need_download=true
         if [[ "${RUNNER_OS}" == "Windows" ]]; then
-          if command -v cygpath >/dev/null 2>&1; then
-            export GAVEL_ZIP_PATH="$(cygpath -w "${ZIP}")"
-          else
-            export GAVEL_ZIP_PATH="${ZIP}"
+          if [[ -f gavel.exe ]]; then
+            echo "Gavel is already present."
+            need_download=false
           fi
-          powershell.exe -NoProfile -Command 'Expand-Archive -LiteralPath $env:GAVEL_ZIP_PATH -DestinationPath . -Force'
         else
-          unzip -o "${ZIP}"
+          if [[ -f gavel ]]; then
+            echo "Gavel is already present."
+            need_download=false
+          fi
         fi
-        rm -f "${ZIP}"
+
+        if [[ "${need_download}" == "true" ]]; then
+          if ! command -v gh >/dev/null 2>&1; then
+            echo "This action requires the GitHub CLI (gh). Use a GitHub-hosted runner or install gh on self-hosted runners." >&2
+            exit 1
+          fi
+
+          case "${RUNNER_OS}-${RUNNER_ARCH}" in
+            Linux-X64)     GAVEL_ASSET_SUFFIX='linux-amd64.zip' ;;
+            Linux-ARM64)   GAVEL_ASSET_SUFFIX='linux-arm64.zip' ;;
+            Windows-X64)   GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
+            Windows-ARM64) GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
+            macOS-X64)     GAVEL_ASSET_SUFFIX='darwin-amd64.zip' ;;
+            macOS-ARM64)   GAVEL_ASSET_SUFFIX='darwin-arm64.zip' ;;
+            *)
+              echo "Unsupported runner OS/ARCH: ${RUNNER_OS}-${RUNNER_ARCH}" >&2
+              exit 1
+              ;;
+          esac
+
+          # Releases are published on this repo (not the caller's repo when the workflow is elsewhere).
+          GAVEL_RELEASE_REPO='SiliconLabsSoftware/gavel'
+          PATTERN="gavel-*-${GAVEL_ASSET_SUFFIX}"
+
+          gh release download --repo "${GAVEL_RELEASE_REPO}" --pattern "${PATTERN}" --clobber
+
+          shopt -s nullglob
+          zips=(gavel-*-"${GAVEL_ASSET_SUFFIX}")
+          if [[ ${#zips[@]} -ne 1 ]]; then
+            echo "Expected exactly one asset matching ${PATTERN} after download, found ${#zips[@]}." >&2
+            exit 1
+          fi
+          ZIP="${zips[0]}"
+
+          if [[ "${RUNNER_OS}" == "Windows" ]]; then
+            if command -v cygpath >/dev/null 2>&1; then
+              export GAVEL_ZIP_PATH="$(cygpath -w "${ZIP}")"
+            else
+              export GAVEL_ZIP_PATH="${ZIP}"
+            fi
+            powershell.exe -NoProfile -Command 'Expand-Archive -LiteralPath $env:GAVEL_ZIP_PATH -DestinationPath . -Force'
+          else
+            unzip -o "${ZIP}"
+          fi
+          rm -f "${ZIP}"
+        fi
 
         if [[ -f gavel.exe ]]; then
           ./gavel.exe
