@@ -10,7 +10,7 @@ inputs:
   gh_token:
     description: >-
       GitHub token with permission to read repository contents. Required if using a private repo or self-hosted runner without GitHub CLI.
-    required: true
+    required: false
   args:
     description: >-
       Optional space-separated arguments passed to the gavel binary (for example "agent list"). When empty, gavel is invoked with no extra arguments.
