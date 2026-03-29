@@ -2,7 +2,7 @@
 # Callers using a private repo should grant the job token read access to repository contents.
 name: Gavel, the AI agent driver
 description: >-
-  Downloads the latest Gavel binary release from this action's repository and runs it with no arguments.
+  Downloads the latest Gavel binary release from this action's repository and runs it, optionally with extra arguments.
 branding:
   icon: check-square
   color: gray-dark
@@ -11,6 +11,11 @@ inputs:
     description: >-
       GitHub token with permission to read repository contents. Required if using a private repo or self-hosted runner without GitHub CLI.
     required: true
+  args:
+    description: >-
+      Optional space-separated arguments passed to the gavel binary (for example "agents list"). When empty, gavel is invoked with no extra arguments.
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
@@ -18,6 +23,7 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.gh_token }}
+        GAVEL_ARGS: ${{ inputs.args }}
       run: |
         set -euo pipefail
 
@@ -80,9 +86,22 @@ runs:
           rm -f "${ZIP}"
         fi
 
+        declare -a __gavel_argv=()
+        if [[ -n "${GAVEL_ARGS}" ]]; then
+          read -r -a __gavel_argv <<< "${GAVEL_ARGS}"
+        fi
+
         if [[ -f gavel.exe ]]; then
-          ./gavel.exe
+          if [[ ${#__gavel_argv[@]} -gt 0 ]]; then
+            ./gavel.exe "${__gavel_argv[@]}"
+          else
+            ./gavel.exe
+          fi
         else
           chmod +x gavel
-          ./gavel
+          if [[ ${#__gavel_argv[@]} -gt 0 ]]; then
+            ./gavel "${__gavel_argv[@]}"
+          else
+            ./gavel
+          fi
         fi
