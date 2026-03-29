@@ -41,7 +41,12 @@ func (c *ClaudeAgent) Setup(f *w_go.FeedbackStyle) error {
 }
 
 func (c *ClaudeAgent) Version() (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "--version")
+	fullCmd, err := c.configuredAgent.FullPathBinary()
+	if err != nil {
+		return "", err
+	}
+
+	cmd := exec.Command(fullCmd, "--version")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err

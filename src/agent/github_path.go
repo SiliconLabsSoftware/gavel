@@ -24,11 +24,10 @@ func AppendBinaryLocationToGithubPath(ca ConfiguredAgent) error {
 	if githubPathFile == "" {
 		return nil
 	}
-	line, err := expandBinaryLocationPath(ca.BinaryLocation)
+	line, err := ExpandBinaryLocationPath(ca.BinaryLocation)
 	if err != nil {
 		return err
 	}
-	line = strings.TrimSpace(line)
 	if line == "" {
 		return nil
 	}
@@ -56,7 +55,7 @@ func AppendBinaryLocationToGithubPath(ca ConfiguredAgent) error {
 	return nil
 }
 
-func expandBinaryLocationPath(loc string) (string, error) {
+func ExpandBinaryLocationPath(loc string) (string, error) {
 	if loc == "" {
 		return "", nil
 	}
@@ -70,5 +69,7 @@ func expandBinaryLocationPath(loc string) (string, error) {
 	if len(loc) >= 2 && (loc[1] == '/' || loc[1] == filepath.Separator) {
 		return filepath.Join(home, loc[2:]), nil
 	}
+
+	loc = strings.TrimSpace(loc)
 	return loc, nil
 }

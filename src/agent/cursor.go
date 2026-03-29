@@ -56,7 +56,11 @@ func (c *CursorAgent) Setup(f *w_go.FeedbackStyle) error {
 }
 
 func (c *CursorAgent) Version() (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "-v")
+	fullCmd, err := c.configuredAgent.FullPathBinary()
+	if err != nil {
+		return "", err
+	}
+	cmd := exec.Command(fullCmd, "-v")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", err

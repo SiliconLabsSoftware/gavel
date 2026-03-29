@@ -7,6 +7,7 @@ package agent
 
 import (
 	"fmt"
+	"path/filepath"
 	"sort"
 
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -101,6 +102,19 @@ type McpServer struct {
 	Url         string // for type HTTP
 	Command     string // for type STDIN
 	HttpHeaders []HttpHeader
+}
+
+func (ca *ConfiguredAgent) FullPathBinary() (string, error) {
+	loc, err := ExpandBinaryLocationPath(ca.BinaryLocation)
+	if err != nil {
+		return "", err
+	}
+	if loc == "" {
+		return ca.Binary, nil
+	} else {
+		fullCmd := filepath.Join(loc, ca.Binary)
+		return fullCmd, nil
+	}
 }
 
 func httpHeadersFromMap(headers map[string]string) []HttpHeader {
