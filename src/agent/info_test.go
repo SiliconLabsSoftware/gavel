@@ -74,11 +74,26 @@ func TestGetAgentCLIInfoCursorCopilotAuthEnv(t *testing.T) {
 		if err != nil {
 			t.Fatalf("GetAgentCLIInfo(copilot): %v", err)
 		}
-		if len(info.EnvVars) != 1 || info.EnvVars[0].Name != "COPILOT_GITHUB_TOKEN" {
-			t.Fatalf("EnvVars = %#v, want one entry named COPILOT_GITHUB_TOKEN", info.EnvVars)
+		if len(info.EnvVars) != 2 {
+			t.Fatalf("len(EnvVars) = %d, want 2", len(info.EnvVars))
 		}
-		if !info.EnvVars[0].Required {
-			t.Error("expected Required = true for CLI authentication variable")
+		byName := make(map[string]EnvVarDoc, len(info.EnvVars))
+		for _, ev := range info.EnvVars {
+			byName[ev.Name] = ev
+		}
+		tok, ok := byName["COPILOT_GITHUB_TOKEN"]
+		if !ok {
+			t.Fatal("missing COPILOT_GITHUB_TOKEN env var doc")
+		}
+		if !tok.Required {
+			t.Error("COPILOT_GITHUB_TOKEN should be Required")
+		}
+		model, ok := byName["COPILOT_MODEL"]
+		if !ok {
+			t.Fatal("missing COPILOT_MODEL env var doc")
+		}
+		if model.Required {
+			t.Error("COPILOT_MODEL should not be Required")
 		}
 	})
 }

@@ -31,7 +31,10 @@ func (c *CopilotAgent) ConfiguredAgent() ConfiguredAgent {
 }
 
 func (c *CopilotAgent) Prompt(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "--yolo", "-p", prompt)
+	args := []string{"--yolo"}
+	args = append(args, copilotModelCLIArgs()...)
+	args = append(args, "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, args...)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
@@ -177,12 +180,26 @@ func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+// copilotModelCLIArgs returns extra argv fragments for the Copilot CLI when COPILOT_MODEL is set.
+func copilotModelCLIArgs() []string {
+	m := strings.TrimSpace(os.Getenv("COPILOT_MODEL"))
+	if m == "" {
+		return nil
+	}
+	return []string{"--model", m}
+}
+
 func copilotAgentEnvVarDocs() []EnvVarDoc {
 	return []EnvVarDoc{
 		{
 			Name:        "COPILOT_GITHUB_TOKEN",
 			Required:    true,
 			Description: "GitHub token for the Copilot CLI. Gavel does not read this variable in Go code; it must be present in the process environment so the spawned `copilot` binary can authenticate (for example in CI).",
+		},
+		{
+			Name:        "COPILOT_MODEL",
+			Required:    false,
+			Description: "If set, Gavel passes `--model <value>` to the `copilot` binary on each prompt. Unset leaves the CLI default model.",
 		},
 	}
 }
