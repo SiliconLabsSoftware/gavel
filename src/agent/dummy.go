@@ -149,6 +149,10 @@ func (d *DummyAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func dummyAgentNotes() string {
+	return "No external tools or credentials are involved."
+}
+
 func activateDummyAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &DummyAgent{
 		name:            "Village idiot",

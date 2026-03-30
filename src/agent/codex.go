@@ -212,6 +212,10 @@ func (c *CodexAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func codexAgentNotes() string {
+	return "Gavel does not read API keys from the environment. Credential handling is performed by the Codex CLI and its configuration; see OpenAI Codex CLI documentation."
+}
+
 func activateCodexAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CodexAgent{
 		name:            "Codex",

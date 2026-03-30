@@ -164,6 +164,10 @@ func (c *CursorAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func cursorAgentNotes() string {
+	return "Set CURSOR_API_KEY for non-interactive authentication when running through Gavel (for example in CI). Gavel forwards the current environment to the Cursor CLI. Interactive login may still be an option when working locally; see vendor documentation at the URL above."
+}
+
 func activateCursorAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CursorAgent{
 		name:            "Cursor",

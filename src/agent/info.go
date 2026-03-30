@@ -42,7 +42,7 @@ func GetAgentCLIInfo(registryKey string) (AgentCLIInfo, error) {
 		Enabled:     ca.IsEnabled,
 		Summary:     agentSummary(registryKey),
 		EnvVars:     agentEnvVarDocs(registryKey),
-		Notes:       agentNotes(registryKey),
+		Notes:       ca.Notes(),
 	}, nil
 }
 
@@ -105,24 +105,5 @@ func agentEnvVarDocs(key string) []EnvVarDoc {
 		return nil
 	default:
 		return nil
-	}
-}
-
-func agentNotes(key string) string {
-	switch key {
-	case CURSOR:
-		return "Set CURSOR_API_KEY for non-interactive authentication when running through Gavel (for example in CI). Gavel forwards the current environment to the Cursor CLI. Interactive login may still be an option when working locally; see vendor documentation at the URL above."
-	case COPILOT:
-		return "Set COPILOT_GITHUB_TOKEN for non-interactive authentication when running through Gavel (for example in CI). Gavel forwards the current environment to the Copilot CLI. Interactive GitHub auth may still apply when working locally; see GitHub documentation."
-	case CODEX:
-		return "Gavel does not read API keys from the environment. Credential handling is performed by the Codex CLI and its configuration; see OpenAI Codex CLI documentation."
-	case CLAUDE:
-		return "Gavel does not read Claude-specific environment variables. MCP and CLI configuration use ~/.claude.json as implemented in this codebase."
-	case OPENCODE:
-		return "Gavel only reads these variables during `gavel agent setup`, not during prompts. None are strictly required: setup skips missing pieces. For fully automated Silicon Labs LiteLLM auth and provider defaults, set all three. Otherwise configure OpenCode yourself (for example `opencode auth` and ~/.config/opencode/opencode.json)."
-	case DUMMY:
-		return "No external tools or credentials are involved."
-	default:
-		return ""
 	}
 }

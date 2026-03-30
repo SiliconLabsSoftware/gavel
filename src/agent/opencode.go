@@ -300,6 +300,10 @@ func (c *OpenCodeAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func opencodeAgentNotes() string {
+	return "Gavel only reads these variables during `gavel agent setup`, not during prompts. None are strictly required: setup skips missing pieces. For fully automated Silicon Labs LiteLLM auth and provider defaults, set all three. Otherwise configure OpenCode yourself (for example `opencode auth` and ~/.config/opencode/opencode.json)."
+}
+
 func activateOpenCodeAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &OpenCodeAgent{
 		name:            "Open Code",

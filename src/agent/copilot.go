@@ -177,6 +177,10 @@ func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func copilotAgentNotes() string {
+	return "Set COPILOT_GITHUB_TOKEN for non-interactive authentication when running through Gavel (for example in CI). Gavel forwards the current environment to the Copilot CLI. Interactive GitHub auth may still apply when working locally; see GitHub documentation."
+}
+
 func activateCopilotAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &CopilotAgent{
 		name:            "Github Copilot",

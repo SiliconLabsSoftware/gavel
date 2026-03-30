@@ -27,6 +27,15 @@ type ConfiguredAgent struct {
 	BinaryLocation     string
 	IsEnabled          bool
 	ActivationFunction func(ca ConfiguredAgent) ActiveAgent
+	notes              func() string
+}
+
+// Notes returns CLI help text for `gavel agent info` (authentication and setup caveats).
+func (ca ConfiguredAgent) Notes() string {
+	if ca.notes == nil {
+		return ""
+	}
+	return ca.notes()
 }
 
 var agents = map[string]ConfiguredAgent{
@@ -37,6 +46,7 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCursorAgent,
+		notes:              cursorAgentNotes,
 	},
 	COPILOT: {
 		Name:               "Github Copilot CLI agent",
@@ -45,6 +55,7 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCopilotAgent,
+		notes:              copilotAgentNotes,
 	},
 	CODEX: {
 		Name:               "OpenAI Codex CLI agent",
@@ -53,6 +64,7 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateCodexAgent,
+		notes:              codexAgentNotes,
 	},
 	CLAUDE: {
 		Name:               "Anthropic Claude CLI agent",
@@ -61,6 +73,7 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateClaudeAgent,
+		notes:              claudeAgentNotes,
 	},
 	OPENCODE: {
 		Name:               "Open Code CLI agent",
@@ -69,6 +82,7 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateOpenCodeAgent,
+		notes:              opencodeAgentNotes,
 	},
 	DUMMY: {
 		Name:               "Dummy agent, village idiot",
@@ -77,6 +91,7 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateDummyAgent,
+		notes:              dummyAgentNotes,
 	},
 }
 
