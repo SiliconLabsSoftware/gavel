@@ -42,25 +42,43 @@ func TestGetAgentCLIInfoDummyNoEnvVars(t *testing.T) {
 }
 
 func TestGetAgentCLIInfoCursorCopilotAuthEnv(t *testing.T) {
-	tests := []struct {
-		key      string
-		wantName string
-	}{
-		{CURSOR, "CURSOR_API_KEY"},
-		{COPILOT, "COPILOT_GITHUB_TOKEN"},
-	}
-	for _, tt := range tests {
-		t.Run(tt.key, func(t *testing.T) {
-			info, err := GetAgentCLIInfo(tt.key)
-			if err != nil {
-				t.Fatalf("GetAgentCLIInfo(%q): %v", tt.key, err)
-			}
-			if len(info.EnvVars) != 1 || info.EnvVars[0].Name != tt.wantName {
-				t.Fatalf("EnvVars = %#v, want one entry named %q", info.EnvVars, tt.wantName)
-			}
-			if !info.EnvVars[0].Required {
-				t.Error("expected Required = true for CLI authentication variable")
-			}
-		})
-	}
+	t.Run("cursor", func(t *testing.T) {
+		info, err := GetAgentCLIInfo(CURSOR)
+		if err != nil {
+			t.Fatalf("GetAgentCLIInfo(cursor): %v", err)
+		}
+		if len(info.EnvVars) != 2 {
+			t.Fatalf("len(EnvVars) = %d, want 2", len(info.EnvVars))
+		}
+		byName := make(map[string]EnvVarDoc, len(info.EnvVars))
+		for _, ev := range info.EnvVars {
+			byName[ev.Name] = ev
+		}
+		api, ok := byName["CURSOR_API_KEY"]
+		if !ok {
+			t.Fatal("missing CURSOR_API_KEY env var doc")
+		}
+		if !api.Required {
+			t.Error("CURSOR_API_KEY should be Required")
+		}
+		model, ok := byName["CURSOR_MODEL"]
+		if !ok {
+			t.Fatal("missing CURSOR_MODEL env var doc")
+		}
+		if model.Required {
+			t.Error("CURSOR_MODEL should not be Required")
+		}
+	})
+	t.Run("copilot", func(t *testing.T) {
+		info, err := GetAgentCLIInfo(COPILOT)
+		if err != nil {
+			t.Fatalf("GetAgentCLIInfo(copilot): %v", err)
+		}
+		if len(info.EnvVars) != 1 || info.EnvVars[0].Name != "COPILOT_GITHUB_TOKEN" {
+			t.Fatalf("EnvVars = %#v, want one entry named COPILOT_GITHUB_TOKEN", info.EnvVars)
+		}
+		if !info.EnvVars[0].Required {
+			t.Error("expected Required = true for CLI authentication variable")
+		}
+	})
 }

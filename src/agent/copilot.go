@@ -177,6 +177,20 @@ func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func copilotAgentEnvVarDocs() []EnvVarDoc {
+	return []EnvVarDoc{
+		{
+			Name:        "COPILOT_GITHUB_TOKEN",
+			Required:    true,
+			Description: "GitHub token for the Copilot CLI. Gavel does not read this variable in Go code; it must be present in the process environment so the spawned `copilot` binary can authenticate (for example in CI).",
+		},
+	}
+}
+
+func copilotAgentSummary() string {
+	return "Invokes the GitHub Copilot CLI (`copilot` binary) in non-interactive mode to run prompts in a project directory."
+}
+
 func copilotAgentNotes() string {
 	return "Set COPILOT_GITHUB_TOKEN for non-interactive authentication when running through Gavel (for example in CI). Gavel forwards the current environment to the Copilot CLI. Interactive GitHub auth may still apply when working locally; see GitHub documentation."
 }

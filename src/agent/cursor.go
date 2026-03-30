@@ -36,7 +36,10 @@ func (c *CursorAgent) Prompt(task string, directory string, f *w_go.FeedbackStyl
 
 func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
 	// We pass in --trust which automatically trusts this directory.
-	cmd := exec.Command(c.configuredAgent.Binary, "--trust", "--approve-mcps", "-p", prompt)
+	args := []string{"--trust", "--approve-mcps"}
+	args = append(args, cursorModelCLIArgs()...)
+	args = append(args, "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, args...)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
@@ -162,6 +165,34 @@ func (c *CursorAgent) AddMcpServer(name string, server *McpServer) error {
 		return err
 	}
 	return os.WriteFile(path, out, 0644)
+}
+
+// cursorModelCLIArgs returns extra argv fragments for the Cursor CLI when CURSOR_MODEL is set.
+func cursorModelCLIArgs() []string {
+	m := strings.TrimSpace(os.Getenv("CURSOR_MODEL"))
+	if m == "" {
+		return nil
+	}
+	return []string{"--model", m}
+}
+
+func cursorAgentEnvVarDocs() []EnvVarDoc {
+	return []EnvVarDoc{
+		{
+			Name:        "CURSOR_API_KEY",
+			Required:    true,
+			Description: "API key for the Cursor CLI. Gavel does not read this variable in Go code; it must be present in the process environment so the spawned `agent` binary can authenticate (for example in CI).",
+		},
+		{
+			Name:        "CURSOR_MODEL",
+			Required:    false,
+			Description: "If set, Gavel passes `--model <value>` to the Cursor `agent` binary on each prompt. Unset leaves the CLI default model.",
+		},
+	}
+}
+
+func cursorAgentSummary() string {
+	return "Invokes the Cursor CLI (`agent` binary) with directory trust and MCP approval flags to run non-interactive prompts against a project directory."
 }
 
 func cursorAgentNotes() string {

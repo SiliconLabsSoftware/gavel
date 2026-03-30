@@ -27,7 +27,25 @@ type ConfiguredAgent struct {
 	BinaryLocation     string
 	IsEnabled          bool
 	ActivationFunction func(ca ConfiguredAgent) ActiveAgent
+	envVarDocs         func() []EnvVarDoc
+	summary            func() string
 	notes              func() string
+}
+
+// EnvVarDocs returns documented environment variables for `gavel agent info`.
+func (ca ConfiguredAgent) EnvVarDocs() []EnvVarDoc {
+	if ca.envVarDocs == nil {
+		return nil
+	}
+	return ca.envVarDocs()
+}
+
+// Summary returns the short CLI description for `gavel agent info`.
+func (ca ConfiguredAgent) Summary() string {
+	if ca.summary == nil {
+		return ""
+	}
+	return ca.summary()
 }
 
 // Notes returns CLI help text for `gavel agent info` (authentication and setup caveats).
@@ -46,6 +64,8 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCursorAgent,
+		envVarDocs:         cursorAgentEnvVarDocs,
+		summary:            cursorAgentSummary,
 		notes:              cursorAgentNotes,
 	},
 	COPILOT: {
@@ -55,6 +75,8 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCopilotAgent,
+		envVarDocs:         copilotAgentEnvVarDocs,
+		summary:            copilotAgentSummary,
 		notes:              copilotAgentNotes,
 	},
 	CODEX: {
@@ -64,6 +86,8 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateCodexAgent,
+		envVarDocs:         codexAgentEnvVarDocs,
+		summary:            codexAgentSummary,
 		notes:              codexAgentNotes,
 	},
 	CLAUDE: {
@@ -73,6 +97,8 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateClaudeAgent,
+		envVarDocs:         claudeAgentEnvVarDocs,
+		summary:            claudeAgentSummary,
 		notes:              claudeAgentNotes,
 	},
 	OPENCODE: {
@@ -82,6 +108,8 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateOpenCodeAgent,
+		envVarDocs:         opencodeAgentEnvVarDocs,
+		summary:            opencodeAgentSummary,
 		notes:              opencodeAgentNotes,
 	},
 	DUMMY: {
@@ -91,6 +119,8 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateDummyAgent,
+		envVarDocs:         dummyAgentEnvVarDocs,
+		summary:            dummyAgentSummary,
 		notes:              dummyAgentNotes,
 	},
 }
