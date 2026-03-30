@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        agent: [cursor, copilot, opencode]
+        #        agent: [cursor, copilot, opencode]
+        agent: [opencode]
     steps:
       - uses: actions/checkout@v5
         with:
