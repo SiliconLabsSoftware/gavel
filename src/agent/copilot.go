@@ -38,6 +38,7 @@ func (c *CopilotAgent) Prompt(prompt string, workingDirectory string, f *w_go.Fe
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
+	fmt.Printf("%s Running Copilot CLI agent: %s %s\n", f.Emoji(w_go.EmojiBee), c.configuredAgent.Binary, strings.Join(args, " "))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err

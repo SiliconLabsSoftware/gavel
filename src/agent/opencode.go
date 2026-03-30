@@ -26,10 +26,12 @@ func (c *OpenCodeAgent) ConfiguredAgent() ConfiguredAgent {
 }
 
 func (c *OpenCodeAgent) Prompt(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command("npx", c.configuredAgent.Binary, "run", prompt)
+	args := []string{c.configuredAgent.Binary, "run", prompt}
+	cmd := exec.Command("npx", args...)
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}
+	fmt.Printf("%s Running OpenCode agent: %s %s\n", f.Emoji(w_go.EmojiBee), c.configuredAgent.Binary, strings.Join(args, " "))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err

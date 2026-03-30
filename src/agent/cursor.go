@@ -30,11 +30,7 @@ func (c *CursorAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
-func (c *CursorAgent) Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(task, directory, f)
-}
-
-func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
+func (c *CursorAgent) Prompt(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
 	// We pass in --trust which automatically trusts this directory.
 	args := []string{"--trust", "--approve-mcps"}
 	args = append(args, cursorModelCLIArgs()...)
@@ -43,6 +39,7 @@ func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.Feed
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
+	fmt.Printf("%s Running Cursor CLI agent: %s %s\n", f.Emoji(w_go.EmojiBee), c.configuredAgent.Binary, strings.Join(args, " "))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err
