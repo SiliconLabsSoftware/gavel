@@ -26,10 +26,12 @@ func (c *OpenCodeAgent) ConfiguredAgent() ConfiguredAgent {
 }
 
 func (c *OpenCodeAgent) Prompt(prompt string, workingDir string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command("npx", c.configuredAgent.Binary, "run", prompt)
+	args := []string{c.configuredAgent.Binary, "run", prompt}
+	cmd := exec.Command("npx", args...)
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}
+	fmt.Printf("%s Running OpenCode agent: %s %s\n", f.Emoji(w_go.EmojiBee), c.configuredAgent.Binary, strings.Join(args, " "))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err
@@ -298,6 +300,34 @@ func (c *OpenCodeAgent) AddMcpServer(name string, server *McpServer) error {
 		return err
 	}
 	return os.WriteFile(path, out, 0644)
+}
+
+func opencodeAgentEnvVarDocs() []EnvVarDoc {
+	return []EnvVarDoc{
+		{
+			Name:        "SILABS_LITELLM_TOKEN",
+			Required:    false,
+			Description: "If set when auth.json is missing, `gavel agent setup` writes it into OpenCode auth.json (silabs-litellm API key). If unset, setup skips that step.",
+		},
+		{
+			Name:        "SILABS_LITELLM_SERVER",
+			Required:    false,
+			Description: "Together with SILABS_LITELLM_MODEL, used when ~/.config/opencode/opencode.json is missing to write a default LiteLLM/OpenAI-compatible provider block during setup.",
+		},
+		{
+			Name:        "SILABS_LITELLM_MODEL",
+			Required:    false,
+			Description: "Model id for that default provider block; both SILABS_LITELLM_SERVER and this must be set for the config file to be written. If either is unset, setup skips that step.",
+		},
+	}
+}
+
+func opencodeAgentSummary() string {
+	return "Runs Open Code via `npx opencode run`. Agent setup can install `opencode-ai` and optionally seed auth and provider config using Silicon Labs LiteLLM environment variables."
+}
+
+func opencodeAgentNotes() string {
+	return "Gavel only reads these variables during `gavel agent setup`, not during prompts. None are strictly required: setup skips missing pieces. For fully automated Silicon Labs LiteLLM auth and provider defaults, set all three. Otherwise configure OpenCode yourself (for example `opencode auth` and ~/.config/opencode/opencode.json)."
 }
 
 func activateOpenCodeAgent(ca ConfiguredAgent) ActiveAgent {

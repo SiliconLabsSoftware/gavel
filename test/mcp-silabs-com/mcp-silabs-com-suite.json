@@ -24,7 +24,7 @@
     },
     {
       "label": "capacitive-touch",
-      "question": "Is capacitive touch supported ?",
+      "question": "Is capacitive touch supported?",
       "expected": "Yes, capacitive touch is supported in the SiliconLabs/ WiSeConnect codebase. rsi_ulpss_cl k.h:273-283"
     },
     {
@@ -36,11 +36,6 @@
       "label": "ULP-timer",
       "question": "In which all power states ULP_Timer would work?",
       "expected": "ULP Timer works in ultra-low power modes, primarily PS2; integrates with power manager and supports multiple clock sources for different power states."
-    },
-    {
-      "label": "WSDK",
-      "question": "What is the latest version of WSDK?",
-      "expected": "WiSeConnect 3 SDK for SiWG917 latest version is 3.5.1."
     },
     {
       "label": "power-states",
@@ -99,7 +94,7 @@
     },
     {
       "label": "MCPWM-disable",
-      "question": "be output on GPIO15. After configuring the MCPWM to generate the targeted PWM can the secondary output be disabled?",
+      "question": "After configuring the MCPWM to generate the targeted PWM can the secondary output be disabled?",
       "expected": "Yes. Secondary MCPWM output can be disabled via PWM_OP_OVERRIDE_ENABLE_RESET_REG or sl_si91x_pwm_output_override() with SL_OVERRIDE_RESET. GPIO availability for other uses after disable is not clearly documented; pin mux may need reconfig."
     },
     {
@@ -109,18 +104,13 @@
     },
     {
       "label": "GPIO-after-PWM",
-      "question": "through PWM_OP_O VERRIDE_E NABLE_RES ET_REG? Will the impacted GPIO be available for other functions after it is disabled?",
+      "question": "Will the impacted GPIO be available for other functions after it is disabled?",
       "expected": "Disable via PWM_OP_OVERRIDE_ENABLE_RESET_REG or sl_si91x_pwm_output_override(). GPIO availability for other uses after disable is not clearly documented; pin mux reconfig may be needed."
     },
     {
       "label": "GPIO-availability",
       "question": "ET_REG? Will the impacted GPIO be available for other functions after it is disabled? e.g. general purpose IO or other peripherals?",
       "expected": "MCPWM outputs can be disabled via PWM_OP_OVERRIDE_ENABLE_RESET_REG; disabling override does not automatically free the GPIO for other uses—pin mux may need reconfig."
-    },
-    {
-      "label": "GPIO-interrupt",
-      "question": "are used?",
-      "expected": "int_no (0–7 for HP/ULP, 0–4 for UULP) selects the interrupt slot and is passed to the callback to differentiate GPIOs; avl_intr_no is currently unused and ignored."
     },
     {
       "label": "FAT",
@@ -179,73 +169,13 @@
     },
     {
       "label": "resistive-touch",
-      "question": "Kanaiya Sharma  If Wi-Fi disconnecte d what RSSI will be returned?",
+      "question": "If Wi-Fi disconnects what RSSI will be returned?",
       "expected": "For main Wi-Fi signal strength API (sl_wifi_get_signal_strength), when disconnected RSSI is 0xFF (documented in sl_wifi.h)."
     },
     {
       "label": "evaluation",
       "question": "Is resistive touch supported ?",
       "expected": "Resistive touch: codebase has ULP touch clock config (e.g. ulpss_touch_clk_config); explicit resistive vs capacitive support is ambiguous and may vary by SiWG917 vs SiWN917."
-    },
-    {
-      "label": "summary",
-      "question": "DeepWiki  30% (3/10)  Kapa.ai  70% (7/10)  Kapa.ai generally provides more concise answers with good sources. DeepWiki may be useful under specific contexts for coding. In my opinion, both have limited value at the moment. DeepWiki as a MCP source is definitely not appropriate at the moment. Q) What worked well?",
-      "expected": "DeepWiki: useful code snippets with specific prompts; more hallucination. Kapa.ai: better references/APIs; both give inaccurate info. Gaps: DeepWiki lacks datasheets. Pilot as Code Reference: No. Asks: more sources, consistent quality, feedback."
-    },
-    {
-      "label": "gaps",
-      "question": "Kapa.ai  70% (7/10)  Kapa.ai generally provides more concise answers with good sources. DeepWiki may be useful under specific contexts for coding. In my opinion, both have limited value at the moment. DeepWiki as a MCP source is definitely not appropriate at the moment. Q) What worked well? DeepWiki is able to generate useful code snippets if given the right prompts with very specific requests. Kapa.Ai generally has better quality answers on references, APIs, supported features, configurations. Code snippets from Kapa.ai are simple but mostly usable for developers. Kapa.ai also makes mistakes. Q) Where it struggled?",
-      "expected": "DeepWiki more prone to hallucination; both inaccurate. Gaps: DeepWiki lacks datasheets. Pilot: No. Asks: more sources, consistent quality, feedback."
-    },
-    {
-      "label": "pilot",
-      "question": "Kapa.ai generally provides more concise answers with good sources. DeepWiki may be useful under specific contexts for coding. In my opinion, both have limited value at the moment. DeepWiki as a MCP source is definitely not appropriate at the moment. Q) What worked well? DeepWiki is able to generate useful code snippets if given the right prompts with very specific requests. Kapa.Ai generally has better quality answers on references, APIs, supported features, configurations. Code snippets from Kapa.ai are simple but mostly usable for developers. Kapa.ai also makes mistakes. Q) Where it struggled? DeepWiki is more prone to hallucination and providing wildly inaccurate answers. Kapa.ai is slightly better here. But, both tools give inaccurate information more often than not. Q) Missing repos or gaps?",
-      "expected": "DeepWiki lacks datasheets. Pilot: No. Asks: more sources, consistent quality, feedback."
-    },
-    {
-      "label": "asks",
-      "question": "specific contexts for coding. In my opinion, both have limited value at the moment. DeepWiki as a MCP source is definitely not appropriate at the moment. Q) What worked well? DeepWiki is able to generate useful code snippets if given the right prompts with very specific requests. Kapa.Ai generally has better quality answers on references, APIs, supported features, configurations. Code snippets from Kapa.ai are simple but mostly usable for developers. Kapa.ai also makes mistakes. Q) Where it struggled? DeepWiki is more prone to hallucination and providing wildly inaccurate answers. Kapa.ai is slightly better here. But, both tools give inaccurate information more often than not. Q) Missing repos or gaps? DeepWiki lacks access to datasheet and other sources which Kapa.ai is able to leverage. Q) Pilot this (DeepWiki) as Code Reference alongside main docs?",
-      "expected": "No. Asks: more sources, consistent quality, feedback."
-    },
-    {
-      "label": "WPA3",
-      "question": "DeepWiki is able to generate useful code snippets if given the right prompts with very specific requests. Kapa.Ai generally has better quality answers on references, APIs, supported features, configurations. Code snippets from Kapa.ai are simple but mostly usable for developers. Kapa.ai also makes mistakes. Q) Where it struggled? DeepWiki is more prone to hallucination and providing wildly inaccurate answers. Kapa.ai is slightly better here. But, both tools give inaccurate information more often than not. Q) Missing repos or gaps? DeepWiki lacks access to datasheet and other sources which Kapa.ai is able to leverage. Q) Pilot this (DeepWiki) as Code Reference alongside main docs? No. Still immature and provides a subpar developer experience due to its tendency to hallucinate and lack of references. Q) Any asks for DeepWiki team?",
-      "expected": "Add more sources for references, consistent quality, feedback mechanism."
-    },
-    {
-      "label": "AP-clients",
-      "question": "to sup por t con nec tio n to WP A3 AP s?",
-      "expected": "Enable SL_SI91X_EXT_FEAT_IEEE_80211W and use WPA3 security modes (SL_WIFI_WPA3, SL_WIFI_WPA3_TRANSITION, SL_WIFI_WPA3_ENTERPRISE). WPA supplicant with SAE and PMF (CONFIG_SAE=y, CONFIG_IEEE80211W=y); key_mgmt=SAE, ieee80211w=2, pmf=2 in config."
-    },
-    {
-      "label": "AP-STA-BLE",
-      "question": "WN 917 wh en it is con fig ure d as an AP ?",
-      "expected": "SiWN917/SiWx917 as AP supports up to 4 clients. Set maximum_clients in sl_wifi_ap_configuration_t (e.g. ap_config.maximum_clients = 4)."
-    },
-    {
-      "label": "disconnect-scan",
-      "question": "do I con fig ure this val ue in my app lica tio n?",
-      "expected": "AP supports up to 4 clients. Configure via maximum_clients in sl_wifi_ap_configuration_t. Disconnect: sl_wifi_disconnect(); then sl_wifi_start_scan() with config and callback; close sockets before disconnect."
-    },
-    {
-      "label": "GPIO-count",
-      "question": "AP +S TA ope rati ng mo de in Si WG 917 ?",
-      "expected": "No. BLE cannot run with AP+STA on SiWG917; AP+BLE not supported. Use BLE with STA only. SiWG917 has 45 GPIOs (SoC, ULP, UULP per datasheet)."
-    },
-    {
-      "label": "M4-power",
-      "question": "fro m an AP and sca n for a ne w AP ?",
-      "expected": "Call sl_wifi_disconnect() then sl_wifi_start_scan() with scan_config and callback. Close sockets before disconnect. Example: sl_wifi_disconnect(SL_WIFI_CLIENT_INTERFACE); sl_wifi_start_scan(..., &scan_config, my_scan_callback, NULL)."
-    },
-    {
-      "label": "M4-power-states",
-      "question": "ma ny GPI Os are ava ilab le in Si WG 917 ?",
-      "expected": "SiWG917 has 45 GPIOs (datasheet: SoC, ULP, UULP). M4 power states: five primary (PS4–PS0); datasheet and AN1430 describe active states, PS0 deep sleep, and standby/sleep transitions."
-    },
-    {
-      "label": "M4-power-states",
-      "question": "the re in the M4 pro ces sor of Si WG 917 ?",
-      "expected": "M4 in SiWG917 has five power states: PS4, PS3, PS2, PS1, PS0 (active); PS0 is deep sleep. Standby and Sleep are transition states. After reset starts in PS4. See SiWG917 Datasheet 5.5.4 and AN1430."
     }
   ]
 }

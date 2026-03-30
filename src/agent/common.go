@@ -27,6 +27,33 @@ type ConfiguredAgent struct {
 	BinaryLocation     string
 	IsEnabled          bool
 	ActivationFunction func(ca ConfiguredAgent) ActiveAgent
+	envVarDocs         func() []EnvVarDoc
+	summary            func() string
+	notes              func() string
+}
+
+// EnvVarDocs returns documented environment variables for `gavel agent info`.
+func (ca ConfiguredAgent) EnvVarDocs() []EnvVarDoc {
+	if ca.envVarDocs == nil {
+		return nil
+	}
+	return ca.envVarDocs()
+}
+
+// Summary returns the short CLI description for `gavel agent info`.
+func (ca ConfiguredAgent) Summary() string {
+	if ca.summary == nil {
+		return ""
+	}
+	return ca.summary()
+}
+
+// Notes returns CLI help text for `gavel agent info` (authentication and setup caveats).
+func (ca ConfiguredAgent) Notes() string {
+	if ca.notes == nil {
+		return ""
+	}
+	return ca.notes()
 }
 
 var agents = map[string]ConfiguredAgent{
@@ -37,6 +64,9 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCursorAgent,
+		envVarDocs:         cursorAgentEnvVarDocs,
+		summary:            cursorAgentSummary,
+		notes:              cursorAgentNotes,
 	},
 	COPILOT: {
 		Name:               "Github Copilot CLI agent",
@@ -45,6 +75,9 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true,
 		ActivationFunction: activateCopilotAgent,
+		envVarDocs:         copilotAgentEnvVarDocs,
+		summary:            copilotAgentSummary,
+		notes:              copilotAgentNotes,
 	},
 	CODEX: {
 		Name:               "OpenAI Codex CLI agent",
@@ -53,6 +86,9 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateCodexAgent,
+		envVarDocs:         codexAgentEnvVarDocs,
+		summary:            codexAgentSummary,
+		notes:              codexAgentNotes,
 	},
 	CLAUDE: {
 		Name:               "Anthropic Claude CLI agent",
@@ -61,6 +97,9 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "~/.local/bin/",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateClaudeAgent,
+		envVarDocs:         claudeAgentEnvVarDocs,
+		summary:            claudeAgentSummary,
+		notes:              claudeAgentNotes,
 	},
 	OPENCODE: {
 		Name:               "Open Code CLI agent",
@@ -69,6 +108,9 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true, // IT is blocking this
 		ActivationFunction: activateOpenCodeAgent,
+		envVarDocs:         opencodeAgentEnvVarDocs,
+		summary:            opencodeAgentSummary,
+		notes:              opencodeAgentNotes,
 	},
 	DUMMY: {
 		Name:               "Dummy agent, village idiot",
@@ -77,6 +119,9 @@ var agents = map[string]ConfiguredAgent{
 		BinaryLocation:     "",
 		IsEnabled:          true,
 		ActivationFunction: activateDummyAgent,
+		envVarDocs:         dummyAgentEnvVarDocs,
+		summary:            dummyAgentSummary,
+		notes:              dummyAgentNotes,
 	},
 }
 

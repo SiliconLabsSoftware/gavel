@@ -197,6 +197,18 @@ func (c *ClaudeAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func claudeAgentEnvVarDocs() []EnvVarDoc {
+	return nil
+}
+
+func claudeAgentSummary() string {
+	return "Integrates with the Anthropic Claude CLI (`claude` binary) for version, setup, and MCP configuration. Prompt execution is not yet wired in Gavel."
+}
+
+func claudeAgentNotes() string {
+	return "Gavel does not read Claude-specific environment variables. MCP and CLI configuration use ~/.claude.json as implemented in this codebase."
+}
+
 func activateClaudeAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &ClaudeAgent{
 		name:            "Claude",

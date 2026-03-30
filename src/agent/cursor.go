@@ -30,16 +30,16 @@ func (c *CursorAgent) ConfiguredAgent() ConfiguredAgent {
 	return c.configuredAgent
 }
 
-func (c *CursorAgent) Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
-	return c.infer(task, directory, f)
-}
-
-func (c *CursorAgent) infer(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
+func (c *CursorAgent) Prompt(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
 	// We pass in --trust which automatically trusts this directory.
-	cmd := exec.Command(c.configuredAgent.Binary, "--trust", "--approve-mcps", "-p", prompt)
+	args := []string{"--trust", "--approve-mcps"}
+	args = append(args, cursorModelCLIArgs()...)
+	args = append(args, "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, args...)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
+	fmt.Printf("%s Running Cursor CLI agent: %s %s\n", f.Emoji(w_go.EmojiBee), c.configuredAgent.Binary, strings.Join(args, " "))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err
@@ -162,6 +162,38 @@ func (c *CursorAgent) AddMcpServer(name string, server *McpServer) error {
 		return err
 	}
 	return os.WriteFile(path, out, 0644)
+}
+
+// cursorModelCLIArgs returns extra argv fragments for the Cursor CLI when CURSOR_MODEL is set.
+func cursorModelCLIArgs() []string {
+	m := strings.TrimSpace(os.Getenv("CURSOR_MODEL"))
+	if m == "" {
+		return nil
+	}
+	return []string{"--model", m}
+}
+
+func cursorAgentEnvVarDocs() []EnvVarDoc {
+	return []EnvVarDoc{
+		{
+			Name:        "CURSOR_API_KEY",
+			Required:    true,
+			Description: "API key for the Cursor CLI. Gavel does not read this variable in Go code; it must be present in the process environment so the spawned `agent` binary can authenticate (for example in CI).",
+		},
+		{
+			Name:        "CURSOR_MODEL",
+			Required:    false,
+			Description: "If set, Gavel passes `--model <value>` to the Cursor `agent` binary on each prompt. Unset leaves the CLI default model.",
+		},
+	}
+}
+
+func cursorAgentSummary() string {
+	return "Invokes the Cursor CLI (`agent` binary) with directory trust and MCP approval flags to run non-interactive prompts against a project directory."
+}
+
+func cursorAgentNotes() string {
+	return "Set CURSOR_API_KEY for non-interactive authentication when running through Gavel (for example in CI). Gavel forwards the current environment to the Cursor CLI. Interactive login may still be an option when working locally; see vendor documentation at the URL above."
 }
 
 func activateCursorAgent(ca ConfiguredAgent) ActiveAgent {

@@ -149,6 +149,18 @@ func (d *DummyAgent) AddMcpServer(name string, server *McpServer) error {
 	return os.WriteFile(path, out, 0644)
 }
 
+func dummyAgentEnvVarDocs() []EnvVarDoc {
+	return nil
+}
+
+func dummyAgentSummary() string {
+	return "A built-in test double that returns canned responses without calling an external CLI. Used for CI and local suite runs without AI credentials."
+}
+
+func dummyAgentNotes() string {
+	return "No external tools or credentials are involved."
+}
+
 func activateDummyAgent(ca ConfiguredAgent) ActiveAgent {
 	x := &DummyAgent{
 		name:            "Village idiot",

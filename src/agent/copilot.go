@@ -31,10 +31,14 @@ func (c *CopilotAgent) ConfiguredAgent() ConfiguredAgent {
 }
 
 func (c *CopilotAgent) Prompt(prompt string, workingDirectory string, f *w_go.FeedbackStyle) (string, error) {
-	cmd := exec.Command(c.configuredAgent.Binary, "--yolo", "-p", prompt)
+	args := []string{"--yolo"}
+	args = append(args, copilotModelCLIArgs()...)
+	args = append(args, "-p", prompt)
+	cmd := exec.Command(c.configuredAgent.Binary, args...)
 	if workingDirectory != "" {
 		cmd.Dir = workingDirectory
 	}
+	fmt.Printf("%s Running Copilot CLI agent: %s %s\n", f.Emoji(w_go.EmojiBee), c.configuredAgent.Binary, strings.Join(args, " "))
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), err
@@ -175,6 +179,38 @@ func (c *CopilotAgent) AddMcpServer(name string, server *McpServer) error {
 		return err
 	}
 	return os.WriteFile(path, out, 0644)
+}
+
+// copilotModelCLIArgs returns extra argv fragments for the Copilot CLI when COPILOT_MODEL is set.
+func copilotModelCLIArgs() []string {
+	m := strings.TrimSpace(os.Getenv("COPILOT_MODEL"))
+	if m == "" {
+		return nil
+	}
+	return []string{"--model", m}
+}
+
+func copilotAgentEnvVarDocs() []EnvVarDoc {
+	return []EnvVarDoc{
+		{
+			Name:        "COPILOT_GITHUB_TOKEN",
+			Required:    true,
+			Description: "GitHub token for the Copilot CLI. Gavel does not read this variable in Go code; it must be present in the process environment so the spawned `copilot` binary can authenticate (for example in CI).",
+		},
+		{
+			Name:        "COPILOT_MODEL",
+			Required:    false,
+			Description: "If set, Gavel passes `--model <value>` to the `copilot` binary on each prompt. Unset leaves the CLI default model.",
+		},
+	}
+}
+
+func copilotAgentSummary() string {
+	return "Invokes the GitHub Copilot CLI (`copilot` binary) in non-interactive mode to run prompts in a project directory."
+}
+
+func copilotAgentNotes() string {
+	return "Set COPILOT_GITHUB_TOKEN for non-interactive authentication when running through Gavel (for example in CI). Gavel forwards the current environment to the Copilot CLI. Interactive GitHub auth may still apply when working locally; see GitHub documentation."
 }
 
 func activateCopilotAgent(ca ConfiguredAgent) ActiveAgent {
