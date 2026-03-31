@@ -1,4 +1,4 @@
-[![Gavel Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)
+[![Gavel Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)[![Gavel Release](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml)
 
 # GAVEL - GenAi Validation and Evalution of Lllms
 
@@ -8,17 +8,20 @@ This repo is the implementation following the
 ## Table of contents
 
 - [GAVEL - GenAi Validation and Evalution of Lllms](#gavel---genai-validation-and-evalution-of-lllms)
-- [Developer setup](#developer-setup)
-- [Repo organization](#repo-organization)
-- [Use as a Github action](#use-as-a-github-action)
-  - [What it does](#what-it-does)
-  - [Inputs](#inputs)
-  - [Minimal example](#minimal-example)
-  - [Example with arguments](#example-with-arguments)
-  - [Permissions](#permissions)
-  - [Skipping the download (cache or pre-seeded binary)](#skipping-the-download-cache-or-pre-seeded-binary)
-  - [Runner prerequisites summary](#runner-prerequisites-summary)
-  - [Limitations](#limitations)
+  - [Table of contents](#table-of-contents)
+  - [Developer setup](#developer-setup)
+  - [Repo organization](#repo-organization)
+  - [Use as a Github action](#use-as-a-github-action)
+    - [What it does](#what-it-does)
+    - [Inputs](#inputs)
+    - [Minimal example](#minimal-example)
+    - [Example with arguments](#example-with-arguments)
+    - [Example with a selected agent](#example-with-a-selected-agent)
+    - [Example with a prompt (`ask`)](#example-with-a-prompt-ask)
+    - [Permissions](#permissions)
+    - [Skipping the download (cache or pre-seeded binary)](#skipping-the-download-cache-or-pre-seeded-binary)
+    - [Runner prerequisites summary](#runner-prerequisites-summary)
+    - [Limitations](#limitations)
 
 ## Developer setup
 
@@ -104,7 +107,7 @@ The action ensures a Gavel release binary is available in the **current working 
 3. **Run.** The action runs `./gavel.exe` on Windows if `gavel.exe` exists; otherwise it runs `chmod +x gavel` and `./gavel`. If **`agent`** is set, `--agent <value>` is passed first. If **`prompt`** is set, the action appends `--prompt` and the prompt value as a **single** argument (via the environment, not whitespace splitting), then:
    - If **`args`** is empty: it runs `ask` before **`--prompt`**, e.g. `./gavel --agent cursor ask --prompt 'What is the purpose of this project?'`.
    - If **`args`** is non-empty: that string is split on whitespace and passed before **`--prompt`**—use `args: ask` (and optional extra tokens) so the CLI receives a valid command, e.g. `./gavel ask --prompt '…'`.
-   If **`prompt`** is not set and **`args`** is non-empty, **`args`** is split and passed after any **`--agent`**. If **`agent`**, **`args`**, and **`prompt`** are all empty, the binary behaves as when invoked with no extra arguments (for example its banner and `gavel --help` hint).
+     If **`prompt`** is not set and **`args`** is non-empty, **`args`** is split and passed after any **`--agent`**. If **`agent`**, **`args`**, and **`prompt`** are all empty, the binary behaves as when invoked with no extra arguments (for example its banner and `gavel --help` hint).
 
 Supported runner combinations match the published release assets: Linux x64/ARM64, Windows x64/ARM64 (same Windows zip), macOS x64/ARM64. Other `RUNNER_OS`/`RUNNER_ARCH` pairs cause the step to fail with an explicit error.
 
@@ -113,9 +116,9 @@ Supported runner combinations match the published release assets: Linux x64/ARM6
 | Input      | Required | Description                                                                                                                                                                                                                                                                                                                                                 |
 | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gh_token` | Yes      | Token passed to `gh` as `GH_TOKEN`. Must allow reading release assets from `SiliconLabsSoftware/gavel` when a download is performed. In many workflows, `${{ secrets.GITHUB_TOKEN }}` is sufficient for **public** releases on github.com. Private releases or enterprise setups may need a token with `contents: read` (or equivalent) on that repository. |
-| `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agent list` runs `./gavel agent list`.                                                                                                                                                        |
-| `agent`    | No       | When set, the action passes `--agent <value>` before `args` (same as `gavel --agent` / `-a`). Use a name from `gavel agent list` (for example `cursor`, `copilot`, `claude`, `codex`, `opencode`, `dummy`). Default is empty (gavel’s built-in default agent).                                                                                           |
-| `prompt`   | No       | When set, passes `--prompt` with this full string (spaces allowed). With empty `args`, implies `ask`. With non-empty `args`, split `args` is passed first—include `ask` when you want the same as `gavel ask --prompt "…"`. Default is empty.                                                                                                                |
+| `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agent list` runs `./gavel agent list`.                                                                                                                                                     |
+| `agent`    | No       | When set, the action passes `--agent <value>` before `args` (same as `gavel --agent` / `-a`). Use a name from `gavel agent list` (for example `cursor`, `copilot`, `claude`, `codex`, `opencode`, `dummy`). Default is empty (gavel’s built-in default agent).                                                                                              |
+| `prompt`   | No       | When set, passes `--prompt` with this full string (spaces allowed). With empty `args`, implies `ask`. With non-empty `args`, split `args` is passed first—include `ask` when you want the same as `gavel ask --prompt "…"`. Default is empty.                                                                                                               |
 
 `gh_token` is always required by the action definition so callers pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run. `args`, `agent`, and `prompt` are optional and only affect the final invocation.
 
