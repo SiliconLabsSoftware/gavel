@@ -149,6 +149,13 @@ type McpServer struct {
 	HttpHeaders []HttpHeader
 }
 
+// WellKnownMcpServers is the hardcoded built-in list of known MCP servers (suggested defaults, not agent config).
+var WellKnownMcpServers = []*McpServer{
+	{Name: "network-intelligence", Type: HTTP, Url: "http://localhost:3133/mcp"},
+	{Name: "silabs", Type: HTTP, Url: "https://mcp.silabs.com/mcp"},
+	{Name: "sdm-mcp", Type: STDIN, Command: "sdm-mcp"},
+}
+
 func (ca *ConfiguredAgent) FullPathBinary() (string, error) {
 	loc, err := ExpandBinaryLocationPath(ca.BinaryLocation)
 	if err != nil {
