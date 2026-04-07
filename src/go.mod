@@ -3,7 +3,7 @@ module silabs/gavel
 go 1.25.6
 
 require (
-	github.com/SiliconLabsSoftware/util-go v0.0.0
+	github.com/SiliconLabsSoftware/util-go v0.0.1
 	github.com/pelletier/go-toml/v2 v2.3.0
 	github.com/spf13/cobra v1.10.2
 )
@@ -18,5 +18,3 @@ require (
 	golang.org/x/sys v0.42.0 // indirect
 	golang.org/x/term v0.41.0 // indirect
 )
-
-replace github.com/SiliconLabsSoftware/util-go => ../util-go

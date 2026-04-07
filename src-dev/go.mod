@@ -4,7 +4,7 @@ go 1.25.6
 
 require (
 	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260327161053-fa5a9a7665f2
-	github.com/SiliconLabsSoftware/util-go v0.0.0
+	github.com/SiliconLabsSoftware/util-go v0.0.1
 	github.com/spf13/cobra v1.10.2
 )
 
@@ -21,5 +21,3 @@ require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/spf13/pflag v1.0.9 // indirect
 )
-
-replace github.com/SiliconLabsSoftware/util-go => ../util-go
