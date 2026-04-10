@@ -41,9 +41,11 @@ and puts packages for all platforms into that directory.`,
 
 			packages = append(packages, &w_api.WingPackage{
 				Id:          "gavel",
-				Name:        "GAVEL",
+				Name:        "Gavel, the GenAI evaluation suite",
 				Os:          exe.Os,
 				Arch:        exe.Arch,
+				Dir:         ".",
+				Path:        ".",
 				Version:     version,
 				Url:         filepath.Base(output),
 				ForceClean:  true,
