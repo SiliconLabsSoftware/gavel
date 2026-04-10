@@ -44,5 +44,8 @@ jobs:
       - name: '🤖 Setup all agents'
         run: ./g run -- agent setup --all
 
-      - name: '📦 Build distro package'
+      - name: '🎁 Build site'
         run: ./g dist
+
+      - name: '📤 Upload site'
+        run: ./g dist-upload
