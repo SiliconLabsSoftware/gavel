@@ -9,15 +9,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"silabs/gavel/agent"
 	"time"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
 func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force bool) error {
 	appendGithubPath := func() error {
-		return agent.AppendBinaryLocationToGithubPath(ctx.agent.ConfiguredAgent())
+		return ai_agent.AppendBinaryLocationToGithubPath(ctx.agent.ConfiguredAgent())
 	}
 
 	// If we're not forcing, and agent exists, we just print it out and move on.
@@ -81,7 +81,7 @@ func (ctx *GavelContextImplementation) AverageScore() float64 {
 	return float64(ctx.sumScores) / float64(ctx.numTests)
 }
 
-func (ctx *GavelContextImplementation) Agent() agent.ActiveAgent {
+func (ctx *GavelContextImplementation) Agent() ai_agent.ActiveAgent {
 	return ctx.agent
 }
 
@@ -94,7 +94,7 @@ func (ctx *GavelContextImplementation) Errors() []string {
 }
 
 func CreateGavelContext(agentName string) (GavelContext, error) {
-	agent, err := agent.ActivateAgent(agentName)
+	agent, err := ai_agent.ActivateAgent(agentName)
 	if err != nil {
 		return nil, err
 	}

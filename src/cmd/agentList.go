@@ -5,8 +5,8 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/agent"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
@@ -18,8 +18,8 @@ var agentListCmd = &cobra.Command{
 	Long:  `Lists all the agents that integrate with gavel.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		fmt.Printf("%v Available agents:\n", _e(w_go.EmojiMagnifierRight))
-		for _, name := range agent.AllAvailableAgents() {
-			a := agent.Agent(name)
+		for _, name := range ai_agent.AllAvailableAgents() {
+			a := ai_agent.Agent(name)
 			var state string
 			if a.IsEnabled {
 				state = "enabled"

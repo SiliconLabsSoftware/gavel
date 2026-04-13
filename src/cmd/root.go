@@ -6,9 +6,9 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"silabs/gavel/agent"
 	"strings"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
@@ -16,7 +16,7 @@ import (
 
 var noEmoji = false
 var quiet = false
-var selectedAgent = agent.DefaultAgent()
+var selectedAgent = ai_agent.DefaultAgent()
 
 var version string
 var rootCmd = &cobra.Command{
@@ -72,5 +72,5 @@ func SetVersion(v string) {
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&quiet, ArgQuiet, "q", false, "Be quiet and only print the results")
 	rootCmd.PersistentFlags().BoolVarP(&noEmoji, ArgNoEmoji, "n", false, "Disable emoji output")
-	rootCmd.PersistentFlags().StringVarP(&selectedAgent, ArgAgent, "a", agent.DefaultAgent(), "The agent to use: "+strings.Join(agent.AllAvailableAgents(), ", "))
+	rootCmd.PersistentFlags().StringVarP(&selectedAgent, ArgAgent, "a", ai_agent.DefaultAgent(), "The agent to use: "+strings.Join(ai_agent.AllAvailableAgents(), ", "))
 }
