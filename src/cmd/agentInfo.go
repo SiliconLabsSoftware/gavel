@@ -5,9 +5,9 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/agent"
 	"strings"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
@@ -22,7 +22,7 @@ variables that Gavel documents as required or optional for that agent.`,
 		isAll, err := cmd.Flags().GetBool(ArgAll)
 		cobra.CheckErr(err)
 		if isAll {
-			names := agent.AllAvailableAgents()
+			names := ai_agent.AllAvailableAgents()
 			for i, name := range names {
 				if i > 0 {
 					fmt.Println()
@@ -36,7 +36,7 @@ variables that Gavel documents as required or optional for that agent.`,
 }
 
 func printAgentInfo(registryKey string) {
-	info, err := agent.GetAgentCLIInfo(registryKey)
+	info, err := ai_agent.GetAgentCLIInfo(registryKey)
 	cobra.CheckErr(err)
 
 	fmt.Printf("%v Agent %q (%s)\n", _e(w_go.EmojiMagnifierRight), info.RegistryKey, info.DisplayName)
@@ -51,7 +51,7 @@ func printAgentInfo(registryKey string) {
 	fmt.Printf("%v What this agent is:\n%s\n", _e(w_go.EmojiCoolGuy), info.Summary)
 	fmt.Println()
 
-	var required, optional []agent.EnvVarDoc
+	var required, optional []ai_agent.EnvVarDoc
 	for _, ev := range info.EnvVars {
 		if ev.Required {
 			required = append(required, ev)

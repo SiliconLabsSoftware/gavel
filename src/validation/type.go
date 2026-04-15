@@ -5,8 +5,7 @@ Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 package validation
 
 import (
-	"silabs/gavel/agent"
-
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
@@ -24,7 +23,7 @@ type GavelContext interface {
 
 // GavelContextImplementation is the concrete implementation of GavelContext
 type GavelContextImplementation struct {
-	agent     agent.ActiveAgent
+	agent     ai_agent.ActiveAgent
 	errors    []string
 	sumScores int
 	numTests  int

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/SiliconLabsSoftware/sdm/client-go/w_api"
 
@@ -40,9 +41,11 @@ and puts packages for all platforms into that directory.`,
 
 			packages = append(packages, &w_api.WingPackage{
 				Id:          "gavel",
-				Name:        "GAVEL",
+				Name:        "Gavel, the GenAI evaluation suite",
 				Os:          exe.Os,
 				Arch:        exe.Arch,
+				Dir:         ".",
+				Path:        ".",
 				Version:     version,
 				Url:         filepath.Base(output),
 				ForceClean:  true,
@@ -85,7 +88,38 @@ and puts packages for all platforms into that directory.`,
 		distroPath := filepath.Join(distDir, "distro.json")
 		cobra.CheckErr(os.WriteFile(distroPath, distroJSON, 0644))
 		fmt.Printf("Wrote %s\n", distroPath)
+
+		cobra.CheckErr(pruneDistToReleaseArtifacts(distDir))
 	},
+}
+
+// pruneDistToReleaseArtifacts removes everything under distDir except *.zip,
+// distro.json, and site.json (e.g. unpacked binaries left from older runs).
+func pruneDistToReleaseArtifacts(distDir string) error {
+	entries, err := os.ReadDir(distDir)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		name := e.Name()
+		if name == "distro.json" || name == "site.json" {
+			continue
+		}
+		if strings.EqualFold(filepath.Ext(name), ".zip") {
+			continue
+		}
+		p := filepath.Join(distDir, name)
+		if e.IsDir() {
+			if err := os.RemoveAll(p); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := os.Remove(p); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func init() {

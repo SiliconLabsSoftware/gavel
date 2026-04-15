@@ -1,8 +1,0 @@
-[submodule "ai-go"]
-	path = ai-go
-	url = ../../SiliconLabsSoftware/ai-go.git
-	branch = main
-[submodule "util-go"]
-	path = util-go
-	url = git@github.com:SiliconLabsSoftware/util-go.git
-	branch = main

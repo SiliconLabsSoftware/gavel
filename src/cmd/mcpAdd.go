@@ -5,9 +5,9 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/agent"
 	"strings"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
@@ -32,30 +32,30 @@ var mcpAddCmd = &cobra.Command{
 		if name == "" {
 			cobra.CheckErr(fmt.Errorf("--%s is required", ArgMcpName))
 		}
-		var mcpType agent.McpServerType
+		var mcpType ai_agent.McpServerType
 		switch typ {
-		case string(agent.HTTP):
-			mcpType = agent.HTTP
+		case string(ai_agent.HTTP):
+			mcpType = ai_agent.HTTP
 			if url == "" {
-				cobra.CheckErr(fmt.Errorf("--%s is required for type %s", ArgMcpUrl, agent.HTTP))
+				cobra.CheckErr(fmt.Errorf("--%s is required for type %s", ArgMcpUrl, ai_agent.HTTP))
 			}
-		case string(agent.STDIN):
-			mcpType = agent.STDIN
+		case string(ai_agent.STDIN):
+			mcpType = ai_agent.STDIN
 			if command == "" {
-				cobra.CheckErr(fmt.Errorf("--%s is required for type %s", ArgMcpCommand, agent.STDIN))
+				cobra.CheckErr(fmt.Errorf("--%s is required for type %s", ArgMcpCommand, ai_agent.STDIN))
 			}
 		default:
-			cobra.CheckErr(fmt.Errorf("--%s must be %s or %s", ArgMcpType, agent.HTTP, agent.STDIN))
+			cobra.CheckErr(fmt.Errorf("--%s must be %s or %s", ArgMcpType, ai_agent.HTTP, ai_agent.STDIN))
 		}
 
 		rawHeaders, err := cmd.Flags().GetStringArray(ArgMcpHttpHeader)
 		cobra.CheckErr(err)
 
-		active, err := agent.ActivateAgent(selectedAgent)
+		active, err := ai_agent.ActivateAgent(selectedAgent)
 		cobra.CheckErr(err)
-		var headers []agent.HttpHeader
+		var headers []ai_agent.HttpHeader
 		if apiToken != "" {
-			headers = append(headers, agent.HttpHeader{
+			headers = append(headers, ai_agent.HttpHeader{
 				HeaderName:    "Authorization",
 				HeaderContent: "Bearer " + apiToken,
 			})
@@ -65,12 +65,12 @@ var mcpAddCmd = &cobra.Command{
 			if idx < 0 {
 				cobra.CheckErr(fmt.Errorf("invalid --%s value %q: expected format header_name:header_content", ArgMcpHttpHeader, raw))
 			}
-			headers = append(headers, agent.HttpHeader{
+			headers = append(headers, ai_agent.HttpHeader{
 				HeaderName:    raw[:idx],
 				HeaderContent: raw[idx+1:],
 			})
 		}
-		server := &agent.McpServer{
+		server := &ai_agent.McpServer{
 			Name:        name,
 			Type:        mcpType,
 			Url:         url,
