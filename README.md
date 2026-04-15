@@ -9,6 +9,11 @@ This repo is the implementation following the
 
 - [GAVEL - GenAi Validation and Evalution of Lllms](#gavel---genai-validation-and-evalution-of-lllms)
   - [Table of contents](#table-of-contents)
+  - [Using this product](#using-this-product)
+    - [Install with winst](#install-with-winst)
+    - [Download from Artifactory](#download-from-artifactory)
+    - [Install with slt (internal unstable site)](#install-with-slt-internal-unstable-site)
+    - [Use from GitHub Actions](#use-from-github-actions)
   - [Developer setup](#developer-setup)
   - [Repo organization](#repo-organization)
   - [Use as a Github action](#use-as-a-github-action)
@@ -23,7 +28,64 @@ This repo is the implementation following the
     - [Runner prerequisites summary](#runner-prerequisites-summary)
     - [Limitations](#limitations)
 
+## Using this product
+
+This section is for people who run the shipped `gavel` binary without checking out this repository.
+
+### Install with winst
+
+[wing-inst](https://github.com/SiliconLabsSoftware/wing-inst) ships **winst**. Download and install winst from that repository, then install the latest Gavel with:
+
+```bash
+winst --swarch install -p gavel
+```
+
+See the wing-inst documentation for prerequisites, configuration, and where binaries are installed on your system.
+
+### Download from Artifactory
+
+The latest published binaries for the `main` line live in Artifactory under [General/sw-arch-generic-tools/gavel/main/latest](https://artifactory.silabs.net/ui/repos/tree/General/sw-arch-generic-tools/gavel/main/latest). Open that URL in a browser (Silicon Labs network and credentials apply as for other internal Artifactory content), choose the build for your OS and architecture, download the artifact, and install it where you normally keep tools—for example on Linux or macOS, mark the binary executable with `chmod +x gavel` and put it on your `PATH`, or invoke it with an explicit path.
+
+### Install with slt (internal unstable site)
+
+If you use Silicon Labs internal **unstable** tooling, you can install Gavel with:
+
+```bash
+slt install gavel
+```
+
+Use your site’s `slt` documentation for authentication, updates, and where the binary is placed. Do note that `slt` method may give you an older version than Artifactory if the latest release has not been promoted to unstable yet.
+
+### Use from GitHub Actions
+
+You can run Gavel from workflows in any repository by using the [composite action](https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action) defined in [`action.yml`](./action.yml) in this repo. Reference it with `uses: SiliconLabsSoftware/gavel@<ref>`, where `<ref>` is a branch, tag, or commit SHA (for example `main` or `v1.2.3`). Pass `gh_token` when the step may need to download the binary: the token must allow reading release assets from `SiliconLabsSoftware/gavel`. For public releases on github.com, `${{ secrets.GITHUB_TOKEN }}` is often enough; use a personal access token stored as a repository secret (for example `PAT_TOKEN`) when your default token cannot read those assets.
+
+A common pattern is one step that runs `gavel agent setup` for your agent, then a step that drives the agent with `prompt` (which implies the `ask` subcommand when `args` is empty). After the first step leaves `gavel` in the job’s working directory, a later step can omit `gh_token` if no download is needed.
+
+```yaml
+jobs:
+  gavel:
+    runs-on: silabs-internal
+    steps:
+      - name: '⚖️ Gavel: setup agent.'
+        uses: SiliconLabsSoftware/gavel@main
+        with:
+          agent: opencode
+          args: 'agent setup'
+          gh_token: ${{ secrets.PAT_TOKEN }}
+
+      - name: '⚖️ Gavel: simple agent action.'
+        uses: SiliconLabsSoftware/gavel@main
+        with:
+          agent: opencode
+          prompt: 'List all the skills in this repo.'
+```
+
+Inputs (`args`, `agent`, `prompt`), examples, caching, permissions, and limitations are covered in [Use as a Github action](#use-as-a-github-action).
+
 ## Developer setup
+
+This section is intended for developers waho want to contribute to this repo.
 
 1. You need go toolchain installed. Please follow the [public instructions](https://go.dev/doc/install) on how to do that.
 2. You need to be able to run `./g` script. Example: `./g --help`
