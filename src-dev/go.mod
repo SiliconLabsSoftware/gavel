@@ -4,7 +4,7 @@ go 1.25.6
 
 require (
 	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260427130954-15a8af2bbe2a
-	github.com/SiliconLabsSoftware/util-go v0.0.9
+	github.com/SiliconLabsSoftware/util-go v0.0.10
 	github.com/spf13/cobra v1.10.2
 )
 
