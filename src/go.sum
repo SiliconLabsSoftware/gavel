@@ -4,6 +4,8 @@ github.com/SiliconLabsSoftware/ai-go v0.0.2 h1:PUtOuMlOOQVSSd+EL7jeCIgZ5bzTMXbS3
 github.com/SiliconLabsSoftware/ai-go v0.0.2/go.mod h1:pf8vBCWGjzlxq9G7eeccmazrrZCbhh4Ymp/CxkXAbBw=
 github.com/SiliconLabsSoftware/ai-go v0.0.3 h1:I7uStZHuTVLdg9Z04qktxN9+x0DzVZ44q2cRyX4ZLB4=
 github.com/SiliconLabsSoftware/ai-go v0.0.3/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
+github.com/SiliconLabsSoftware/ai-go v0.0.4 h1:oSNMUmYMIFMyd4+Jp3WlSlgURgEQoKjCvQN5bberEz0=
+github.com/SiliconLabsSoftware/ai-go v0.0.4/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
 github.com/SiliconLabsSoftware/util-go v0.0.5 h1:0R8g072coNozXeo7mIQMh96S/K5O1WUSTcw2vGobcMU=
 github.com/SiliconLabsSoftware/util-go v0.0.5/go.mod h1:d8lwpZxay8gUWQ8huO98+QWbS4vPFVZHjY05ntlFi+o=
 github.com/SiliconLabsSoftware/util-go v0.0.8 h1:zPbzJq/QC0FqvkJ78FrVGK8vsGhbyq5sLDhl9VuAr6Q=
