@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     name: Build and Test Gavel
-    runs-on: ubuntu-latest
+    runs-on: silabs-internal
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*
 
@@ -56,5 +56,16 @@ jobs:
       - name: '🎁 Build site'
         run: ./g dist
 
-#      - name: '📤 Upload site'
-#        run: ./g dist-upload
+      - name: 🐸 Install JFrog CLI
+        if: github.ref_name == 'main' && github.event_name == 'push'
+        uses: jfrog/setup-jfrog-cli@v4
+        env:
+          JF_URL: https://artifactory.silabs.net
+          JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
+        with:
+          version: latest
+          disable-auto-build-publish: true
+
+      - name: '📤 Upload site'
+        if: github.ref_name == 'main' && github.event_name == 'push'
+        run: ./g dist-upload --branch ${{ github.head_ref || github.ref_name }} --clean

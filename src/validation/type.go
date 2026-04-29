@@ -23,7 +23,7 @@ type GavelContext interface {
 
 // GavelContextImplementation is the concrete implementation of GavelContext
 type GavelContextImplementation struct {
-	agent     ai_agent.ActiveAgent
+	agent     ai_agent.InstalledAgent
 	errors    []string
 	sumScores int
 	numTests  int

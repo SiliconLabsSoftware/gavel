@@ -28,8 +28,7 @@ var agentListCmd = &cobra.Command{
 			}
 			fmt.Printf("  %v %s\n", _e(w_go.EmojiSubtree), name)
 			fmt.Printf("    %v Enablement state: %s\n", _e(w_go.EmojiPointRight), state)
-			fmt.Printf("    %v Documentation: %s\n", _e(w_go.EmojiGlobe), a.Url)
-			fmt.Printf("    %v Local binary to run: %s\n", _e(w_go.EmojiRocket), a.Binary)
+			fmt.Printf("    %v Documentation: %s\n", _e(w_go.EmojiGlobe), a.DocumentationUrl)
 		}
 	},
 }

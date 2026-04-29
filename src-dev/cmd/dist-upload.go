@@ -12,9 +12,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// destinationDirectory is the Artifactory repository path (jf rt upload target).
-const destinationDirectory = "sw-arch-generic-tools/gavel/main/latest/"
-
 var distUploadCmd = &cobra.Command{
 	Use:   "dist-upload",
 	Short: "Upload the contents of dist/ to Artifactory via jf.",
@@ -22,7 +19,22 @@ var distUploadCmd = &cobra.Command{
 using jf rt upload (see util-go w_dev.UploadDirectory). Requires the jf CLI configured
 for your environment.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		err := w_dev.UploadDirectory("../dist", destinationDirectory)
+
+		branch, err := cmd.Flags().GetString("branch")
+		cobra.CheckErr(err)
+		destinationDirectory := fmt.Sprintf("sw-arch-generic-tools/gavel/%s/latest/", branch)
+
+		clean, err := cmd.Flags().GetBool("clean")
+		cobra.CheckErr(err)
+		if clean {
+			fmt.Println("Cleaning target directory before upload...")
+			err = w_dev.CleanDirectory(destinationDirectory)
+			cobra.CheckErr(err)
+		}
+
+		err = w_dev.UploadDirectory("../dist", destinationDirectory)
+		cobra.CheckErr(err)
+
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "dist-upload: %v\n", err)
 			os.Exit(1)
@@ -33,4 +45,6 @@ for your environment.`,
 
 func init() {
 	rootCmd.AddCommand(distUploadCmd)
+	distUploadCmd.Flags().String("branch", "main", "Specify a branch from which this is released, to use in path.")
+	distUploadCmd.Flags().Bool("clean", false, "If set, first deletes all files in the target directory before uploading.")
 }
