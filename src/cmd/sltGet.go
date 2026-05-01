@@ -9,6 +9,7 @@ import (
 
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
+	"github.com/SiliconLabsSoftware/util-go/w_pkg"
 
 	"github.com/spf13/cobra"
 )
@@ -28,10 +29,22 @@ var sltGetCmd = &cobra.Command{
 			cobra.CheckErr(err)
 		}
 
+		sltUpdateSiteToUse := w_pkg.SltSiteUnstable
+		if unstable, _ := cmd.Flags().GetBool(string(w_pkg.SltSiteUnstable)); unstable {
+			sltUpdateSiteToUse = w_pkg.SltSiteUnstable
+		}
+		if daily, _ := cmd.Flags().GetBool(string(w_pkg.SltSiteDaily)); daily {
+			sltUpdateSiteToUse = w_pkg.SltSiteDaily
+		}
+		if updateSite, _ := cmd.Flags().GetString("update-site"); updateSite != "" {
+			sltUpdateSiteToUse = w_pkg.SltUpdateSite(updateSite)
+		}
+		fmt.Printf("%v Using SLT update site: %s\n", _e(w_go.EmojiMagnifierRight), sltUpdateSiteToUse)
+
 		if ctx != nil && !force {
 			fmt.Printf("%v SLT is already installed at: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
 		} else {
-			ctx, err = w_dev.SltInstall()
+			ctx, err = w_dev.SltGet(sltUpdateSiteToUse)
 			cobra.CheckErr(err)
 			fmt.Printf("%v SLT installed to: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
 		}
@@ -47,4 +60,8 @@ var sltGetCmd = &cobra.Command{
 func init() {
 	sltCmd.AddCommand(sltGetCmd)
 	sltGetCmd.Flags().BoolP("force", "f", false, "Force installation even if SLT is already installed.")
+	sltGetCmd.Flags().Bool(string(w_pkg.SltSiteDaily), false, "Use daily slt update site.")
+	sltGetCmd.Flags().Bool(string(w_pkg.SltSiteUnstable), false, "Use unstable slt update site.")
+	sltGetCmd.Flags().String("update-site", "", "Use a custom slt update site. Overrides --daily and --unstable.")
+	sltGetCmd.MarkFlagsMutuallyExclusive("update-site", string(w_pkg.SltSiteDaily), string(w_pkg.SltSiteUnstable))
 }
