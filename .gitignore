@@ -15,3 +15,8 @@ package.json
 
 go.work
 go.work.sum
+
+ai-sdk-install-temp.toml
+ai-sdk-install-temp.lock
+user.slconf
+autogen/

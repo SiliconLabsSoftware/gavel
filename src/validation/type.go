@@ -19,6 +19,8 @@ type GavelContext interface {
 	AverageScore() float64
 	NumTests() int
 	Errors() []string
+	// SuiteAgentMetadata returns name/version (and model when known) for suite result JSON.
+	SuiteAgentMetadata() SuiteAgentInfo
 }
 
 // GavelContextImplementation is the concrete implementation of GavelContext

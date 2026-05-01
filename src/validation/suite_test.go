@@ -85,6 +85,20 @@ func TestGavelContextAgent(t *testing.T) {
 	}
 }
 
+func TestGavelContextSuiteAgentMetadata(t *testing.T) {
+	ctx, err := CreateGavelContext("dummy")
+	if err != nil {
+		t.Fatalf("CreateGavelContext: %v", err)
+	}
+	meta := ctx.SuiteAgentMetadata()
+	if meta.Agent == "" {
+		t.Error("SuiteAgentMetadata().Agent is empty")
+	}
+	if meta.Version != "0.0.1" {
+		t.Errorf("SuiteAgentMetadata().Version = %q, want 0.0.1", meta.Version)
+	}
+}
+
 func TestLoadSuiteValid(t *testing.T) {
 	suiteJSON := map[string]interface{}{
 		"id":          "unit-test-suite",

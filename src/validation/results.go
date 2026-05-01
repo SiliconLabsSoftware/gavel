@@ -27,9 +27,16 @@ type SuiteResultSummary struct {
 	TotalDurationSeconds float64 `json:"total_duration_seconds"`
 }
 
+type SuiteAgentInfo struct {
+	Agent   string `json:"agent"`
+	Version string `json:"version"`
+	Model   string `json:"model,omitempty"`
+}
+
 type SuiteResult struct {
 	SuiteId       string             `json:"suite_id"`
 	ExecutionTime string             `json:"execution_time"`
+	AgentInfo     SuiteAgentInfo     `json:"agent_info"`
 	Tests         []TestResultRecord `json:"tests"`
 	Summary       SuiteResultSummary `json:"summary"`
 }
@@ -81,7 +88,7 @@ func (sr *SuiteResult) WriteToFile(baseDir string) (string, error) {
 	}
 
 	t, _ := time.Parse(time.RFC3339, sr.ExecutionTime)
-	filename := fmt.Sprintf("result_%s.json", t.Format("20060102_1504"))
+	filename := fmt.Sprintf("gavel_result_%s.json", t.Format("20060102_1504"))
 	fullPath := filepath.Join(resultsDir, filename)
 
 	buf, err := json.MarshalIndent(sr, "", "  ")

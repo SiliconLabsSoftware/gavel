@@ -5,11 +5,16 @@
 This repo is the implementation following the
 [design document on confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL).
 
+
 ## Table of contents
 
 - [GAVEL - GenAi Validation and Evalution of Lllms](#gavel---genai-validation-and-evalution-of-lllms)
   - [Table of contents](#table-of-contents)
-  - [Using this product](#using-this-product)
+  - [What does gavel do](#what-does-gavel-do)
+    - [Agentic test execution](#agentic-test-execution)
+    - [Result aggregation and visualization](#result-aggregation-and-visualization)
+  - [Test suite contribution](#test-suite-contribution)
+  - [Setup and use](#setup-and-use)
     - [Install with winst](#install-with-winst)
     - [Download from Artifactory](#download-from-artifactory)
     - [Install with slt (internal unstable site)](#install-with-slt-internal-unstable-site)
@@ -28,7 +33,23 @@ This repo is the implementation following the
     - [Runner prerequisites summary](#runner-prerequisites-summary)
     - [Limitations](#limitations)
 
-## Using this product
+## What does gavel do
+
+### Agentic test execution
+
+Gavel can drive agents to execute tests defined in JSON files. It is able to setup the environment for AI Enabled SDK and perform benchmark testing.
+
+### Result aggregation and visualization
+
+Gavel can aggregate results from multiple test runs and print summaries. It can also upload results to Artifactory for visualization in Grafana dashboards.
+
+Please see the [default dashboard](https://grafana.silabs.net/goto/bfkr2xrm67dvkf?orgId=1) for an example of how results are visualized. The dashboard is configured to read from the `sw-arch-generic-tools/gavel/data` path in Artifactory, so you can upload your own results there and see them in the dashboard. 
+
+## Test suite contribution
+
+This section describes how to contribute test suites to the repository. If you just want to run existing tests or upload results, you can skip this section. (TBD)
+
+## Setup and use
 
 This section is for people who run the shipped `gavel` binary without checking out this repository.
 

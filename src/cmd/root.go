@@ -18,6 +18,8 @@ var noEmoji = false
 var quiet = false
 var selectedAgent = ai_agent.DefaultAgent()
 
+const grafanaUrl = "https://grafana.silabs.net/goto/bfkr2xrm67dvkf?orgId=1"
+
 var version string
 var rootCmd = &cobra.Command{
 	Use:   "gavel",
