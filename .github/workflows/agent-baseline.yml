@@ -68,8 +68,14 @@ jobs:
       - name: '🧠 Verify basic inference with ${{ matrix.agent }}'
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what is available on the mcp-silabs-com MCP server?"
 
-      - name: '📦 Install slt, which is how we get MCP servers.'
+      - name: '🍭 Get slt for AI Enabled SDK install.'
+        run: ./gavel slt get
+
+      - name: '🍭 Install AI Enabled SDK.'
         run: ./gavel slt install
+
+      - name: '🍭 Check what MCP servers we got.'
+        run: ./gavel mcp list -a ${{ matrix.agent }}
 
       - name: '📋 Run basic q-and-a suite.'
         run: ./gavel test --suite test/basic-q-and-a-suite.json -a ${{ matrix.agent }}

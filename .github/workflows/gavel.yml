@@ -53,12 +53,6 @@ jobs:
       - name: '🤖 Setup all agents'
         run: ./g run -- agent setup --all
 
-      - name: '🍭 Setup slt'
-        run: ./g run -- slt get
-
-      - name: '🍭 Locate slt'
-        run: ./g run -- slt locate
-        
       - name: '🎁 Build site'
         run: ./g dist
 
