@@ -29,12 +29,15 @@ var sltGetCmd = &cobra.Command{
 			cobra.CheckErr(err)
 		}
 
-		sltUpdateSiteToUse := w_pkg.SltSiteUnstable
+		sltUpdateSiteToUse := w_pkg.SltSiteAi
 		if unstable, _ := cmd.Flags().GetBool(string(w_pkg.SltSiteUnstable)); unstable {
 			sltUpdateSiteToUse = w_pkg.SltSiteUnstable
 		}
 		if daily, _ := cmd.Flags().GetBool(string(w_pkg.SltSiteDaily)); daily {
 			sltUpdateSiteToUse = w_pkg.SltSiteDaily
+		}
+		if ai, _ := cmd.Flags().GetBool(string(w_pkg.SltSiteAi)); ai {
+			sltUpdateSiteToUse = w_pkg.SltSiteAi
 		}
 		if updateSite, _ := cmd.Flags().GetString("update-site"); updateSite != "" {
 			sltUpdateSiteToUse = w_pkg.SltUpdateSite(updateSite)
@@ -60,6 +63,7 @@ var sltGetCmd = &cobra.Command{
 func init() {
 	sltCmd.AddCommand(sltGetCmd)
 	sltGetCmd.Flags().BoolP("force", "f", false, "Force installation even if SLT is already installed.")
+	sltGetCmd.Flags().Bool(string(w_pkg.SltSiteAi), false, "Use AI Enabled SDK slt update site.")
 	sltGetCmd.Flags().Bool(string(w_pkg.SltSiteDaily), false, "Use daily slt update site.")
 	sltGetCmd.Flags().Bool(string(w_pkg.SltSiteUnstable), false, "Use unstable slt update site.")
 	sltGetCmd.Flags().String("update-site", "", "Use a custom slt update site. Overrides --daily and --unstable.")
