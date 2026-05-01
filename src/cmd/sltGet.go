@@ -1,0 +1,50 @@
+/*
+Copyright © 2026 Silicon Labs
+*/
+package cmd
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"github.com/SiliconLabsSoftware/util-go/w_go"
+
+	"github.com/spf13/cobra"
+)
+
+var sltGetCmd = &cobra.Command{
+	Use:   "get",
+	Short: "Gets the SLT and installs it.",
+	Long:  `Downloads SLT from artifactory and installs it to ~/.silabs/.slt/`,
+	Run: func(cmd *cobra.Command, args []string) {
+		var ctx *w_dev.SltContext
+		force, err := cmd.Flags().GetBool("force")
+		if err != nil {
+			cobra.CheckErr(err)
+		}
+		ctx, err = w_dev.SltLocate()
+		if err != nil {
+			cobra.CheckErr(err)
+		}
+
+		if ctx != nil && !force {
+			fmt.Printf("%v SLT is already installed at: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
+		} else {
+			ctx, err = w_dev.SltInstall()
+			cobra.CheckErr(err)
+			fmt.Printf("%v SLT installed to: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
+		}
+
+		sltVersion, err := ctx.RunAndPrintVersion()
+		if err != nil {
+			cobra.CheckErr(err)
+		}
+		fmt.Printf("%v %s\n", _e(w_go.EmojiMagnifierRight), strings.TrimSpace(sltVersion))
+	},
+}
+
+func init() {
+	sltCmd.AddCommand(sltGetCmd)
+	sltGetCmd.Flags().BoolP("force", "f", false, "Force installation even if SLT is already installed.")
+}

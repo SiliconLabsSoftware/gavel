@@ -4,47 +4,30 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 import (
+	_ "embed"
 	"fmt"
-	"strings"
+	"os"
 
-	"github.com/SiliconLabsSoftware/util-go/w_dev"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 
 	"github.com/spf13/cobra"
 )
 
+//go:embed ai-sdk-install.toml
+var aiSdkInstallToml string
+
+const aiSdkInstallTomlFileName = "ai-sdk-install-temp.toml"
+
 var sltInstallCmd = &cobra.Command{
 	Use:   "install",
-	Short: "Installs the SLT.",
-	Long:  `Downloads SLT from artifactory and installs it to ~/.silabs/.slt/`,
+	Short: "Write the embedded Simplicity Installer recipe to ai-sdk-install.toml.",
 	Run: func(cmd *cobra.Command, args []string) {
-		var ctx *w_dev.SltContext
-		force, err := cmd.Flags().GetBool("force")
-		if err != nil {
-			cobra.CheckErr(err)
-		}
-		ctx, err = w_dev.SltLocate()
-		if err != nil {
-			cobra.CheckErr(err)
-		}
-
-		if ctx != nil && !force {
-			fmt.Printf("%v SLT is already installed at: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
-		} else {
-			ctx, err = w_dev.SltInstall()
-			cobra.CheckErr(err)
-			fmt.Printf("%v SLT installed to: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
-		}
-
-		sltVersion, err := ctx.RunAndPrintVersion()
-		if err != nil {
-			cobra.CheckErr(err)
-		}
-		fmt.Printf("%v %s\n", _e(w_go.EmojiMagnifierRight), strings.TrimSpace(sltVersion))
+		err := os.WriteFile(aiSdkInstallTomlFileName, []byte(aiSdkInstallToml), 0644)
+		cobra.CheckErr(err)
+		fmt.Printf("%v Wrote %s\n", _e(w_go.EmojiCheck), aiSdkInstallTomlFileName)
 	},
 }
 
 func init() {
 	sltCmd.AddCommand(sltInstallCmd)
-	sltInstallCmd.Flags().BoolP("force", "f", false, "Force installation even if SLT is already installed.")
 }
