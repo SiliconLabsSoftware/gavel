@@ -1,5 +1,7 @@
 github.com/Masterminds/semver/v3 v3.4.0 h1:Zog+i5UMtVoCU8oKka5P7i9q9HgrJeGzI9SA1Xbatp0=
 github.com/Masterminds/semver/v3 v3.4.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
+github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
+github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/SiliconLabsSoftware/ai-go v0.0.2 h1:PUtOuMlOOQVSSd+EL7jeCIgZ5bzTMXbS3YAE00RTjDA=
 github.com/SiliconLabsSoftware/ai-go v0.0.2/go.mod h1:pf8vBCWGjzlxq9G7eeccmazrrZCbhh4Ymp/CxkXAbBw=
 github.com/SiliconLabsSoftware/ai-go v0.0.3 h1:I7uStZHuTVLdg9Z04qktxN9+x0DzVZ44q2cRyX4ZLB4=

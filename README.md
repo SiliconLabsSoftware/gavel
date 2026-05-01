@@ -5,9 +5,14 @@
 This repo is the implementation following the
 [design document on confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL).
 
+## Visualization
+
+All the visualization of this project is on [Grafana](https://grafana.silabs.net/goto/bfkr2xrm67dvkf?orgId=1).
+
 ## Table of contents
 
 - [GAVEL - GenAi Validation and Evalution of Lllms](#gavel---genai-validation-and-evalution-of-lllms)
+  - [Visualization](#visualization)
   - [Table of contents](#table-of-contents)
   - [Using this product](#using-this-product)
     - [Install with winst](#install-with-winst)

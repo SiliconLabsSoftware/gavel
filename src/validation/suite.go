@@ -85,6 +85,24 @@ func (ctx *GavelContextImplementation) Agent() ai_agent.InstalledAgent {
 	return ctx.agent
 }
 
+func (ctx *GavelContextImplementation) SuiteAgentMetadata() SuiteAgentInfo {
+	info := SuiteAgentInfo{Agent: ctx.agent.Name()}
+	if v, err := ctx.agent.Version(); err == nil {
+		info.Version = v
+	}
+	switch ctx.agent.Name() {
+	case ai_agent.CURSOR:
+		if m := os.Getenv("CURSOR_MODEL"); m != "" {
+			info.Model = m
+		}
+	case ai_agent.COPILOT:
+		if m := os.Getenv("COPILOT_MODEL"); m != "" {
+			info.Model = m
+		}
+	}
+	return info
+}
+
 func (ctx *GavelContextImplementation) NumTests() int {
 	return ctx.numTests
 }
@@ -135,6 +153,7 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 
 	suiteStart := time.Now()
 	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart)
+	suiteResult.AgentInfo = context.SuiteAgentMetadata()
 
 	for i, test := range suite.Tests() {
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
