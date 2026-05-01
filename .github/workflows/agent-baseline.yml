@@ -81,4 +81,9 @@ jobs:
         run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json -a ${{ matrix.agent }}
 
       - name: '📊 Summarize results.'
-        run: ./gavel result
+        run: ./gavel result list
+
+      # Run next step only on main branch
+      - name: '📤 Upload results to Artifactory.'
+        if: github.ref == 'refs/heads/main'
+        run: ./gavel result upload --rt-dir gavel/data/main
