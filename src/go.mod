@@ -4,7 +4,7 @@ go 1.25.6
 
 require (
 	github.com/SiliconLabsSoftware/ai-go v0.0.5
-	github.com/SiliconLabsSoftware/util-go v0.0.11
+	github.com/SiliconLabsSoftware/util-go v0.0.12
 	github.com/spf13/cobra v1.10.2
 )
 
