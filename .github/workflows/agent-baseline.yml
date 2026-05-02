@@ -1,4 +1,4 @@
-name: Agent Baseline
+name: Agent Baseline Tests
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   agent-baseline:
-    name: Run agents through baseline tests
+    name: Test
     runs-on: silabs-internal
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*
@@ -54,12 +54,6 @@ jobs:
 
       - name: '🧪 Test inference with ${{ matrix.agent }}, and without any MCP servers.'
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what this project contains?"
-
-#     - name: "🌐 Let's just check simple resolution."
-#       run: curl https://mcp.silabs.com/mcp
-
-#      - name: '➕ Add the mcp.silabs.com server.'
-#        run: ./gavel mcp add -a ${{ matrix.agent }} --name mcp-silabs-com --type http --url https://mcp.silabs.com/mcp  --http-header x-origin-app:gavel-ci --api-token ${{ secrets.MCP_SILABS_TOKEN }}
 
       - name: '🍭 Get slt for AI Enabled SDK install.'
         run: ./gavel slt get
