@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    name: Build and Publish Gavel Release
+    name: ⚒️ Build and Publish Gavel Release
     runs-on: silabs-internal
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*
@@ -37,7 +37,7 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
-      - name: '🪛 Configure git'
+      - name: '🔧 Configure git'
         run: git config --global url."https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/SiliconLabsSoftware/".insteadOf "https://github.com/SiliconLabsSoftware/"
 
       - name: '📌 Sync VERSION from release tag'
@@ -77,7 +77,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   validate-release:
-    name: Validate Gavel Release
+    name: ⚖️ Validate Gavel Release
     runs-on: silabs-internal
     needs: release
     steps:

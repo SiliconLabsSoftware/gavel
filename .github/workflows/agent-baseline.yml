@@ -7,8 +7,23 @@ on:
     branches: ['main']
 
 jobs:
+  set-matrix:
+    name: 🧪 Configure agent matrix
+    runs-on: [prod, ubuntu, stable, medium, boston]
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo 'matrix={"agent":["cursor","opencode"]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"agent":["opencode"]}' >> "$GITHUB_OUTPUT"
+          fi
+
   agent-baseline:
-    name: Test
+    name: ⚗️ Test
+    needs: set-matrix
     runs-on: [prod, ubuntu, stable, medium, boston]
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*
@@ -20,8 +35,7 @@ jobs:
       SILABS_LITELLM_MODEL: o3
     strategy:
       fail-fast: false
-      matrix:
-        agent: [opencode]
+      matrix: ${{ fromJson(needs.set-matrix.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -51,7 +65,7 @@ jobs:
         run: |
           echo "${HOME}/.local/bin" >> $GITHUB_PATH
 
-      - name: '🪛 Configure git'
+      - name: '🔧 Configure git'
         run: git config --global url."https://x-access-token:${{ secrets.PAT_TOKEN }}@github.com/SiliconLabsSoftware/".insteadOf "https://github.com/SiliconLabsSoftware/"
 
       - name: '🛠️ Build gavel'
