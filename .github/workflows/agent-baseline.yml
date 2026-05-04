@@ -9,7 +9,7 @@ on:
 jobs:
   agent-baseline:
     name: Test
-    runs-on: silabs-internal
+    runs-on: [prod, ubuntu, stable, medium, boston]
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
@@ -35,6 +35,17 @@ jobs:
           cache-dependency-path: |
             src/go.sum
             src-dev/go.sum
+
+      - name: 🐸 Install JFrog CLI
+        if: github.ref_name == 'main' && github.event_name == 'push'
+        uses: jfrog/setup-jfrog-cli@v4
+        env:
+          JF_URL: https://artifactory.silabs.net
+          JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
+        with:
+          version: latest
+          disable-auto-build-publish: true
+
 
       - name: '🛤️ Add ~/.local/bin to PATH'
         run: |
