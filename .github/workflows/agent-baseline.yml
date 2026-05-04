@@ -37,7 +37,7 @@ jobs:
             src-dev/go.sum
 
       - name: 🐸 Install JFrog CLI
-        if: github.ref_name == 'main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         uses: jfrog/setup-jfrog-cli@v4
         env:
           JF_URL: https://artifactory.silabs.net
