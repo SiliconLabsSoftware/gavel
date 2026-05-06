@@ -6,22 +6,7 @@ package validation
 
 import (
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
-	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
-
-// GavelContext is the interface for interacting with the gavel validation context
-type GavelContext interface {
-	SetupAgent(f *w_go.FeedbackStyle, force bool) error
-	AddResult(test AiTest, grade GavelGrade)
-	ReportErrorResult(test AiTest, err error)
-	Version() (string, error)
-	Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error)
-	AverageScore() float64
-	NumTests() int
-	Errors() []string
-	// SuiteAgentMetadata returns name/version (and model when known) for suite result JSON.
-	SuiteAgentMetadata() SuiteAgentInfo
-}
 
 // GavelContextImplementation is the concrete implementation of GavelContext
 type GavelContextImplementation struct {
@@ -65,25 +50,4 @@ func (rjs *RawJsonSuite) Tests() []AiTest {
 		tests = append(tests, &rjs.DirTest[i])
 	}
 	return tests
-}
-
-// Suite of tests. Simply a collection of tests.
-type Suite interface {
-	RootPath() string
-	SuiteId() string
-	SuiteDescription() string
-	Tests() []AiTest
-	TestCount() int
-}
-
-// Indivitual test interface.
-type AiTestResult interface {
-	Grade() GavelGrade // The grade returned
-}
-
-type AiTest interface {
-	Prompt() string
-	ExpectedAnswer() string
-	Label() string
-	Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiTestResult, error)
 }

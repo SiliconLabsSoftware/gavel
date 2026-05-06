@@ -20,12 +20,17 @@ type QAndATest struct {
 }
 
 type QAndATestResult struct {
-	ObtainedAnswer string
-	ObtainedGrade  GavelGrade
+	ObtainedAnswer  string
+	ObtainedGrade   GavelGrade
+	AgentStatistics AgentStatistics `json:"agent_statistics,omitempty"`
 }
 
 func (r *QAndATestResult) Grade() GavelGrade {
 	return r.ObtainedGrade
+}
+
+func (r *QAndATestResult) Statistics() AgentStatistics {
+	return r.AgentStatistics
 }
 
 func (t *QAndATest) Prompt() string {

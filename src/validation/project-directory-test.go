@@ -26,11 +26,16 @@ type ProjectDirectoryTest struct {
 }
 
 type ProjectDirectoryTestResult struct {
-	ObtainedGrade GavelGrade
+	ObtainedGrade   GavelGrade
+	AgentStatistics AgentStatistics `json:"agentStatistics,omitempty"`
 }
 
 func (r *ProjectDirectoryTestResult) Grade() GavelGrade {
 	return r.ObtainedGrade
+}
+
+func (r *ProjectDirectoryTestResult) Statistics() AgentStatistics {
+	return r.AgentStatistics
 }
 
 func (t *ProjectDirectoryTest) Prompt() string {
