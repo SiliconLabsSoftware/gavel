@@ -18,6 +18,7 @@ type ProjectDirectoryTestExpectations struct {
 	Changes string `json:"changes"`
 }
 
+// Implements AiTest interface.
 type ProjectDirectoryTest struct {
 	TestLabel      string                             `json:"label"`
 	Directory      string                             `json:"directory"`
@@ -25,6 +26,7 @@ type ProjectDirectoryTest struct {
 	ExpectedResult []ProjectDirectoryTestExpectations `json:"expected"`
 }
 
+// Implements AiTestResult interface.
 type ProjectDirectoryTestResult struct {
 	ObtainedGrade   GavelGrade
 	AgentStatistics AgentStatistics `json:"agentStatistics,omitempty"`

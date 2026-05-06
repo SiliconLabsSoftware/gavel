@@ -13,12 +13,15 @@ import (
 )
 
 // An individual test representing a simple question and answer. A pointer to this struct is an AiTest interface.
+
+// Implements AiTest interface.
 type QAndATest struct {
 	TestLabel      string `json:"label"`
 	TestPrompt     string `json:"question"`
 	ExpectedOutput string `json:"expected"`
 }
 
+// Implements AiTestResult interface.
 type QAndATestResult struct {
 	ObtainedAnswer  string
 	ObtainedGrade   GavelGrade
