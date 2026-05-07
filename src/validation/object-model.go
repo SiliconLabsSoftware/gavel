@@ -35,6 +35,7 @@ and that runtime.
 package validation
 
 import (
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
@@ -44,7 +45,7 @@ type GavelContext interface {
 	AddResult(test AiTest, grade GavelGrade)
 	ReportErrorResult(test AiTest, err error)
 	Version() (string, error)
-	Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error)
+	Prompt(task string, directory string, f *w_go.FeedbackStyle) (ai_agent.AgentResponse, error)
 	AverageScore() float64
 	NumTests() int
 	Errors() []string
@@ -63,8 +64,8 @@ type Suite interface {
 
 // Indivitual test result. This is what comes back from running a single test.
 type AiTestResult interface {
-	Grade() GavelGrade           // The grade returned
-	Statistics() AgentStatistics // Metrics from or about the agent (may be nil)
+	Grade() GavelGrade                    // The grade returned
+	Statistics() ai_agent.AgentStatistics // Metrics from or about the agent (may be nil)
 }
 
 // This is an individual test. So the metadata. You Run() this test and get back AiTestResult.

@@ -10,24 +10,28 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 )
+
+// AgentStatistics holds per-invocation metrics reported by or derived from the agent.
 
 // A record of individual test executed, whatever the type was.
 type TestResultRecord struct {
-	Label            string          `json:"label"`
-	Grade            int             `json:"grade"`
-	GradeDescription string          `json:"grade_description"`
-	AgentStatistics  AgentStatistics `json:"agent_statistics,omitempty"`
-	Error            string          `json:"error,omitempty"`
+	Label            string                   `json:"label"`
+	Grade            int                      `json:"grade"`
+	GradeDescription string                   `json:"grade_description"`
+	AgentStatistics  ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
+	Error            string                   `json:"error,omitempty"`
 }
 
 // A summary of a test suite execution.
 type SuiteResultSummary struct {
-	TotalTests      int             `json:"total_tests"`
-	AverageScore    float64         `json:"average_score"`
-	Errors          int             `json:"errors"`
-	Duration        time.Duration   `json:"duration_nanoseconds,omitempty"`
-	AgentStatistics AgentStatistics `json:"agent_statistics,omitempty"`
+	TotalTests      int                      `json:"total_tests"`
+	AverageScore    float64                  `json:"average_score"`
+	Errors          int                      `json:"errors"`
+	Duration        time.Duration            `json:"duration_nanoseconds,omitempty"`
+	AgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
 }
 
 type SuiteAgentInfo struct {
@@ -70,16 +74,6 @@ func (sr *SuiteResult) RecordTestError(label string, err error, result AiTestRes
 	})
 }
 
-// mergeTestWallClock merges base with wall-clock duration d. If base is nil, returns a stats value with only Duration set.
-func mergeTestWallClock(base *AgentStatistics, d time.Duration) *AgentStatistics {
-	if base == nil {
-		return &AgentStatistics{Duration: d}
-	}
-	merged := *base
-	merged.Duration = d
-	return &merged
-}
-
 func (sr *SuiteResult) Finalize(totalDuration time.Duration, averageScore float64) {
 	errorCount := 0
 	for _, t := range sr.Tests {
@@ -115,10 +109,4 @@ func (sr *SuiteResult) WriteToFile(baseDir string) (string, error) {
 	}
 
 	return fullPath, nil
-}
-
-// AgentStatistics holds per-invocation metrics reported by or derived from the agent.
-type AgentStatistics struct {
-	TokenCount int           `json:"token_count"`
-	Duration   time.Duration `json:"duration_nanoseconds,omitempty"`
 }

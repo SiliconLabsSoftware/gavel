@@ -63,14 +63,14 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 	return ctx.agent.Name() + " version: " + ver, nil
 }
 
-func (ctx *GavelContextImplementation) Prompt(task string, directory string, f *w_go.FeedbackStyle) (string, error) {
+func (ctx *GavelContextImplementation) Prompt(task string, directory string, f *w_go.FeedbackStyle) (ai_agent.AgentResponse, error) {
 	f.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), directory, f.FormatAiContent(task, false))
 
 	answer, err := ctx.agent.Prompt(task, directory, f)
 	if err != nil {
 		return answer, err
 	}
-	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer, true))
+	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer.Response(), true))
 	return answer, nil
 }
 

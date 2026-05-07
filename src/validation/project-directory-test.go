@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
@@ -29,14 +30,14 @@ type ProjectDirectoryTest struct {
 // Implements AiTestResult interface.
 type ProjectDirectoryTestResult struct {
 	ObtainedGrade   GavelGrade
-	AgentStatistics AgentStatistics `json:"agentStatistics,omitempty"`
+	AgentStatistics ai_agent.AgentStatistics `json:"agentStatistics,omitempty"`
 }
 
 func (r *ProjectDirectoryTestResult) Grade() GavelGrade {
 	return r.ObtainedGrade
 }
 
-func (r *ProjectDirectoryTestResult) Statistics() AgentStatistics {
+func (r *ProjectDirectoryTestResult) Statistics() ai_agent.AgentStatistics {
 	return r.AgentStatistics
 }
 
