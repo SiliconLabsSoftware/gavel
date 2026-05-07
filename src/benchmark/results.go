@@ -2,7 +2,7 @@
 Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 */
 
-package validation
+package benchmark
 
 import (
 	"encoding/json"
@@ -56,7 +56,7 @@ func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
 	}
 }
 
-func (sr *SuiteResult) RecordTestResult(label string, result AiTestResult) {
+func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) {
 	sr.Tests = append(sr.Tests, TestResultRecord{
 		Label:            label,
 		Grade:            result.Grade().Score,
@@ -65,7 +65,7 @@ func (sr *SuiteResult) RecordTestResult(label string, result AiTestResult) {
 	})
 }
 
-func (sr *SuiteResult) RecordTestError(label string, err error, result AiTestResult) {
+func (sr *SuiteResult) RecordTestError(label string, err error, result AiBenchmarkResult) {
 	sr.Tests = append(sr.Tests, TestResultRecord{
 		Label:           label,
 		Grade:           0,

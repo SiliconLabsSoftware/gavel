@@ -2,7 +2,7 @@
 Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 */
 
-package validation
+package benchmark
 
 import (
 	"fmt"
@@ -13,16 +13,16 @@ import (
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
-// An individual test representing a simple question and answer. A pointer to this struct is an AiTest interface.
+// An individual test representing a simple question and answer. A pointer to this struct is an AiBenchmark interface.
 
-// Implements AiTest interface.
+// Implements AiBenchmark interface.
 type QAndATest struct {
 	TestLabel      string `json:"label"`
 	TestPrompt     string `json:"question"`
 	ExpectedOutput string `json:"expected"`
 }
 
-// Implements AiTestResult interface.
+// Implements AiBenchmarkResult interface.
 type QAndATestResult struct {
 	ObtainedAnswer  string
 	ObtainedGrade   GavelGrade
@@ -49,7 +49,7 @@ func (t *QAndATest) Label() string {
 	return t.TestLabel
 }
 
-func (t *QAndATest) Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiTestResult, error) {
+func (t *QAndATest) Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 
 	// First perform the actual inference.
 	answer, err := ctx.Prompt(t.Prompt(), rootDirectory, f)
@@ -69,7 +69,7 @@ func createScoringDescriptionPrompt() string {
 	return prompt
 }
 
-func scoreResult(ctx GavelContext, test AiTest, answer string, f *w_go.FeedbackStyle) (AiTestResult, error) {
+func scoreResult(ctx GavelContext, test AiBenchmark, answer string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 	f.Printf("%v Ask agent to score the answer...\n", f.Emoji(w_go.EmojiScore))
 
 	scoringPrompt := createScoringDescriptionPrompt()

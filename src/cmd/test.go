@@ -4,7 +4,7 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 import (
-	"silabs/gavel/validation"
+	"silabs/gavel/benchmark"
 
 	"github.com/spf13/cobra"
 )
@@ -18,10 +18,10 @@ var testCmd = &cobra.Command{
 		fileName, err := cmd.Flags().GetString(ArgSuite)
 		cobra.CheckErr(err)
 
-		ctx, err := validation.CreateGavelContext(selectedAgent)
+		ctx, err := benchmark.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
 
-		err = validation.RunSuiteFromFilename(ctx, fileName, _f())
+		err = benchmark.RunSuiteFromFilename(ctx, fileName, _f())
 		cobra.CheckErr(err)
 	},
 }

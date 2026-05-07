@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"silabs/gavel/validation"
+	"silabs/gavel/benchmark"
 	"time"
 
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -48,7 +48,7 @@ var resultListCmd = &cobra.Command{
 			if err != nil {
 				cobra.CheckErr(fmt.Errorf("read %q: %w", path, err))
 			}
-			var sr validation.SuiteResult
+			var sr benchmark.SuiteResult
 			if err := json.Unmarshal(data, &sr); err != nil {
 				cobra.CheckErr(fmt.Errorf("decode %q: %w", path, err))
 			}

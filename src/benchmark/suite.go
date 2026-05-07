@@ -2,7 +2,7 @@
 Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 */
 
-package validation
+package benchmark
 
 import (
 	"encoding/json"
@@ -45,12 +45,12 @@ func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force b
 	}
 }
 
-func (ctx *GavelContextImplementation) AddResult(test AiTest, grade GavelGrade) {
+func (ctx *GavelContextImplementation) AddResult(test AiBenchmark, grade GavelGrade) {
 	ctx.sumScores += grade.Score
 	ctx.numTests++
 }
 
-func (ctx *GavelContextImplementation) ReportErrorResult(test AiTest, err error) {
+func (ctx *GavelContextImplementation) ReportErrorResult(test AiBenchmark, err error) {
 	ctx.numTests++
 	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label(), err.Error()))
 }

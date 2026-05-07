@@ -1,4 +1,4 @@
-package validation
+package benchmark
 
 import (
 	"encoding/json"
@@ -338,8 +338,8 @@ func TestNewSuiteResult(t *testing.T) {
 	}
 }
 
-// Create AiTestResultMock
-type AiTestResultMock struct {
+// Create AiBenchmarkResultMock
+type AiBenchmarkResultMock struct {
 	grade GavelGrade
 	stats ai_agent.AgentStatistics
 }
@@ -349,7 +349,7 @@ type AgentStatisticsMock struct {
 	stats    ai_agent.AgentStatistics
 }
 
-func (m *AiTestResultMock) Grade() GavelGrade {
+func (m *AiBenchmarkResultMock) Grade() GavelGrade {
 	return m.grade
 
 }
@@ -366,7 +366,7 @@ func (m AgentStatisticsMock) NumTokens() int {
 	return 0
 }
 
-func (m *AiTestResultMock) Statistics() ai_agent.AgentStatistics {
+func (m *AiBenchmarkResultMock) Statistics() ai_agent.AgentStatistics {
 	if m.stats != nil {
 		return m.stats
 	}
@@ -376,7 +376,7 @@ func (m *AiTestResultMock) Statistics() ai_agent.AgentStatistics {
 func TestRecordTestResult(t *testing.T) {
 	sr := NewSuiteResult("s", time.Now())
 	grade := GavelGrade{Score: 8, Description: "Excellent"}
-	sr.RecordTestResult("test-1", &AiTestResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
+	sr.RecordTestResult("test-1", &AiBenchmarkResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
 
 	if len(sr.Tests) != 1 {
 		t.Fatalf("expected 1 test, got %d", len(sr.Tests))
@@ -398,7 +398,7 @@ func TestRecordTestResult(t *testing.T) {
 
 func TestRecordTestError(t *testing.T) {
 	sr := NewSuiteResult("s", time.Now())
-	sr.RecordTestError("test-err", os.ErrNotExist, &AiTestResultMock{stats: AgentStatisticsMock{duration: 2 * time.Second}})
+	sr.RecordTestError("test-err", os.ErrNotExist, &AiBenchmarkResultMock{stats: AgentStatisticsMock{duration: 2 * time.Second}})
 
 	if len(sr.Tests) != 1 {
 		t.Fatalf("expected 1 test, got %d", len(sr.Tests))

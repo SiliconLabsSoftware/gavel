@@ -14,7 +14,10 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 | `src-dev/`           | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
 | `test/`              | Test suites (JSON). Example: `test/basic-q-and-a-suite.json`.                   |
 | `dist/`              | Build output (e.g. `gavel-<version>`).                                          |
-| `ai-go/`, `util-go/` | Separate Go module; see its README.                                             |
+
+## Go dependencies (ai-go, util-go)
+
+The application imports **`github.com/SiliconLabsSoftware/ai-go`** and **`github.com/SiliconLabsSoftware/util-go`** (see `src/go.mod`). Use those modules from GitHub as declared, or add a **`go.work`** file so a local clone of **ai-go** or **util-go** replaces the remote module during development (`go work use` with paths to this repo and the libraries). See the [Go workspace tutorial](https://go.dev/doc/tutorial/workspaces).
 
 ## Key conventions
 
@@ -45,15 +48,12 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 - Structure: `q-and-a` (questions + expected answers) and `project-directory` tests.
 - Use `--suite <path>` to point at a suite file and `--agent <name>` to choose the agent (e.g. `dummy`, `cursor`, `copilot`).
 
-## Agents
-
-Agent implementations live under `src/agent/`: `cursor.go`, `copilot.go`, `claude.go`, `dummy.go`, etc. The dummy agent is for testing without any real AI backend.
 
 ## When editing
 
 - **Product behavior:** Change code under `src/`. Keep `src-dev/` for tooling/CI only.
 - **Tests:** Add or adjust suite JSON in `test/` and use `./g run -- test ...` to validate.
-- **New dependencies:** Add them in the appropriate `go.mod` (main app: `src/go.mod`).
+- **New dependencies:** Add them in the appropriate `go.mod` (main app: `src/go.mod`). To work against local clones of **ai-go** or **util-go**, prefer a **`go.work`** file (see [Go dependencies](#go-dependencies-ai-go-util-go)) instead of committing `replace` lines.
 
 ## References
 

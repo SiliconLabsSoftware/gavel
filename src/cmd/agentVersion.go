@@ -5,7 +5,7 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/validation"
+	"silabs/gavel/benchmark"
 
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -23,14 +23,14 @@ var agentVersionCmd = &cobra.Command{
 		if isAll {
 			fmt.Printf("%v Agent versions:\n", _e(w_go.EmojiMagnifierRight))
 			for _, name := range ai_agent.AllEnabledAgents() {
-				ctx, err := validation.CreateGavelContext(name)
+				ctx, err := benchmark.CreateGavelContext(name)
 				cobra.CheckErr(err)
 				version, err := ctx.Version()
 				cobra.CheckErr(err)
 				fmt.Printf("%v '%s': %s\n", _e(w_go.EmojiSubtree), name, version)
 			}
 		} else {
-			ctx, err := validation.CreateGavelContext(selectedAgent)
+			ctx, err := benchmark.CreateGavelContext(selectedAgent)
 			cobra.CheckErr(err)
 			version, err := ctx.Version()
 			cobra.CheckErr(err)

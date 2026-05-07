@@ -5,7 +5,7 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/validation"
+	"silabs/gavel/benchmark"
 
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -26,13 +26,13 @@ var agentSetupCmd = &cobra.Command{
 		if isAll {
 			for _, name := range ai_agent.AllEnabledAgents() {
 				fmt.Printf("%v Setting up agent: %s\n", _e(w_go.EmojiRocket), name)
-				ctx, err := validation.CreateGavelContext(name)
+				ctx, err := benchmark.CreateGavelContext(name)
 				cobra.CheckErr(err)
 				err = ctx.SetupAgent(_f(), isForce)
 				cobra.CheckErr(err)
 			}
 		} else {
-			ctx, err := validation.CreateGavelContext(selectedAgent)
+			ctx, err := benchmark.CreateGavelContext(selectedAgent)
 			cobra.CheckErr(err)
 			err = ctx.SetupAgent(_f(), isForce)
 			cobra.CheckErr(err)

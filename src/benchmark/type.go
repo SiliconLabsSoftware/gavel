@@ -2,7 +2,7 @@
 Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 */
 
-package validation
+package benchmark
 
 import (
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
@@ -41,8 +41,8 @@ func (rjs *RawJsonSuite) TestCount() int {
 	return len(rjs.QATests) + len(rjs.DirTest)
 }
 
-func (rjs *RawJsonSuite) Tests() []AiTest {
-	var tests []AiTest
+func (rjs *RawJsonSuite) Tests() []AiBenchmark {
+	var tests []AiBenchmark
 	for i := range rjs.QATests {
 		tests = append(tests, &rjs.QATests[i])
 	}
