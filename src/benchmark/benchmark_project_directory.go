@@ -2,22 +2,24 @@
 Copyright © 2026 Silicon Labs - Timotej Ecimovic <timotej.ecimovic@silabs.com>
 */
 
-package validation
+package benchmark
 
 import (
 	"fmt"
 	"path/filepath"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
-// A test represing a coding task. A pointer to this struct is an AiTest interface.
+// A test represing a coding task. A pointer to this struct is an AiBenchmark interface.
 
 type ProjectDirectoryTestExpectations struct {
 	File    string `json:"file"`
 	Changes string `json:"changes"`
 }
 
+// Implements AiBenchmark interface.
 type ProjectDirectoryTest struct {
 	TestLabel      string                             `json:"label"`
 	Directory      string                             `json:"directory"`
@@ -25,12 +27,18 @@ type ProjectDirectoryTest struct {
 	ExpectedResult []ProjectDirectoryTestExpectations `json:"expected"`
 }
 
+// Implements AiBenchmarkResult interface.
 type ProjectDirectoryTestResult struct {
-	ObtainedGrade GavelGrade
+	ObtainedGrade   GavelGrade
+	AgentStatistics ai_agent.AgentStatistics `json:"agentStatistics,omitempty"`
 }
 
 func (r *ProjectDirectoryTestResult) Grade() GavelGrade {
 	return r.ObtainedGrade
+}
+
+func (r *ProjectDirectoryTestResult) Statistics() ai_agent.AgentStatistics {
+	return r.AgentStatistics
 }
 
 func (t *ProjectDirectoryTest) Prompt() string {
@@ -45,8 +53,8 @@ func (t *ProjectDirectoryTest) Label() string {
 	return t.TestLabel
 }
 
-func (t *ProjectDirectoryTest) Run(ctx GavelContext, rootDir string, f *w_go.FeedbackStyle) (AiTestResult, error) {
-	actualPrompt := fmt.Sprintf("Please look into your current directory and perform the following task:\n%s\nAfter you are done, please and final line with a string 'SUCCESS', if the task was succesful.", t.TestPrompt)
+func (t *ProjectDirectoryTest) Run(ctx GavelContext, rootDir string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
+	actualPrompt := fmt.Sprintf("Please look into your current directory and perform the following task:\n%s\nAfter you are done, please add a final line with a string 'SUCCESS', if the task was successful.", t.TestPrompt)
 	_, err := ctx.Prompt(actualPrompt, filepath.Join(rootDir, t.Directory), f)
 	if err != nil {
 		return nil, err

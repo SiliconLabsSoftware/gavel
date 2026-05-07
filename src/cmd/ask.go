@@ -5,7 +5,7 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/validation"
+	"silabs/gavel/benchmark"
 
 	"github.com/spf13/cobra"
 )
@@ -18,7 +18,7 @@ var askCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		q, err := cmd.Flags().GetString(ArgPrompt)
 
-		context, err := validation.CreateGavelContext(selectedAgent)
+		context, err := benchmark.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
 		answer, err := context.Prompt(q, "", _f())
 		fmt.Println(answer)

@@ -8,7 +8,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"silabs/gavel/validation"
+	"silabs/gavel/benchmark"
+	"time"
 
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 
@@ -28,7 +29,7 @@ var resultListCmd = &cobra.Command{
 			cobra.CheckErr(fmt.Errorf("result dir %q: %w", dir, err))
 		}
 
-		var totalDuration float64
+		var totalDurationNs int64
 		var totalTests int
 		var weightedScoreSum float64
 		var filesRead int
@@ -47,16 +48,16 @@ var resultListCmd = &cobra.Command{
 			if err != nil {
 				cobra.CheckErr(fmt.Errorf("read %q: %w", path, err))
 			}
-			var sr validation.SuiteResult
+			var sr benchmark.SuiteResult
 			if err := json.Unmarshal(data, &sr); err != nil {
 				cobra.CheckErr(fmt.Errorf("decode %q: %w", path, err))
 			}
-			totalDuration += sr.Summary.TotalDurationSeconds
+			totalDurationNs += sr.Summary.Duration.Nanoseconds()
 			totalTests += sr.Summary.TotalTests
 			weightedScoreSum += sr.Summary.AverageScore * float64(sr.Summary.TotalTests)
 			filesRead++
 
-			fmt.Printf("  %v %s: %d tests, %.3fs, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalTests, sr.Summary.TotalDurationSeconds, sr.Summary.AverageScore)
+			fmt.Printf("  %v %s: %d tests, %dms, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalTests, sr.Summary.AgentStatistics.Duration().Milliseconds(), sr.Summary.AverageScore)
 		}
 
 		if filesRead == 0 {
@@ -70,7 +71,8 @@ var resultListCmd = &cobra.Command{
 		}
 
 		fmt.Println("---")
-		fmt.Printf("%v Total duration: %.3fs, total tests: %d, average grade: %.2f\n", _e(w_go.EmojiTrophy), totalDuration, totalTests, avgGrade)
+		var totalDuration time.Duration = time.Duration(totalDurationNs)
+		fmt.Printf("%v Total duration: %dms, total tests: %d, average grade: %.2f\n", _e(w_go.EmojiTrophy), totalDuration.Milliseconds(), totalTests, avgGrade)
 	},
 }
 

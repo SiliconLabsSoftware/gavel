@@ -106,10 +106,11 @@ Inputs (`args`, `agent`, `prompt`), examples, caching, permissions, and limitati
 
 ## Developer setup
 
-This section is intended for developers waho want to contribute to this repo.
+This section is intended for developers who want to contribute to this repo.
 
 1. You need go toolchain installed. Please follow the [public instructions](https://go.dev/doc/install) on how to do that.
-2. You need to be able to run `./g` script. Example: `./g --help`
+2. Gavel depends on **`github.com/SiliconLabsSoftware/ai-go`** and **`github.com/SiliconLabsSoftware/util-go`**. Normal builds pull them from GitHub like any other public modules; versions are pinned in [`src/go.mod`](./src/go.mod). If you develop **ai-go** or **util-go** locally alongside this repo, use a [Go workspace](https://go.dev/doc/tutorial/workspaces): add a `go.work` file (for example at the repository root) and include this repository plus your local clones with `go work use …` so builds resolve those modules to your working copies instead of the tagged releases.
+3. You need to be able to run `./g` script. Example: `./g --help`
 
 ```
 [~/git/gavel (main)]$ ./g -h
@@ -130,7 +131,7 @@ Flags:
 Use "gavel-dev [command] --help" for more information about a command.
 ```
 
-3. If you wish to build and run main gavel application directly, without the `./g` script, you can do `cd src` and then run `go run .`:
+4. If you wish to build and run main gavel application directly, without the `./g` script, you can do `cd src` and then run `go run .`:
 
 ```
 [~/git/gavel (main)]$ cd src
@@ -138,7 +139,7 @@ Use "gavel-dev [command] --help" for more information about a command.
 Gavel.
 ```
 
-4. Without AI setup, all you can run is a "dummy" agent, which is there for testing only. You can run example via:
+5. Without AI setup, all you can run is a "dummy" agent, which is there for testing only. You can run example via:
 
 ```
 [~/git/gavel (main)]$ ./g run -- test --suite ./test/basic-q-and-a-suite.json  --agent dummy
