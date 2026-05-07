@@ -3,7 +3,7 @@ module silabs/gavel/gavel-dev
 go 1.25.6
 
 require (
-	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260430095322-4c59fdfa0f6e
+	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260506070906-343a994eb932
 	github.com/SiliconLabsSoftware/util-go v0.0.12
 	github.com/spf13/cobra v1.10.2
 )
