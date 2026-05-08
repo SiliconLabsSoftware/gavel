@@ -1,6 +1,6 @@
 [![Gavel Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)[![Gavel Release](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml)
 
-# GAVEL - GenAi Validation and Evalution of Lllms
+# GAVEL - Genai Agent Validation and Evaluation Laboratory
 
 This repo is the implementation following the
 [design document on confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL).
@@ -8,12 +8,14 @@ This repo is the implementation following the
 
 ## Table of contents
 
-- [GAVEL - GenAi Validation and Evalution of Lllms](#gavel---genai-validation-and-evalution-of-lllms)
+- [GAVEL - Genai Agent Validation and Evaluation Laboratory](#gavel---genai-agent-validation-and-evaluation-laboratory)
   - [Table of contents](#table-of-contents)
   - [What does gavel do](#what-does-gavel-do)
     - [Agentic test execution](#agentic-test-execution)
     - [Result aggregation and visualization](#result-aggregation-and-visualization)
   - [Test suite contribution](#test-suite-contribution)
+    - [Benchmark suite JSON (authoring guide)](./doc/benchmark_contribution.md)
+    - [CLI reference (full command tree)](./doc/usage.md)
   - [Setup and use](#setup-and-use)
     - [Install with winst](#install-with-winst)
     - [Download from Artifactory](#download-from-artifactory)
@@ -47,7 +49,9 @@ Please see the [default dashboard](https://grafana.silabs.net/goto/bfkr2xrm67dvk
 
 ## Test suite contribution
 
-This section describes how to contribute test suites to the repository. If you just want to run existing tests or upload results, you can skip this section. (TBD)
+Authoring and running benchmark suites (the **`q-and-a`** and **`project-directory`** JSON formats, suite metadata such as **`reuse_session`**, and command-line examples) is documented in **[doc/benchmark_contribution.md](./doc/benchmark_contribution.md)**. Start there when you add or change files under `test/` or elsewhere.
+
+If you only need to run an existing suite or upload results, you can skip authoring and jump to [Setup and use](#setup-and-use) or the GitHub Action section.
 
 ## Setup and use
 
@@ -111,6 +115,8 @@ This section is intended for developers who want to contribute to this repo.
 1. You need go toolchain installed. Please follow the [public instructions](https://go.dev/doc/install) on how to do that.
 2. Gavel depends on **`github.com/SiliconLabsSoftware/ai-go`** and **`github.com/SiliconLabsSoftware/util-go`**. Normal builds pull them from GitHub like any other public modules; versions are pinned in [`src/go.mod`](./src/go.mod). If you develop **ai-go** or **util-go** locally alongside this repo, use a [Go workspace](https://go.dev/doc/tutorial/workspaces): add a `go.work` file (for example at the repository root) and include this repository plus your local clones with `go work use …` so builds resolve those modules to your working copies instead of the tagged releases.
 3. You need to be able to run `./g` script. Example: `./g --help`
+
+   For a consolidated list of all **`gavel`** subcommands and flags, see **[doc/usage.md](./doc/usage.md)**.
 
 ```
 [~/git/gavel (main)]$ ./g -h

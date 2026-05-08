@@ -24,11 +24,11 @@ var version string
 var rootCmd = &cobra.Command{
 	Use:   "gavel",
 	Short: "Gavel is the Gen AI test suite.",
-	Long:  "GAVEL stands for 'GenAi Validation and Evaluation of Llms'",
+	Long:  "GAVEL stands for 'Genai Agent Validation and Evaluation Laboratory'",
 	Run: func(cmd *cobra.Command, args []string) {
 		gavel := `%v Test suite for Silicon Labs Gen AI environment.
 
-GAVEL stands for "GenAi Validation and Evaluation of Llms"
+GAVEL stands for "Genai Agent Validation and Evaluation Laboratory"
 
    ___________
    \         /

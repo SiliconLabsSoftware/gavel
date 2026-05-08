@@ -1,0 +1,21 @@
+/*
+Copyright © 2026 Silicon Labs
+*/
+package cmd
+
+import (
+	"github.com/spf13/cobra"
+)
+
+var serverModelGroupsCmd = &cobra.Command{
+	Use:   "groups",
+	Short: "List model groups",
+	Long:  `Get information about model groups.`,
+	Run: func(cmd *cobra.Command, args []string) {
+		serverPrintModelGroups(getServerContext(cmd))
+	},
+}
+
+func init() {
+	serverCmd.AddCommand(serverModelGroupsCmd)
+}

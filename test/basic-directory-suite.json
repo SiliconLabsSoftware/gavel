@@ -1,6 +1,7 @@
 {
   "id": "basic-directory",
   "description": "Simple C project correction task.",
+  "reuse_session": true,
   "project-directory": [
     {
       "label": "Hello World C",

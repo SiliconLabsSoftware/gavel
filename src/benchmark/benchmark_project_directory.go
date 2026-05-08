@@ -55,7 +55,7 @@ func (t *ProjectDirectoryTest) Label() string {
 
 func (t *ProjectDirectoryTest) Run(ctx GavelContext, rootDir string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 	actualPrompt := fmt.Sprintf("Please look into your current directory and perform the following task:\n%s\nAfter you are done, please add a final line with a string 'SUCCESS', if the task was successful.", t.TestPrompt)
-	_, err := ctx.Prompt(actualPrompt, filepath.Join(rootDir, t.Directory), f)
+	_, err := ctx.Prompt(actualPrompt, promptOptsForAgentStep(filepath.Join(rootDir, t.Directory), ctx, f))
 	if err != nil {
 		return nil, err
 	}

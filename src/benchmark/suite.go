@@ -63,14 +63,18 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 	return ctx.agent.Name() + " version: " + ver, nil
 }
 
-func (ctx *GavelContextImplementation) Prompt(task string, directory string, f *w_go.FeedbackStyle) (ai_agent.AgentResponse, error) {
-	f.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), directory, f.FormatAiContent(task, false))
+func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error) {
+	if opts.Style != nil {
+		opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory, opts.Style.FormatAiContent(task, false))
+	}
 
-	answer, err := ctx.agent.Prompt(task, directory, f)
+	answer, err := ctx.agent.Prompt(task, opts)
 	if err != nil {
 		return answer, err
 	}
-	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer.Response(), true))
+	if opts.Style != nil {
+		opts.Style.Printf("%v Received an answer from agent '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), opts.Style.FormatAiContent(answer.Response(), true))
+	}
 	return answer, nil
 }
 
@@ -101,6 +105,14 @@ func (ctx *GavelContextImplementation) SuiteAgentMetadata() SuiteAgentInfo {
 		}
 	}
 	return info
+}
+
+func (ctx *GavelContextImplementation) AgentSessionReuse() bool {
+	return ctx.agentSessionReuse
+}
+
+func (ctx *GavelContextImplementation) SetAgentSessionReuse(reuse bool) {
+	ctx.agentSessionReuse = reuse
 }
 
 func (ctx *GavelContextImplementation) NumTests() int {
@@ -138,6 +150,11 @@ func LoadSuite(filename string) (Suite, error) {
 	return &suite, nil
 }
 
+// promptOptsForAgentStep builds PromptOptions for a suite test step against directory, honoring suite-level session reuse on ctx.
+func promptOptsForAgentStep(directory string, ctx GavelContext, style *w_go.FeedbackStyle) ai_agent.PromptOptions {
+	return ai_agent.NewPromptOptions(directory, ctx.AgentSessionReuse(), "", style)
+}
+
 func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Loading suite from %s\n", f.Emoji(w_go.EmojiBook), filename)
 	suite, err := LoadSuite(filename)
@@ -149,6 +166,11 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 	}
 	if suite.SuiteDescription() != "" {
 		f.Printf("%v Description: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteDescription())
+	}
+
+	if impl, ok := context.(*GavelContextImplementation); ok {
+		impl.SetAgentSessionReuse(suite.ReuseSession())
+		defer impl.SetAgentSessionReuse(false)
 	}
 
 	suiteStart := time.Now()

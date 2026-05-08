@@ -122,8 +122,9 @@ func TestGavelContextSuiteAgentMetadata(t *testing.T) {
 
 func TestLoadSuiteValid(t *testing.T) {
 	suiteJSON := map[string]interface{}{
-		"id":          "unit-test-suite",
-		"description": "Suite for unit testing",
+		"id":             "unit-test-suite",
+		"description":    "Suite for unit testing",
+		"reuse_session":  true,
 		"q-and-a": []map[string]string{
 			{"label": "q1", "question": "What?", "expected": "That"},
 		},
@@ -158,6 +159,9 @@ func TestLoadSuiteValid(t *testing.T) {
 	if suite.RootPath() != tmpDir {
 		t.Errorf("RootPath() = %q, want %q", suite.RootPath(), tmpDir)
 	}
+	if !suite.ReuseSession() {
+		t.Error("ReuseSession() = false, want true")
+	}
 }
 
 func TestLoadSuiteFileNotFound(t *testing.T) {
@@ -187,8 +191,11 @@ func TestLoadRealBasicSuite(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadSuite(basic) error: %v", err)
 	}
-	if suite.SuiteId() != "basic" {
-		t.Errorf("SuiteId() = %q, want %q", suite.SuiteId(), "basic")
+	if suite.SuiteId() != "basic-q-and-a" {
+		t.Errorf("SuiteId() = %q, want %q", suite.SuiteId(), "basic-q-and-a")
+	}
+	if !suite.ReuseSession() {
+		t.Error("ReuseSession() = false, want true for basic-q-and-a-suite.json")
 	}
 	if suite.TestCount() < 1 {
 		t.Errorf("TestCount() = %d, expected at least 1", suite.TestCount())
@@ -197,9 +204,10 @@ func TestLoadRealBasicSuite(t *testing.T) {
 
 func TestRawJsonSuiteBasicFields(t *testing.T) {
 	suite := &RawJsonSuite{
-		Root:        "/some/path",
-		Id:          "test-suite-1",
-		Description: "A test suite for testing",
+		Root:              "/some/path",
+		Id:                "test-suite-1",
+		Description:       "A test suite for testing",
+		ReuseSessionValue: true,
 	}
 	if suite.RootPath() != "/some/path" {
 		t.Errorf("RootPath() = %q, want %q", suite.RootPath(), "/some/path")
@@ -209,6 +217,16 @@ func TestRawJsonSuiteBasicFields(t *testing.T) {
 	}
 	if suite.SuiteDescription() != "A test suite for testing" {
 		t.Errorf("SuiteDescription() = %q", suite.SuiteDescription())
+	}
+	if !suite.ReuseSession() {
+		t.Error("ReuseSession() = false, want true")
+	}
+}
+
+func TestRawJsonSuiteReuseSessionDefaultFalse(t *testing.T) {
+	suite := &RawJsonSuite{}
+	if suite.ReuseSession() {
+		t.Error("ReuseSession() = true on empty suite, want false")
 	}
 }
 
