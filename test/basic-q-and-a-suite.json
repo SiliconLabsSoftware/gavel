@@ -1,6 +1,7 @@
 {
   "id": "basic-q-and-a",
   "description": "Basic test suite with general knowledge Q&A.",
+  "reuse_session": true,
   "q-and-a": [
     {
       "label": "Humanity",

@@ -10,10 +10,11 @@ import (
 
 // GavelContextImplementation is the concrete implementation of GavelContext
 type GavelContextImplementation struct {
-	agent     ai_agent.InstalledAgent
-	errors    []string
-	sumScores int
-	numTests  int
+	agent             ai_agent.InstalledAgent
+	errors            []string
+	sumScores         int
+	numTests          int
+	agentSessionReuse bool
 }
 
 // Raw JSON of a suite
@@ -21,6 +22,7 @@ type RawJsonSuite struct {
 	Root        string
 	Id          string                 `json:"id"`
 	Description string                 `json:"description"`
+	ReuseSessionValue bool                   `json:"reuse_session"`
 	QATests     []QAndATest            `json:"q-and-a"`
 	DirTest     []ProjectDirectoryTest `json:"project-directory"`
 }
@@ -35,6 +37,10 @@ func (rjs *RawJsonSuite) SuiteId() string {
 
 func (rjs *RawJsonSuite) SuiteDescription() string {
 	return rjs.Description
+}
+
+func (rjs *RawJsonSuite) ReuseSession() bool {
+	return rjs.ReuseSessionValue
 }
 
 func (rjs *RawJsonSuite) TestCount() int {

@@ -107,6 +107,14 @@ func (ctx *GavelContextImplementation) SuiteAgentMetadata() SuiteAgentInfo {
 	return info
 }
 
+func (ctx *GavelContextImplementation) AgentSessionReuse() bool {
+	return ctx.agentSessionReuse
+}
+
+func (ctx *GavelContextImplementation) SetAgentSessionReuse(reuse bool) {
+	ctx.agentSessionReuse = reuse
+}
+
 func (ctx *GavelContextImplementation) NumTests() int {
 	return ctx.numTests
 }
@@ -142,6 +150,11 @@ func LoadSuite(filename string) (Suite, error) {
 	return &suite, nil
 }
 
+// promptOptsForAgentStep builds PromptOptions for a suite test step against directory, honoring suite-level session reuse on ctx.
+func promptOptsForAgentStep(directory string, ctx GavelContext, style *w_go.FeedbackStyle) ai_agent.PromptOptions {
+	return ai_agent.NewPromptOptions(directory, ctx.AgentSessionReuse(), "", style)
+}
+
 func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Loading suite from %s\n", f.Emoji(w_go.EmojiBook), filename)
 	suite, err := LoadSuite(filename)
@@ -153,6 +166,11 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 	}
 	if suite.SuiteDescription() != "" {
 		f.Printf("%v Description: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteDescription())
+	}
+
+	if impl, ok := context.(*GavelContextImplementation); ok {
+		impl.SetAgentSessionReuse(suite.ReuseSession())
+		defer impl.SetAgentSessionReuse(false)
 	}
 
 	suiteStart := time.Now()

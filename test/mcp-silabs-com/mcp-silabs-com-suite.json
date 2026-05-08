@@ -1,6 +1,7 @@
 {
   "id": "mcp-silabs-com",
   "description": "Test suite for Silicon Labs MCP server queries covering sample app, board compatibility, and Deep Wiki evaluation questions.",
+  "reuse_session": true,
   "q-and-a": [
     {
       "label": "samples",
