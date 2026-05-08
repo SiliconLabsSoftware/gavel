@@ -63,14 +63,18 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 	return ctx.agent.Name() + " version: " + ver, nil
 }
 
-func (ctx *GavelContextImplementation) Prompt(task string, directory string, f *w_go.FeedbackStyle) (ai_agent.AgentResponse, error) {
-	f.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", f.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), directory, f.FormatAiContent(task, false))
+func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error) {
+	if opts.Style != nil {
+		opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory, opts.Style.FormatAiContent(task, false))
+	}
 
-	answer, err := ctx.agent.Prompt(task, directory, f)
+	answer, err := ctx.agent.Prompt(task, opts)
 	if err != nil {
 		return answer, err
 	}
-	f.Printf("%v Received an answer from agent '%s':\n%s\n", f.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), f.FormatAiContent(answer.Response(), true))
+	if opts.Style != nil {
+		opts.Style.Printf("%v Received an answer from agent '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), opts.Style.FormatAiContent(answer.Response(), true))
+	}
 	return answer, nil
 }
 

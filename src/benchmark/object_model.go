@@ -45,7 +45,8 @@ type GavelContext interface {
 	AddResult(test AiBenchmark, grade GavelGrade)
 	ReportErrorResult(test AiBenchmark, err error)
 	Version() (string, error)
-	Prompt(task string, directory string, f *w_go.FeedbackStyle) (ai_agent.AgentResponse, error)
+	// Prompt forwards to the installed agent; use ai_agent.PromptOpts, PromptOptsInDir, etc. to build options.
+	Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error)
 	AverageScore() float64
 	NumTests() int
 	Errors() []string

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"silabs/gavel/benchmark"
 
+	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/spf13/cobra"
 )
 
@@ -20,7 +21,7 @@ var askCmd = &cobra.Command{
 
 		context, err := benchmark.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
-		answer, err := context.Prompt(q, "", _f())
+		answer, err := context.Prompt(q, ai_agent.PromptOpts(_f()))
 		fmt.Println(answer)
 		cobra.CheckErr(err)
 	},
