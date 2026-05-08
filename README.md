@@ -14,6 +14,7 @@ This repo is the implementation following the
     - [Agentic test execution](#agentic-test-execution)
     - [Result aggregation and visualization](#result-aggregation-and-visualization)
   - [Test suite contribution](#test-suite-contribution)
+    - [Benchmark suite JSON (authoring guide)](./doc/benchmark_contribution.md)
   - [Setup and use](#setup-and-use)
     - [Install with winst](#install-with-winst)
     - [Download from Artifactory](#download-from-artifactory)
@@ -47,7 +48,9 @@ Please see the [default dashboard](https://grafana.silabs.net/goto/bfkr2xrm67dvk
 
 ## Test suite contribution
 
-This section describes how to contribute test suites to the repository. If you just want to run existing tests or upload results, you can skip this section. (TBD)
+Authoring and running benchmark suites (the **`q-and-a`** and **`project-directory`** JSON formats, suite metadata such as **`reuse_session`**, and command-line examples) is documented in **[doc/benchmark_contribution.md](./doc/benchmark_contribution.md)**. Start there when you add or change files under `test/` or elsewhere.
+
+If you only need to run an existing suite or upload results, you can skip authoring and jump to [Setup and use](#setup-and-use) or the GitHub Action section.
 
 ## Setup and use
 
