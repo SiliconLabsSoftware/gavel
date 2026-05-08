@@ -66,12 +66,21 @@ func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) 
 }
 
 func (sr *SuiteResult) RecordTestError(label string, err error, result AiBenchmarkResult) {
-	sr.Tests = append(sr.Tests, TestResultRecord{
-		Label:           label,
-		Grade:           0,
-		AgentStatistics: result.Statistics(),
-		Error:           err.Error(),
-	})
+	if result == nil {
+		sr.Tests = append(sr.Tests, TestResultRecord{
+			Label: label,
+			Grade: 0,
+			Error: err.Error(),
+		})
+	} else {
+		sr.Tests = append(sr.Tests, TestResultRecord{
+			Label:           label,
+			Grade:           0,
+			AgentStatistics: result.Statistics(),
+			Error:           err.Error(),
+		})
+
+	}
 }
 
 func (sr *SuiteResult) Finalize(totalDuration time.Duration, averageScore float64) {
