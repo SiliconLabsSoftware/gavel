@@ -4,7 +4,7 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 
 ## Project overview
 
-**Gavel** = GenAi Validation and Evaluation of LLMs. It runs test suites against LLM agents (Cursor, Copilot, Claude, etc.), sends questions, and scores answers. See the [design document on Confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL).
+**Gavel** = Genai Agent Validation and Evaluation Laboratory. It runs test suites against LLM agents (Cursor, Copilot, Claude, etc.), sends questions, and scores answers. See the [design document on Confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL).
 
 ## Repo layout
 

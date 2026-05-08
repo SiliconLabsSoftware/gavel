@@ -24,7 +24,7 @@ var distCmd = &cobra.Command{
 and puts packages for all platforms into that directory.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		version := GavelVersion()
-		desc := "GAVEL - GenAi Validation and Evalution of Lllms"
+		desc := "GAVEL - Genai Agent Validation and Evaluation Laboratory"
 
 		// First build all the platforms.
 		executables, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", version, "../dist")
