@@ -17,9 +17,9 @@ var rawAskCmd = &cobra.Command{
 		q, err := cmd.Flags().GetString("question")
 		cobra.CheckErr(err)
 
-		answer, err := rawAskCompletion(sc, q)
+		answer, err := sc.Completion(q)
 		cobra.CheckErr(err)
-		ai_util.PrintResponse(sc, answer, false)
+		ai_util.PrintResponse(sc, answer)
 	},
 }
 
