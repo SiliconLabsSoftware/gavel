@@ -14,12 +14,8 @@ import (
 
 var rawCmd = &cobra.Command{
 	Use:   "raw",
-	Short: "Commands that do not use git repo boundaries",
-	Long: `These commands are called 'raw' commands, because they don't use any local state.
-
-Any command under the 'raw' category will:
-  - not be aware or respect any git repo boundaries.
-  - not use any repository-local precalculated embedding caches (for example those used by gasp under .gasp/).`,
+	Short: "Commands that access LLMs directly, without using agent.",
+	Long:  `These commands are called 'raw' commands, because they don't use agent.`,
 }
 
 func getServerContext(cmd *cobra.Command) ai_llm.LlmContext {

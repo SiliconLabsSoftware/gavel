@@ -12,7 +12,7 @@ var serverModelsInfoCmd = &cobra.Command{
 	Short: "More information about models",
 	Long:  `Using a /model/info call, provide more information about models.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		serverPrintModelInfo(getServerContext(cmd))
+		cobra.CheckErr(getServerContext(cmd).PrintServerModelInfo())
 	},
 }
 
