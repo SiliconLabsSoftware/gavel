@@ -49,7 +49,7 @@ func (t *QAndATest) Label() string {
 	return t.TestLabel
 }
 
-func (t *QAndATest) Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
+func (t *QAndATest) ExecuteBenchmark(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 
 	// First perform the actual inference.
 	answer, err := ctx.Prompt(t.Prompt(), promptOptsForAgentStep(rootDirectory, ctx, f))

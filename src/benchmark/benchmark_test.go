@@ -63,8 +63,8 @@ func TestGavelContextAddResultAndAverage(t *testing.T) {
 	impl.ReportSuccessfulResult(qa1, GavelGrade{Score: 8})
 	impl.ReportSuccessfulResult(qa2, GavelGrade{Score: 6})
 
-	if impl.NumTests() != 2 {
-		t.Errorf("NumTests() = %d, want 2", impl.NumTests())
+	if impl.NumBenchmarks() != 2 {
+		t.Errorf("NumTests() = %d, want 2", impl.NumBenchmarks())
 	}
 	avg := impl.AverageScore()
 	if avg != 7.0 {
@@ -79,8 +79,8 @@ func TestGavelContextReportErrorResult(t *testing.T) {
 	qa := &QAndATest{TestLabel: "fail-test"}
 	impl.ReportErrorResult(qa, os.ErrNotExist)
 
-	if impl.NumTests() != 1 {
-		t.Errorf("NumTests() = %d, want 1", impl.NumTests())
+	if impl.NumBenchmarks() != 1 {
+		t.Errorf("NumTests() = %d, want 1", impl.NumBenchmarks())
 	}
 	if len(impl.Errors()) != 1 {
 		t.Errorf("Errors() = %d, want 1", len(impl.Errors()))
@@ -261,7 +261,7 @@ func TestRawJsonSuiteTests(t *testing.T) {
 			{TestLabel: "dir-1", Directory: "/tmp", TestPrompt: "fix it"},
 		},
 	}
-	tests := suite.Tests()
+	tests := suite.Benchmarks()
 	if len(tests) != 2 {
 		t.Fatalf("Tests() returned %d, want 2", len(tests))
 	}
@@ -275,7 +275,7 @@ func TestRawJsonSuiteTests(t *testing.T) {
 
 func TestRawJsonSuiteTestsEmpty(t *testing.T) {
 	suite := &RawJsonSuite{}
-	tests := suite.Tests()
+	tests := suite.Benchmarks()
 	if len(tests) != 0 {
 		t.Errorf("Tests() returned %d, want 0", len(tests))
 	}
@@ -291,7 +291,7 @@ func TestRawJsonSuiteTestOrder(t *testing.T) {
 			{TestLabel: "dir-1"},
 		},
 	}
-	tests := suite.Tests()
+	tests := suite.Benchmarks()
 	if len(tests) != 3 {
 		t.Fatalf("Tests() returned %d, want 3", len(tests))
 	}
@@ -394,7 +394,7 @@ func (m *AiBenchmarkResultMock) Statistics() ai_agent.AgentStatistics {
 func TestRecordTestResult(t *testing.T) {
 	sr := NewSuiteResult("s", time.Now())
 	grade := GavelGrade{Score: 8, Description: "Excellent"}
-	sr.RecordTestResult("test-1", &AiBenchmarkResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
+	sr.RecordBenchmarkResult("test-1", &AiBenchmarkResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
 
 	if len(sr.Benchmarks) != 1 {
 		t.Fatalf("expected 1 test, got %d", len(sr.Benchmarks))
@@ -416,7 +416,7 @@ func TestRecordTestResult(t *testing.T) {
 
 func TestRecordTestError(t *testing.T) {
 	sr := NewSuiteResult("s", time.Now())
-	sr.RecordTestError("test-err", os.ErrNotExist, &AiBenchmarkResultMock{stats: AgentStatisticsMock{duration: 2 * time.Second}})
+	sr.RecordBenchmarkError("test-err", os.ErrNotExist)
 
 	if len(sr.Benchmarks) != 1 {
 		t.Fatalf("expected 1 test, got %d", len(sr.Benchmarks))
@@ -503,7 +503,7 @@ func TestQAndATestRunWithDummy(t *testing.T) {
 		ExpectedOutput: "4",
 	}
 	f := quietFeedback()
-	result, err := test.Run(ctx, "/tmp", f)
+	result, err := test.ExecuteBenchmark(ctx, "/tmp", f)
 	if err != nil {
 		t.Fatalf("Run() error: %v", err)
 	}
@@ -553,7 +553,7 @@ func TestProjectDirectoryTestRunWithDummy(t *testing.T) {
 		TestPrompt: "Do something useful",
 	}
 	f := quietFeedback()
-	result, err := test.Run(ctx, test.Directory, f)
+	result, err := test.ExecuteBenchmark(ctx, test.Directory, f)
 	if err != nil {
 		t.Fatalf("Run() error: %v", err)
 	}

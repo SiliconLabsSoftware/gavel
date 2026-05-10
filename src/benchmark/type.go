@@ -13,18 +13,18 @@ type GavelContextImplementation struct {
 	agent             ai_agent.InstalledAgent
 	errors            []string
 	sumScores         int
-	numTests          int
+	numBenchmarks     int
 	agentSessionReuse bool
 }
 
 // Raw JSON of a suite
 type RawJsonSuite struct {
-	Root        string
-	Id          string                 `json:"id"`
-	Description string                 `json:"description"`
+	Root              string
+	Id                string                 `json:"id"`
+	Description       string                 `json:"description"`
 	ReuseSessionValue bool                   `json:"reuse_session"`
-	QATests     []QAndATest            `json:"q-and-a"`
-	DirTest     []ProjectDirectoryTest `json:"project-directory"`
+	QATests           []QAndATest            `json:"q-and-a"`
+	DirTest           []ProjectDirectoryTest `json:"project-directory"`
 }
 
 func (rjs *RawJsonSuite) RootPath() string {
@@ -47,7 +47,7 @@ func (rjs *RawJsonSuite) TestCount() int {
 	return len(rjs.QATests) + len(rjs.DirTest)
 }
 
-func (rjs *RawJsonSuite) Tests() []AiBenchmark {
+func (rjs *RawJsonSuite) Benchmarks() []AiBenchmark {
 	var tests []AiBenchmark
 	for i := range rjs.QATests {
 		tests = append(tests, &rjs.QATests[i])

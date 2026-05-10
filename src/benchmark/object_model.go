@@ -50,7 +50,7 @@ type GavelContext interface {
 	AgentSessionReuse() bool
 	SetAgentSessionReuse(reuse bool)
 	AverageScore() float64
-	NumTests() int
+	NumBenchmarks() int
 	Errors() []string
 	ReportSuccessfulResult(test AiBenchmark, grade GavelGrade)
 	ReportErrorResult(test AiBenchmark, err error)
@@ -65,7 +65,7 @@ type Suite interface {
 	SuiteDescription() string
 	// ReuseSession when true means successive suite tests pass ContinueSession on main agent prompts (per-test scoring still uses a fresh session).
 	ReuseSession() bool
-	Tests() []AiBenchmark
+	Benchmarks() []AiBenchmark
 	TestCount() int
 }
 
@@ -80,5 +80,5 @@ type AiBenchmark interface {
 	Prompt() string
 	ExpectedAnswer() string
 	Label() string
-	Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error)
+	ExecuteBenchmark(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error)
 }

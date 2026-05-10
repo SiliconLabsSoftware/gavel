@@ -16,30 +16,6 @@ import (
 
 // AgentStatistics holds per-invocation metrics reported by or derived from the agent.
 
-// A record of individual test executed, whatever the type was.
-type BenchmarkResultRecord struct {
-	Label            string                   `json:"label"`
-	Grade            int                      `json:"grade"`
-	GradeDescription string                   `json:"grade_description"`
-	AgentStatistics  ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
-	Error            string                   `json:"error,omitempty"`
-}
-
-// A summary of a test suite execution.
-type SuiteResultSummary struct {
-	TotalTests      int                      `json:"total_tests"`
-	AverageScore    float64                  `json:"average_score"`
-	Errors          int                      `json:"errors"`
-	Duration        time.Duration            `json:"duration_nanoseconds,omitempty"`
-	AgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
-}
-
-type SuiteAgentInfo struct {
-	Agent   string `json:"agent"`
-	Version string `json:"version"`
-	Model   string `json:"model,omitempty"`
-}
-
 // Result if a complete suite, including the toplevel summary and entire list of individual test results.
 type SuiteResult struct {
 	SuiteId       string                  `json:"suite_id"`
@@ -49,6 +25,31 @@ type SuiteResult struct {
 	Summary       SuiteResultSummary      `json:"summary"`
 }
 
+// A summary of a test suite execution.
+type SuiteResultSummary struct {
+	TotalTests               int                      `json:"total_tests"`
+	AverageScore             float64                  `json:"average_score"`
+	Errors                   int                      `json:"errors"`
+	Duration                 time.Duration            `json:"duration_nanoseconds,omitempty"`
+	AggregateAgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
+}
+
+// Information about the agent used for entire suite.
+type SuiteAgentInfo struct {
+	Agent   string `json:"agent"`
+	Version string `json:"version"`
+	Model   string `json:"model,omitempty"`
+}
+
+// A record of individual test executed, whatever the type was.
+type BenchmarkResultRecord struct {
+	Label                     string                   `json:"label"`
+	Grade                     int                      `json:"grade"`
+	GradeDescription          string                   `json:"grade_description"`
+	IndividualAgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
+	Error                     string                   `json:"error,omitempty"`
+}
+
 func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
 	return &SuiteResult{
 		SuiteId:       suiteId,
@@ -56,31 +57,28 @@ func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
 	}
 }
 
-func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) {
+func (sr *SuiteResult) RecordBenchmarkError(label string, err error) {
+	grade, _ := GetGrade(0)
 	sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
 		Label:            label,
-		Grade:            result.Grade().Score,
-		GradeDescription: result.Grade().Description,
-		AgentStatistics:  result.Statistics(),
+		Grade:            grade.Score,
+		GradeDescription: grade.Description,
+		Error:            err.Error(),
 	})
 }
 
-func (sr *SuiteResult) RecordTestError(label string, err error, result AiBenchmarkResult) {
-	if result == nil {
-		sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
-			Label: label,
-			Grade: 0,
-			Error: err.Error(),
-		})
-	} else {
-		sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
-			Label:           label,
-			Grade:           0,
-			AgentStatistics: result.Statistics(),
-			Error:           err.Error(),
-		})
+func (sr *SuiteResult) RecordBenchmarkResult(label string, result AiBenchmarkResult) {
+	var errString = ""
+	var grade GavelGrade
 
-	}
+	grade = result.Grade()
+	sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
+		Label:                     label,
+		Grade:                     grade.Score,
+		GradeDescription:          grade.Description,
+		IndividualAgentStatistics: result.Statistics(),
+		Error:                     errString,
+	})
 }
 
 func (sr *SuiteResult) Finalize(totalDuration time.Duration, averageScore float64) {
