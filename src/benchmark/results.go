@@ -14,50 +14,6 @@ import (
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 )
 
-// AgentStatistics holds per-invocation metrics reported by or derived from the agent.
-
-// Result if a complete suite, including the toplevel summary and entire list of individual test results.
-type SuiteResult struct {
-	FeatureLevel  int                     `json:"feature_level"`
-	SuiteId       string                  `json:"suite_id"`
-	ExecutionTime string                  `json:"execution_time"`
-	AgentInfo     SuiteAgentInfo          `json:"agent_info"`
-	Benchmarks    []BenchmarkResultRecord `json:"tests"`
-	Summary       SuiteResultSummary      `json:"summary"`
-}
-
-// A summary of a test suite execution.
-type SuiteResultSummary struct {
-	TotalBenchmarks          int                   `json:"total_tests"`
-	TotalScore               int                   `json:"total_score"`
-	AverageScore             float64               `json:"average_score"`
-	ErrorCount               int                   `json:"errors"`
-	AggregateAgentStatistics *ReportableAgentStats `json:"agent_statistics,omitempty"`
-}
-
-// Information about the agent used for entire suite.
-type SuiteAgentInfo struct {
-	Agent   string `json:"agent"`
-	Version string `json:"version"`
-	Model   string `json:"model,omitempty"`
-}
-
-// A record of individual test executed, whatever the type was.
-type BenchmarkResultRecord struct {
-	Label            string `json:"label"`
-	Grade            int    `json:"grade"`
-	GradeDescription string `json:"grade_description"`
-	// One of the next two will be non-empty. If error is non-empty, it means the test failed to execute properly, and grade is likely 0. If error is empty, the test executed and grade is valid.
-	IndividualAgentStatistics *ReportableAgentStats `json:"agent_statistics,omitempty"`
-	Error                     string                `json:"error,omitempty"`
-}
-
-type ReportableAgentStats struct {
-	AggregateDuration time.Duration `json:"duration_nanoseconds"`
-	AggregateCost     float64       `json:"cost_usd"`
-	AggregateTokens   int           `json:"token_count"`
-}
-
 // Make aggregate stats implement AgentStatistics interface by forwarding Duration and leaving the rest zero-valued.
 func (a *ReportableAgentStats) Duration() time.Duration {
 	return a.AggregateDuration

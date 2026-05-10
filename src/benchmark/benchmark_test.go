@@ -57,8 +57,8 @@ func TestGavelContextAddResultAndAverage(t *testing.T) {
 	ctx, _ := CreateGavelContext("dummy")
 	impl := ctx.(*GavelContextImplementation)
 
-	qa1 := &QAndATest{TestLabel: "t1"}
-	qa2 := &QAndATest{TestLabel: "t2"}
+	qa1 := &BenchmarkQAndA{TestLabel: "t1"}
+	qa2 := &BenchmarkQAndA{TestLabel: "t2"}
 
 	impl.ReportSuccessfulResult(qa1, GavelGrade{Score: 8})
 	impl.ReportSuccessfulResult(qa2, GavelGrade{Score: 6})
@@ -76,7 +76,7 @@ func TestGavelContextReportErrorResult(t *testing.T) {
 	ctx, _ := CreateGavelContext("dummy")
 	impl := ctx.(*GavelContextImplementation)
 
-	qa := &QAndATest{TestLabel: "fail-test"}
+	qa := &BenchmarkQAndA{TestLabel: "fail-test"}
 	impl.ReportErrorResult(qa, os.ErrNotExist)
 
 	if impl.NumBenchmarks() != 1 {
@@ -232,11 +232,11 @@ func TestRawJsonSuiteReuseSessionDefaultFalse(t *testing.T) {
 
 func TestRawJsonSuiteTestCount(t *testing.T) {
 	suite := &RawJsonSuite{
-		QATests: []QAndATest{
+		QATests: []BenchmarkQAndA{
 			{TestLabel: "q1"},
 			{TestLabel: "q2"},
 		},
-		DirTest: []ProjectDirectoryTest{
+		DirTest: []BenchmarkProjectDirectory{
 			{TestLabel: "d1"},
 		},
 	}
@@ -254,10 +254,10 @@ func TestRawJsonSuiteTestCountEmpty(t *testing.T) {
 
 func TestRawJsonSuiteTests(t *testing.T) {
 	suite := &RawJsonSuite{
-		QATests: []QAndATest{
+		QATests: []BenchmarkQAndA{
 			{TestLabel: "qa-1", TestPrompt: "Q?", ExpectedOutput: "A"},
 		},
-		DirTest: []ProjectDirectoryTest{
+		DirTest: []BenchmarkProjectDirectory{
 			{TestLabel: "dir-1", Directory: "/tmp", TestPrompt: "fix it"},
 		},
 	}
@@ -283,11 +283,11 @@ func TestRawJsonSuiteTestsEmpty(t *testing.T) {
 
 func TestRawJsonSuiteTestOrder(t *testing.T) {
 	suite := &RawJsonSuite{
-		QATests: []QAndATest{
+		QATests: []BenchmarkQAndA{
 			{TestLabel: "qa-1"},
 			{TestLabel: "qa-2"},
 		},
-		DirTest: []ProjectDirectoryTest{
+		DirTest: []BenchmarkProjectDirectory{
 			{TestLabel: "dir-1"},
 		},
 	}
@@ -451,8 +451,8 @@ func TestWriteToFileCreatesDirectory(t *testing.T) {
 	}
 }
 
-func TestQAndATestAccessors(t *testing.T) {
-	test := &QAndATest{
+func TestBenchmarkQAndAAccessors(t *testing.T) {
+	test := &BenchmarkQAndA{
 		TestLabel:      "capital-test",
 		TestPrompt:     "What is the capital of France?",
 		ExpectedOutput: "Paris",
@@ -468,9 +468,9 @@ func TestQAndATestAccessors(t *testing.T) {
 	}
 }
 
-func TestQAndATestResultGrade(t *testing.T) {
+func TestBenchmarkQAndAResultGrade(t *testing.T) {
 	grade := GavelGrade{Score: 7, Description: "Very good"}
-	result := &QAndATestResult{
+	result := &BenchmarkQAndAResult{
 		ObtainedAnswer: "Paris",
 		ObtainedGrade:  grade,
 	}
@@ -495,12 +495,12 @@ func TestCreateScoringDescriptionPrompt(t *testing.T) {
 	}
 }
 
-func TestQAndATestRunWithDummy(t *testing.T) {
+func TestBenchmarkQAndARunWithDummy(t *testing.T) {
 	ctx, err := CreateGavelContext("dummy")
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}
-	test := &QAndATest{
+	test := &BenchmarkQAndA{
 		TestLabel:      "dummy-run",
 		TestPrompt:     "What is 2+2?",
 		ExpectedOutput: "4",
@@ -519,8 +519,8 @@ func TestQAndATestRunWithDummy(t *testing.T) {
 	}
 }
 
-func TestProjectDirectoryTestAccessors(t *testing.T) {
-	test := &ProjectDirectoryTest{
+func TestBenchmarkProjectDirectoryAccessors(t *testing.T) {
+	test := &BenchmarkProjectDirectory{
 		TestLabel:  "fix-hello",
 		Directory:  "/tmp/hello",
 		TestPrompt: "Fix the code",
@@ -536,8 +536,8 @@ func TestProjectDirectoryTestAccessors(t *testing.T) {
 	}
 }
 
-func TestProjectDirectoryTestResultGrade(t *testing.T) {
-	result := &ProjectDirectoryTestResult{
+func TestBenchmarkProjectDirectoryResultGrade(t *testing.T) {
+	result := &BenchmarkProjectDirectoryResult{
 		ObtainedGrade: GavelGrade{Score: 10, Description: "Perfect"},
 	}
 	if result.Grade().Score != 10 {
@@ -545,12 +545,12 @@ func TestProjectDirectoryTestResultGrade(t *testing.T) {
 	}
 }
 
-func TestProjectDirectoryTestRunWithDummy(t *testing.T) {
+func TestBenchmarkProjectDirectoryRunWithDummy(t *testing.T) {
 	ctx, err := CreateGavelContext("dummy")
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}
-	test := &ProjectDirectoryTest{
+	test := &BenchmarkProjectDirectory{
 		TestLabel:  "dummy-dir-test",
 		Directory:  "/tmp",
 		TestPrompt: "Do something useful",
