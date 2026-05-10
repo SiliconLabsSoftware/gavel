@@ -57,8 +57,11 @@ var resultListCmd = &cobra.Command{
 			totalTests += sr.Summary.TotalTests
 			weightedScoreSum += sr.Summary.AverageScore * float64(sr.Summary.TotalTests)
 			filesRead++
-
-			fmt.Printf("  %v %s: %d tests, %dms, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalTests, sr.Summary.AgentStatistics.Duration().Milliseconds(), sr.Summary.AverageScore)
+			if sr.Summary.AgentStatistics == nil {
+				fmt.Printf("  %v %s: %d tests, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalTests, sr.Summary.AverageScore)
+			} else {
+				fmt.Printf("  %v %s: %d tests, %dms, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalTests, sr.Summary.AgentStatistics.Duration().Milliseconds(), sr.Summary.AverageScore)
+			}
 		}
 
 		if filesRead == 0 {

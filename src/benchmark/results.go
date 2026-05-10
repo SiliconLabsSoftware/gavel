@@ -17,7 +17,7 @@ import (
 // AgentStatistics holds per-invocation metrics reported by or derived from the agent.
 
 // A record of individual test executed, whatever the type was.
-type TestResultRecord struct {
+type BenchmarkResultRecord struct {
 	Label            string                   `json:"label"`
 	Grade            int                      `json:"grade"`
 	GradeDescription string                   `json:"grade_description"`
@@ -42,11 +42,11 @@ type SuiteAgentInfo struct {
 
 // Result if a complete suite, including the toplevel summary and entire list of individual test results.
 type SuiteResult struct {
-	SuiteId       string             `json:"suite_id"`
-	ExecutionTime string             `json:"execution_time"`
-	AgentInfo     SuiteAgentInfo     `json:"agent_info"`
-	Tests         []TestResultRecord `json:"tests"`
-	Summary       SuiteResultSummary `json:"summary"`
+	SuiteId       string                  `json:"suite_id"`
+	ExecutionTime string                  `json:"execution_time"`
+	AgentInfo     SuiteAgentInfo          `json:"agent_info"`
+	Tests         []BenchmarkResultRecord `json:"tests"`
+	Summary       SuiteResultSummary      `json:"summary"`
 }
 
 func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
@@ -57,7 +57,7 @@ func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
 }
 
 func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) {
-	sr.Tests = append(sr.Tests, TestResultRecord{
+	sr.Tests = append(sr.Tests, BenchmarkResultRecord{
 		Label:            label,
 		Grade:            result.Grade().Score,
 		GradeDescription: result.Grade().Description,
@@ -67,13 +67,13 @@ func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) 
 
 func (sr *SuiteResult) RecordTestError(label string, err error, result AiBenchmarkResult) {
 	if result == nil {
-		sr.Tests = append(sr.Tests, TestResultRecord{
+		sr.Tests = append(sr.Tests, BenchmarkResultRecord{
 			Label: label,
 			Grade: 0,
 			Error: err.Error(),
 		})
 	} else {
-		sr.Tests = append(sr.Tests, TestResultRecord{
+		sr.Tests = append(sr.Tests, BenchmarkResultRecord{
 			Label:           label,
 			Grade:           0,
 			AgentStatistics: result.Statistics(),
