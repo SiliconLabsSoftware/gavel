@@ -45,7 +45,7 @@ type SuiteResult struct {
 	SuiteId       string                  `json:"suite_id"`
 	ExecutionTime string                  `json:"execution_time"`
 	AgentInfo     SuiteAgentInfo          `json:"agent_info"`
-	Tests         []BenchmarkResultRecord `json:"tests"`
+	Benchmarks    []BenchmarkResultRecord `json:"tests"`
 	Summary       SuiteResultSummary      `json:"summary"`
 }
 
@@ -57,7 +57,7 @@ func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
 }
 
 func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) {
-	sr.Tests = append(sr.Tests, BenchmarkResultRecord{
+	sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
 		Label:            label,
 		Grade:            result.Grade().Score,
 		GradeDescription: result.Grade().Description,
@@ -67,13 +67,13 @@ func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) 
 
 func (sr *SuiteResult) RecordTestError(label string, err error, result AiBenchmarkResult) {
 	if result == nil {
-		sr.Tests = append(sr.Tests, BenchmarkResultRecord{
+		sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
 			Label: label,
 			Grade: 0,
 			Error: err.Error(),
 		})
 	} else {
-		sr.Tests = append(sr.Tests, BenchmarkResultRecord{
+		sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
 			Label:           label,
 			Grade:           0,
 			AgentStatistics: result.Statistics(),
@@ -85,13 +85,13 @@ func (sr *SuiteResult) RecordTestError(label string, err error, result AiBenchma
 
 func (sr *SuiteResult) Finalize(totalDuration time.Duration, averageScore float64) {
 	errorCount := 0
-	for _, t := range sr.Tests {
+	for _, t := range sr.Benchmarks {
 		if t.Error != "" {
 			errorCount++
 		}
 	}
 	sr.Summary = SuiteResultSummary{
-		TotalTests:   len(sr.Tests),
+		TotalTests:   len(sr.Benchmarks),
 		AverageScore: averageScore,
 		Errors:       errorCount,
 		Duration:     totalDuration,

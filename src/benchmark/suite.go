@@ -45,7 +45,7 @@ func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force b
 	}
 }
 
-func (ctx *GavelContextImplementation) AddResult(test AiBenchmark, grade GavelGrade) {
+func (ctx *GavelContextImplementation) ReportSuccessfulResult(test AiBenchmark, grade GavelGrade) {
 	ctx.sumScores += grade.Score
 	ctx.numTests++
 }
@@ -184,7 +184,7 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 			context.ReportErrorResult(test, err)
 			suiteResult.RecordTestError(test.Label(), err, result)
 		} else {
-			context.AddResult(test, result.Grade())
+			context.ReportSuccessfulResult(test, result.Grade())
 			suiteResult.RecordTestResult(test.Label(), result)
 		}
 	}

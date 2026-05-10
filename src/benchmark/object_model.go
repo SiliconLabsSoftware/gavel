@@ -39,11 +39,10 @@ import (
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
-// GavelContext is the interface for interacting with the gavel validation context
+// GavelContext is the interface for interacting with the gavel validation context. This is alive through one execution of
+// gavel. So typically within running ONE suite.
 type GavelContext interface {
 	SetupAgent(f *w_go.FeedbackStyle, force bool) error
-	AddResult(test AiBenchmark, grade GavelGrade)
-	ReportErrorResult(test AiBenchmark, err error)
 	Version() (string, error)
 	// Prompt forwards to the installed agent; use ai_agent.PromptOpts, PromptOptsInDir, etc. to build options.
 	Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error)
@@ -53,6 +52,8 @@ type GavelContext interface {
 	AverageScore() float64
 	NumTests() int
 	Errors() []string
+	ReportSuccessfulResult(test AiBenchmark, grade GavelGrade)
+	ReportErrorResult(test AiBenchmark, err error)
 	// SuiteAgentMetadata returns name/version (and model when known) for suite result JSON.
 	SuiteAgentMetadata() SuiteAgentInfo
 }

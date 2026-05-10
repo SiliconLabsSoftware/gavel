@@ -60,8 +60,8 @@ func TestGavelContextAddResultAndAverage(t *testing.T) {
 	qa1 := &QAndATest{TestLabel: "t1"}
 	qa2 := &QAndATest{TestLabel: "t2"}
 
-	impl.AddResult(qa1, GavelGrade{Score: 8})
-	impl.AddResult(qa2, GavelGrade{Score: 6})
+	impl.ReportSuccessfulResult(qa1, GavelGrade{Score: 8})
+	impl.ReportSuccessfulResult(qa2, GavelGrade{Score: 6})
 
 	if impl.NumTests() != 2 {
 		t.Errorf("NumTests() = %d, want 2", impl.NumTests())
@@ -122,9 +122,9 @@ func TestGavelContextSuiteAgentMetadata(t *testing.T) {
 
 func TestLoadSuiteValid(t *testing.T) {
 	suiteJSON := map[string]interface{}{
-		"id":             "unit-test-suite",
-		"description":    "Suite for unit testing",
-		"reuse_session":  true,
+		"id":            "unit-test-suite",
+		"description":   "Suite for unit testing",
+		"reuse_session": true,
 		"q-and-a": []map[string]string{
 			{"label": "q1", "question": "What?", "expected": "That"},
 		},
@@ -351,8 +351,8 @@ func TestNewSuiteResult(t *testing.T) {
 	if sr.ExecutionTime != now.Format(time.RFC3339) {
 		t.Errorf("ExecutionTime = %q, want %q", sr.ExecutionTime, now.Format(time.RFC3339))
 	}
-	if len(sr.Tests) != 0 {
-		t.Errorf("Tests should be empty initially, got %d", len(sr.Tests))
+	if len(sr.Benchmarks) != 0 {
+		t.Errorf("Tests should be empty initially, got %d", len(sr.Benchmarks))
 	}
 }
 
@@ -396,10 +396,10 @@ func TestRecordTestResult(t *testing.T) {
 	grade := GavelGrade{Score: 8, Description: "Excellent"}
 	sr.RecordTestResult("test-1", &AiBenchmarkResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
 
-	if len(sr.Tests) != 1 {
-		t.Fatalf("expected 1 test, got %d", len(sr.Tests))
+	if len(sr.Benchmarks) != 1 {
+		t.Fatalf("expected 1 test, got %d", len(sr.Benchmarks))
 	}
-	rec := sr.Tests[0]
+	rec := sr.Benchmarks[0]
 	if rec.Label != "test-1" {
 		t.Errorf("Label = %q", rec.Label)
 	}
@@ -418,10 +418,10 @@ func TestRecordTestError(t *testing.T) {
 	sr := NewSuiteResult("s", time.Now())
 	sr.RecordTestError("test-err", os.ErrNotExist, &AiBenchmarkResultMock{stats: AgentStatisticsMock{duration: 2 * time.Second}})
 
-	if len(sr.Tests) != 1 {
-		t.Fatalf("expected 1 test, got %d", len(sr.Tests))
+	if len(sr.Benchmarks) != 1 {
+		t.Fatalf("expected 1 test, got %d", len(sr.Benchmarks))
 	}
-	rec := sr.Tests[0]
+	rec := sr.Benchmarks[0]
 	if rec.Label != "test-err" {
 		t.Errorf("Label = %q", rec.Label)
 	}
