@@ -21,7 +21,7 @@ var testCmd = &cobra.Command{
 		ctx, err := benchmark.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
 
-		err = benchmark.RunSuiteFromFilename(ctx, fileName, _f())
+		err = benchmark.ExecuteSuiteFromFilename(ctx, fileName, _f())
 		cobra.CheckErr(err)
 	},
 }

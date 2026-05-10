@@ -111,8 +111,9 @@ func scoreResult(ctx GavelContext, test AiBenchmark, answer string, f *w_go.Feed
 	}
 
 	result := &QAndATestResult{
-		ObtainedAnswer: answer,
-		ObtainedGrade:  grade,
+		ObtainedAnswer:  answer,
+		ObtainedGrade:   grade,
+		AgentStatistics: response.Statistics(),
 	}
 	return result, nil
 }

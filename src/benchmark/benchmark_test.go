@@ -344,7 +344,7 @@ func TestGradeDescriptionsUnique(t *testing.T) {
 
 func TestNewSuiteResult(t *testing.T) {
 	now := time.Date(2026, 3, 13, 10, 30, 0, 0, time.UTC)
-	sr := NewSuiteResult("suite-42", now)
+	sr := NewSuiteResult("suite-42", now, SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"})
 	if sr.SuiteId != "suite-42" {
 		t.Errorf("SuiteId = %q, want %q", sr.SuiteId, "suite-42")
 	}
@@ -392,7 +392,7 @@ func (m *AiBenchmarkResultMock) Statistics() ai_agent.AgentStatistics {
 }
 
 func TestRecordTestResult(t *testing.T) {
-	sr := NewSuiteResult("s", time.Now())
+	sr := NewSuiteResult("s", time.Now(), SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"})
 	grade := GavelGrade{Score: 8, Description: "Excellent"}
 	sr.RecordBenchmarkResult("test-1", &AiBenchmarkResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
 
@@ -415,7 +415,7 @@ func TestRecordTestResult(t *testing.T) {
 }
 
 func TestRecordTestError(t *testing.T) {
-	sr := NewSuiteResult("s", time.Now())
+	sr := NewSuiteResult("s", time.Now(), SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"})
 	sr.RecordBenchmarkError("test-err", os.ErrNotExist)
 
 	if len(sr.Benchmarks) != 1 {
@@ -436,9 +436,12 @@ func TestRecordTestError(t *testing.T) {
 func TestWriteToFileCreatesDirectory(t *testing.T) {
 	tmpDir := t.TempDir()
 	nested := filepath.Join(tmpDir, "nested", "deep")
-	sr := NewSuiteResult("dir-create", time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	sr := NewSuiteResult(
+		"dir-create",
+		time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+		SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"},
+	)
 	sr.Finalize(0, 0)
-
 	_, err := sr.WriteToFile(nested)
 	if err != nil {
 		t.Fatalf("WriteToFile() error: %v", err)

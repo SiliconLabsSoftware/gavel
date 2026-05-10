@@ -155,7 +155,7 @@ func promptOptsForAgentStep(directory string, ctx GavelContext, style *w_go.Feed
 	return ai_agent.NewPromptOptions(directory, ctx.AgentSessionReuse(), "", style)
 }
 
-func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
+func ExecuteSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Loading suite from %s\n", f.Emoji(w_go.EmojiBook), filename)
 	suite, err := LoadSuite(filename)
 	if err != nil {
@@ -174,9 +174,7 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 	}
 
 	suiteStart := time.Now()
-	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart)
-	suiteResult.AgentInfo = context.SuiteAgentMetadata()
-
+	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart, context.SuiteAgentMetadata())
 	for i, bm := range suite.Benchmarks() {
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
 		// Run method returns either result, or err. Both are not non-nil.
@@ -184,11 +182,11 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 
 		// Now report results to individual suite, and the overal context stats.
 		if err != nil {
-			context.ReportErrorResult(bm, err)
-			suiteResult.RecordBenchmarkError(bm.Label(), err)
+			context.ReportErrorResult(bm, err)                // This goes just for overall stats printout
+			suiteResult.RecordBenchmarkError(bm.Label(), err) // This is actually recorded in the suite result JSON.
 		} else {
-			context.ReportSuccessfulResult(bm, result.Grade())
-			suiteResult.RecordBenchmarkResult(bm.Label(), result)
+			context.ReportSuccessfulResult(bm, result.Grade())    // This goes just for overall stats printout
+			suiteResult.RecordBenchmarkResult(bm.Label(), result) // This is actually recorded in the suite result JSON.
 		}
 	}
 

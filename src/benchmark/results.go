@@ -27,10 +27,10 @@ type SuiteResult struct {
 
 // A summary of a test suite execution.
 type SuiteResultSummary struct {
-	TotalTests               int                      `json:"total_tests"`
+	TotalBenchmarks          int                      `json:"total_tests"`
+	TotalScore               int                      `json:"total_score"`
 	AverageScore             float64                  `json:"average_score"`
-	Errors                   int                      `json:"errors"`
-	Duration                 time.Duration            `json:"duration_nanoseconds,omitempty"`
+	ErrorCount               int                      `json:"errors"`
 	AggregateAgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
 }
 
@@ -51,21 +51,70 @@ type BenchmarkResultRecord struct {
 	Error                     string                   `json:"error,omitempty"`
 }
 
-func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
+type reportableStats struct {
+	AggregateDuration time.Duration `json:"duration_nanoseconds"`
+	AggregateCost     float64       `json:"cost_usd"`
+	AggregateTokens   int           `json:"token_count"`
+}
+
+// Make aggregate stats implement AgentStatistics interface by forwarding Duration and leaving the rest zero-valued.
+func (a *reportableStats) Duration() time.Duration {
+	return a.AggregateDuration
+}
+func (a *reportableStats) CostUsd() float64 {
+	return a.AggregateCost
+}
+func (a *reportableStats) NumTokens() int {
+	return a.AggregateTokens
+}
+
+func aggregateAgentStatistics(parts ...ai_agent.AgentStatistics) *reportableStats {
+	agg := &reportableStats{
+		AggregateDuration: 0,
+		AggregateCost:     0,
+		AggregateTokens:   0,
+	}
+	for _, p := range parts {
+		if p == nil {
+			continue
+		}
+		agg.AggregateDuration += p.Duration()
+		agg.AggregateCost += p.CostUsd()
+		agg.AggregateTokens += p.NumTokens()
+	}
+	return agg
+}
+
+func NewSuiteResult(suiteId string, startTime time.Time, agentInfo SuiteAgentInfo) *SuiteResult {
 	return &SuiteResult{
 		SuiteId:       suiteId,
 		ExecutionTime: startTime.Format(time.RFC3339),
+		AgentInfo:     agentInfo,
+		Summary: SuiteResultSummary{
+			TotalBenchmarks: 0,
+			TotalScore:      0,
+			AverageScore:    0,
+			ErrorCount:      0,
+			AggregateAgentStatistics: &reportableStats{
+				AggregateDuration: 0,
+				AggregateCost:     0.0,
+				AggregateTokens:   0,
+			},
+		},
 	}
 }
 
 func (sr *SuiteResult) RecordBenchmarkError(label string, err error) {
 	grade, _ := GetGrade(0)
 	sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
-		Label:            label,
-		Grade:            grade.Score,
-		GradeDescription: grade.Description,
-		Error:            err.Error(),
+		Label:                     label,
+		Grade:                     grade.Score,
+		GradeDescription:          grade.Description,
+		Error:                     err.Error(),
+		IndividualAgentStatistics: nil,
 	})
+	sr.Summary.ErrorCount++
+	sr.Summary.TotalBenchmarks++
 }
 
 func (sr *SuiteResult) RecordBenchmarkResult(label string, result AiBenchmarkResult) {
@@ -76,22 +125,18 @@ func (sr *SuiteResult) RecordBenchmarkResult(label string, result AiBenchmarkRes
 		Label:                     label,
 		Grade:                     grade.Score,
 		GradeDescription:          grade.Description,
-		IndividualAgentStatistics: result.Statistics(),
+		IndividualAgentStatistics: aggregateAgentStatistics(result.Statistics()),
 	})
+	sr.Summary.TotalBenchmarks++
+	sr.Summary.TotalScore += grade.Score
+	sr.Summary.AggregateAgentStatistics = aggregateAgentStatistics(sr.Summary.AggregateAgentStatistics, result.Statistics())
 }
 
 func (sr *SuiteResult) Finalize(totalDuration time.Duration, averageScore float64) {
-	errorCount := 0
-	for _, t := range sr.Benchmarks {
-		if t.Error != "" {
-			errorCount++
-		}
-	}
-	sr.Summary = SuiteResultSummary{
-		TotalTests:   len(sr.Benchmarks),
-		AverageScore: averageScore,
-		Errors:       errorCount,
-		Duration:     totalDuration,
+	if sr.Summary.TotalBenchmarks > 0 {
+		sr.Summary.AverageScore = float64(sr.Summary.TotalScore) / float64(sr.Summary.TotalBenchmarks)
+	} else {
+		sr.Summary.AverageScore = 0.0
 	}
 }
 
