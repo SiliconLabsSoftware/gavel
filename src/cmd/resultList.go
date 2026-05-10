@@ -26,7 +26,8 @@ var resultListCmd = &cobra.Command{
 
 		entries, err := os.ReadDir(dir)
 		if err != nil {
-			cobra.CheckErr(fmt.Errorf("result dir %q: %w", dir, err))
+			fmt.Printf("%s  No results found.\n", _e(w_go.EmojiWarning))
+			return
 		}
 
 		var totalDurationNs int64
@@ -61,8 +62,8 @@ var resultListCmd = &cobra.Command{
 		}
 
 		if filesRead == 0 {
-			fmt.Fprintf(os.Stderr, "No JSON result files found in %q\n", dir)
-			os.Exit(1)
+			fmt.Printf("%s  No results found.\n", _e(w_go.EmojiWarning))
+			return
 		}
 
 		avgGrade := 0.0
