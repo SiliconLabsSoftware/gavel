@@ -181,6 +181,8 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
 		// Run method returns either result, or err. Both are not non-nil.
 		result, err := bm.ExecuteBenchmark(context, suite.RootPath(), f)
+
+		// Now report results to individual suite, and the overal context stats.
 		if err != nil {
 			context.ReportErrorResult(bm, err)
 			suiteResult.RecordBenchmarkError(bm.Label(), err)

@@ -43,9 +43,10 @@ type SuiteAgentInfo struct {
 
 // A record of individual test executed, whatever the type was.
 type BenchmarkResultRecord struct {
-	Label                     string                   `json:"label"`
-	Grade                     int                      `json:"grade"`
-	GradeDescription          string                   `json:"grade_description"`
+	Label            string `json:"label"`
+	Grade            int    `json:"grade"`
+	GradeDescription string `json:"grade_description"`
+	// One of the next two will be non-empty. If error is non-empty, it means the test failed to execute properly, and grade is likely 0. If error is empty, the test executed and grade is valid.
 	IndividualAgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
 	Error                     string                   `json:"error,omitempty"`
 }
@@ -68,7 +69,6 @@ func (sr *SuiteResult) RecordBenchmarkError(label string, err error) {
 }
 
 func (sr *SuiteResult) RecordBenchmarkResult(label string, result AiBenchmarkResult) {
-	var errString = ""
 	var grade GavelGrade
 
 	grade = result.Grade()
@@ -77,7 +77,6 @@ func (sr *SuiteResult) RecordBenchmarkResult(label string, result AiBenchmarkRes
 		Grade:                     grade.Score,
 		GradeDescription:          grade.Description,
 		IndividualAgentStatistics: result.Statistics(),
-		Error:                     errString,
 	})
 }
 
