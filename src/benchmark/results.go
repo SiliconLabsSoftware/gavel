@@ -18,6 +18,7 @@ import (
 
 // Result if a complete suite, including the toplevel summary and entire list of individual test results.
 type SuiteResult struct {
+	FeatureLevel  int                     `json:"feature_level"`
 	SuiteId       string                  `json:"suite_id"`
 	ExecutionTime string                  `json:"execution_time"`
 	AgentInfo     SuiteAgentInfo          `json:"agent_info"`

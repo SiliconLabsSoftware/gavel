@@ -57,10 +57,16 @@ var resultListCmd = &cobra.Command{
 			totalTests += sr.Summary.TotalBenchmarks
 			weightedScoreSum += sr.Summary.AverageScore
 			filesRead++
-			if sr.Summary.AggregateAgentStatistics == nil {
-				fmt.Printf("  %v %s: %d tests, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalBenchmarks, sr.Summary.AverageScore)
+			var fl string
+			if sr.FeatureLevel > 0 {
+				fl = fmt.Sprintf(" [fl %d]", sr.FeatureLevel)
 			} else {
-				fmt.Printf("  %v %s: %d tests, %dms, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalBenchmarks, sr.Summary.AggregateAgentStatistics.Duration().Milliseconds(), sr.Summary.AverageScore)
+				fl = ""
+			}
+			if sr.Summary.AggregateAgentStatistics == nil {
+				fmt.Printf("  %v %s: %d tests, avg grade %.2f %s\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalBenchmarks, sr.Summary.AverageScore, fl)
+			} else {
+				fmt.Printf("  %v %s: %d tests, %dms, avg grade %.2f %s\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalBenchmarks, sr.Summary.AggregateAgentStatistics.Duration().Milliseconds(), sr.Summary.AverageScore, fl)
 			}
 		}
 
