@@ -27,11 +27,11 @@ type SuiteResult struct {
 
 // A summary of a test suite execution.
 type SuiteResultSummary struct {
-	TotalBenchmarks          int                      `json:"total_tests"`
-	TotalScore               int                      `json:"total_score"`
-	AverageScore             float64                  `json:"average_score"`
-	ErrorCount               int                      `json:"errors"`
-	AggregateAgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
+	TotalBenchmarks          int                   `json:"total_tests"`
+	TotalScore               int                   `json:"total_score"`
+	AverageScore             float64               `json:"average_score"`
+	ErrorCount               int                   `json:"errors"`
+	AggregateAgentStatistics *ReportableAgentStats `json:"agent_statistics,omitempty"`
 }
 
 // Information about the agent used for entire suite.
@@ -47,29 +47,29 @@ type BenchmarkResultRecord struct {
 	Grade            int    `json:"grade"`
 	GradeDescription string `json:"grade_description"`
 	// One of the next two will be non-empty. If error is non-empty, it means the test failed to execute properly, and grade is likely 0. If error is empty, the test executed and grade is valid.
-	IndividualAgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
-	Error                     string                   `json:"error,omitempty"`
+	IndividualAgentStatistics *ReportableAgentStats `json:"agent_statistics,omitempty"`
+	Error                     string                `json:"error,omitempty"`
 }
 
-type reportableStats struct {
+type ReportableAgentStats struct {
 	AggregateDuration time.Duration `json:"duration_nanoseconds"`
 	AggregateCost     float64       `json:"cost_usd"`
 	AggregateTokens   int           `json:"token_count"`
 }
 
 // Make aggregate stats implement AgentStatistics interface by forwarding Duration and leaving the rest zero-valued.
-func (a *reportableStats) Duration() time.Duration {
+func (a *ReportableAgentStats) Duration() time.Duration {
 	return a.AggregateDuration
 }
-func (a *reportableStats) CostUsd() float64 {
+func (a *ReportableAgentStats) CostUsd() float64 {
 	return a.AggregateCost
 }
-func (a *reportableStats) NumTokens() int {
+func (a *ReportableAgentStats) NumTokens() int {
 	return a.AggregateTokens
 }
 
-func aggregateAgentStatistics(parts ...ai_agent.AgentStatistics) *reportableStats {
-	agg := &reportableStats{
+func aggregateAgentStatistics(parts ...ai_agent.AgentStatistics) *ReportableAgentStats {
+	agg := &ReportableAgentStats{
 		AggregateDuration: 0,
 		AggregateCost:     0,
 		AggregateTokens:   0,
@@ -95,7 +95,7 @@ func NewSuiteResult(suiteId string, startTime time.Time, agentInfo SuiteAgentInf
 			TotalScore:      0,
 			AverageScore:    0,
 			ErrorCount:      0,
-			AggregateAgentStatistics: &reportableStats{
+			AggregateAgentStatistics: &ReportableAgentStats{
 				AggregateDuration: 0,
 				AggregateCost:     0.0,
 				AggregateTokens:   0,
