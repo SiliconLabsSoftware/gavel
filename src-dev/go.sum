@@ -2,6 +2,8 @@ github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAw
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260506070906-343a994eb932 h1:Qa4fSi+WW2jCCkLkXh9xGT5zXsi+9GZsjAApy5pgJI8=
 github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260506070906-343a994eb932/go.mod h1:qUs77xs1q5HwCKMDCn72Lg2TsmPygkdOgpMR5Fxu89M=
+github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260511115711-490528f5bab1 h1:jhk+tHLg1Gp/xLzg+bettqGNfbkOailWUOb61aLft+I=
+github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260511115711-490528f5bab1/go.mod h1:qUs77xs1q5HwCKMDCn72Lg2TsmPygkdOgpMR5Fxu89M=
 github.com/SiliconLabsSoftware/util-go v0.0.12 h1:CAZrFDjZ/paAOI6dl2V4MMxv6ennAPYFvbhJDzlCmJc=
 github.com/SiliconLabsSoftware/util-go v0.0.12/go.mod h1:d8lwpZxay8gUWQ8huO98+QWbS4vPFVZHjY05ntlFi+o=
 github.com/cavaliergopher/grab/v3 v3.0.1 h1:4z7TkBfmPjmLAAmkkAZNX/6QJ1nNFdv3SdIHXju0Fr4=

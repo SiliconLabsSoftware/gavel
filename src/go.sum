@@ -4,6 +4,8 @@ github.com/SiliconLabsSoftware/ai-go v0.1.1 h1:E7Ox3gteZtlXUJTJz3d4VT9goj3kOcZUC
 github.com/SiliconLabsSoftware/ai-go v0.1.1/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
 github.com/SiliconLabsSoftware/ai-go v0.1.2 h1:4om+u1S0qF4dvpF0+TkUTm+EP4f5iwqdPWxlHigtlYw=
 github.com/SiliconLabsSoftware/ai-go v0.1.2/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
+github.com/SiliconLabsSoftware/ai-go v0.1.3 h1:RkTJMvaXLINek9s5TEnDNxAvO+tOeIKB1ybQ3PmXcsM=
+github.com/SiliconLabsSoftware/ai-go v0.1.3/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
 github.com/SiliconLabsSoftware/util-go v0.0.12 h1:CAZrFDjZ/paAOI6dl2V4MMxv6ennAPYFvbhJDzlCmJc=
 github.com/SiliconLabsSoftware/util-go v0.0.12/go.mod h1:d8lwpZxay8gUWQ8huO98+QWbS4vPFVZHjY05ntlFi+o=
 github.com/cavaliergopher/grab/v3 v3.0.1 h1:4z7TkBfmPjmLAAmkkAZNX/6QJ1nNFdv3SdIHXju0Fr4=
