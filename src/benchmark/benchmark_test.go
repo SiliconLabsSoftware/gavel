@@ -57,14 +57,14 @@ func TestGavelContextAddResultAndAverage(t *testing.T) {
 	ctx, _ := CreateGavelContext("dummy")
 	impl := ctx.(*GavelContextImplementation)
 
-	qa1 := &QAndATest{TestLabel: "t1"}
-	qa2 := &QAndATest{TestLabel: "t2"}
+	qa1 := &BenchmarkQAndA{TestLabel: "t1"}
+	qa2 := &BenchmarkQAndA{TestLabel: "t2"}
 
-	impl.AddResult(qa1, GavelGrade{Score: 8})
-	impl.AddResult(qa2, GavelGrade{Score: 6})
+	impl.ReportSuccessfulResult(qa1, GavelGrade{Score: 8})
+	impl.ReportSuccessfulResult(qa2, GavelGrade{Score: 6})
 
-	if impl.NumTests() != 2 {
-		t.Errorf("NumTests() = %d, want 2", impl.NumTests())
+	if impl.NumBenchmarks() != 2 {
+		t.Errorf("NumTests() = %d, want 2", impl.NumBenchmarks())
 	}
 	avg := impl.AverageScore()
 	if avg != 7.0 {
@@ -76,11 +76,11 @@ func TestGavelContextReportErrorResult(t *testing.T) {
 	ctx, _ := CreateGavelContext("dummy")
 	impl := ctx.(*GavelContextImplementation)
 
-	qa := &QAndATest{TestLabel: "fail-test"}
+	qa := &BenchmarkQAndA{TestLabel: "fail-test"}
 	impl.ReportErrorResult(qa, os.ErrNotExist)
 
-	if impl.NumTests() != 1 {
-		t.Errorf("NumTests() = %d, want 1", impl.NumTests())
+	if impl.NumBenchmarks() != 1 {
+		t.Errorf("NumTests() = %d, want 1", impl.NumBenchmarks())
 	}
 	if len(impl.Errors()) != 1 {
 		t.Errorf("Errors() = %d, want 1", len(impl.Errors()))
@@ -122,9 +122,9 @@ func TestGavelContextSuiteAgentMetadata(t *testing.T) {
 
 func TestLoadSuiteValid(t *testing.T) {
 	suiteJSON := map[string]interface{}{
-		"id":             "unit-test-suite",
-		"description":    "Suite for unit testing",
-		"reuse_session":  true,
+		"id":            "unit-test-suite",
+		"description":   "Suite for unit testing",
+		"reuse_session": true,
 		"q-and-a": []map[string]string{
 			{"label": "q1", "question": "What?", "expected": "That"},
 		},
@@ -232,11 +232,11 @@ func TestRawJsonSuiteReuseSessionDefaultFalse(t *testing.T) {
 
 func TestRawJsonSuiteTestCount(t *testing.T) {
 	suite := &RawJsonSuite{
-		QATests: []QAndATest{
+		QATests: []BenchmarkQAndA{
 			{TestLabel: "q1"},
 			{TestLabel: "q2"},
 		},
-		DirTest: []ProjectDirectoryTest{
+		DirTest: []BenchmarkProjectDirectory{
 			{TestLabel: "d1"},
 		},
 	}
@@ -254,14 +254,14 @@ func TestRawJsonSuiteTestCountEmpty(t *testing.T) {
 
 func TestRawJsonSuiteTests(t *testing.T) {
 	suite := &RawJsonSuite{
-		QATests: []QAndATest{
+		QATests: []BenchmarkQAndA{
 			{TestLabel: "qa-1", TestPrompt: "Q?", ExpectedOutput: "A"},
 		},
-		DirTest: []ProjectDirectoryTest{
+		DirTest: []BenchmarkProjectDirectory{
 			{TestLabel: "dir-1", Directory: "/tmp", TestPrompt: "fix it"},
 		},
 	}
-	tests := suite.Tests()
+	tests := suite.Benchmarks()
 	if len(tests) != 2 {
 		t.Fatalf("Tests() returned %d, want 2", len(tests))
 	}
@@ -275,7 +275,7 @@ func TestRawJsonSuiteTests(t *testing.T) {
 
 func TestRawJsonSuiteTestsEmpty(t *testing.T) {
 	suite := &RawJsonSuite{}
-	tests := suite.Tests()
+	tests := suite.Benchmarks()
 	if len(tests) != 0 {
 		t.Errorf("Tests() returned %d, want 0", len(tests))
 	}
@@ -283,15 +283,15 @@ func TestRawJsonSuiteTestsEmpty(t *testing.T) {
 
 func TestRawJsonSuiteTestOrder(t *testing.T) {
 	suite := &RawJsonSuite{
-		QATests: []QAndATest{
+		QATests: []BenchmarkQAndA{
 			{TestLabel: "qa-1"},
 			{TestLabel: "qa-2"},
 		},
-		DirTest: []ProjectDirectoryTest{
+		DirTest: []BenchmarkProjectDirectory{
 			{TestLabel: "dir-1"},
 		},
 	}
-	tests := suite.Tests()
+	tests := suite.Benchmarks()
 	if len(tests) != 3 {
 		t.Fatalf("Tests() returned %d, want 3", len(tests))
 	}
@@ -344,15 +344,15 @@ func TestGradeDescriptionsUnique(t *testing.T) {
 
 func TestNewSuiteResult(t *testing.T) {
 	now := time.Date(2026, 3, 13, 10, 30, 0, 0, time.UTC)
-	sr := NewSuiteResult("suite-42", now)
+	sr := NewSuiteResult("suite-42", now, SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"})
 	if sr.SuiteId != "suite-42" {
 		t.Errorf("SuiteId = %q, want %q", sr.SuiteId, "suite-42")
 	}
 	if sr.ExecutionTime != now.Format(time.RFC3339) {
 		t.Errorf("ExecutionTime = %q, want %q", sr.ExecutionTime, now.Format(time.RFC3339))
 	}
-	if len(sr.Tests) != 0 {
-		t.Errorf("Tests should be empty initially, got %d", len(sr.Tests))
+	if len(sr.Benchmarks) != 0 {
+		t.Errorf("Tests should be empty initially, got %d", len(sr.Benchmarks))
 	}
 }
 
@@ -392,14 +392,14 @@ func (m *AiBenchmarkResultMock) Statistics() ai_agent.AgentStatistics {
 }
 
 func TestRecordTestResult(t *testing.T) {
-	sr := NewSuiteResult("s", time.Now())
+	sr := NewSuiteResult("s", time.Now(), SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"})
 	grade := GavelGrade{Score: 8, Description: "Excellent"}
-	sr.RecordTestResult("test-1", &AiBenchmarkResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
+	sr.RecordBenchmarkResult("test-1", &AiBenchmarkResultMock{grade: grade, stats: AgentStatisticsMock{duration: 2 * time.Second}})
 
-	if len(sr.Tests) != 1 {
-		t.Fatalf("expected 1 test, got %d", len(sr.Tests))
+	if len(sr.Benchmarks) != 1 {
+		t.Fatalf("expected 1 test, got %d", len(sr.Benchmarks))
 	}
-	rec := sr.Tests[0]
+	rec := sr.Benchmarks[0]
 	if rec.Label != "test-1" {
 		t.Errorf("Label = %q", rec.Label)
 	}
@@ -415,13 +415,13 @@ func TestRecordTestResult(t *testing.T) {
 }
 
 func TestRecordTestError(t *testing.T) {
-	sr := NewSuiteResult("s", time.Now())
-	sr.RecordTestError("test-err", os.ErrNotExist, &AiBenchmarkResultMock{stats: AgentStatisticsMock{duration: 2 * time.Second}})
+	sr := NewSuiteResult("s", time.Now(), SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"})
+	sr.RecordBenchmarkError("test-err", os.ErrNotExist)
 
-	if len(sr.Tests) != 1 {
-		t.Fatalf("expected 1 test, got %d", len(sr.Tests))
+	if len(sr.Benchmarks) != 1 {
+		t.Fatalf("expected 1 test, got %d", len(sr.Benchmarks))
 	}
-	rec := sr.Tests[0]
+	rec := sr.Benchmarks[0]
 	if rec.Label != "test-err" {
 		t.Errorf("Label = %q", rec.Label)
 	}
@@ -436,9 +436,12 @@ func TestRecordTestError(t *testing.T) {
 func TestWriteToFileCreatesDirectory(t *testing.T) {
 	tmpDir := t.TempDir()
 	nested := filepath.Join(tmpDir, "nested", "deep")
-	sr := NewSuiteResult("dir-create", time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	sr := NewSuiteResult(
+		"dir-create",
+		time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+		SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"},
+	)
 	sr.Finalize(0, 0)
-
 	_, err := sr.WriteToFile(nested)
 	if err != nil {
 		t.Fatalf("WriteToFile() error: %v", err)
@@ -448,8 +451,8 @@ func TestWriteToFileCreatesDirectory(t *testing.T) {
 	}
 }
 
-func TestQAndATestAccessors(t *testing.T) {
-	test := &QAndATest{
+func TestBenchmarkQAndAAccessors(t *testing.T) {
+	test := &BenchmarkQAndA{
 		TestLabel:      "capital-test",
 		TestPrompt:     "What is the capital of France?",
 		ExpectedOutput: "Paris",
@@ -465,9 +468,9 @@ func TestQAndATestAccessors(t *testing.T) {
 	}
 }
 
-func TestQAndATestResultGrade(t *testing.T) {
+func TestBenchmarkQAndAResultGrade(t *testing.T) {
 	grade := GavelGrade{Score: 7, Description: "Very good"}
-	result := &QAndATestResult{
+	result := &BenchmarkQAndAResult{
 		ObtainedAnswer: "Paris",
 		ObtainedGrade:  grade,
 	}
@@ -492,18 +495,18 @@ func TestCreateScoringDescriptionPrompt(t *testing.T) {
 	}
 }
 
-func TestQAndATestRunWithDummy(t *testing.T) {
+func TestBenchmarkQAndARunWithDummy(t *testing.T) {
 	ctx, err := CreateGavelContext("dummy")
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}
-	test := &QAndATest{
+	test := &BenchmarkQAndA{
 		TestLabel:      "dummy-run",
 		TestPrompt:     "What is 2+2?",
 		ExpectedOutput: "4",
 	}
 	f := quietFeedback()
-	result, err := test.Run(ctx, "/tmp", f)
+	result, err := test.ExecuteBenchmark(ctx, "/tmp", f)
 	if err != nil {
 		t.Fatalf("Run() error: %v", err)
 	}
@@ -516,8 +519,8 @@ func TestQAndATestRunWithDummy(t *testing.T) {
 	}
 }
 
-func TestProjectDirectoryTestAccessors(t *testing.T) {
-	test := &ProjectDirectoryTest{
+func TestBenchmarkProjectDirectoryAccessors(t *testing.T) {
+	test := &BenchmarkProjectDirectory{
 		TestLabel:  "fix-hello",
 		Directory:  "/tmp/hello",
 		TestPrompt: "Fix the code",
@@ -533,8 +536,8 @@ func TestProjectDirectoryTestAccessors(t *testing.T) {
 	}
 }
 
-func TestProjectDirectoryTestResultGrade(t *testing.T) {
-	result := &ProjectDirectoryTestResult{
+func TestBenchmarkProjectDirectoryResultGrade(t *testing.T) {
+	result := &BenchmarkProjectDirectoryResult{
 		ObtainedGrade: GavelGrade{Score: 10, Description: "Perfect"},
 	}
 	if result.Grade().Score != 10 {
@@ -542,18 +545,18 @@ func TestProjectDirectoryTestResultGrade(t *testing.T) {
 	}
 }
 
-func TestProjectDirectoryTestRunWithDummy(t *testing.T) {
+func TestBenchmarkProjectDirectoryRunWithDummy(t *testing.T) {
 	ctx, err := CreateGavelContext("dummy")
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}
-	test := &ProjectDirectoryTest{
+	test := &BenchmarkProjectDirectory{
 		TestLabel:  "dummy-dir-test",
 		Directory:  "/tmp",
 		TestPrompt: "Do something useful",
 	}
 	f := quietFeedback()
-	result, err := test.Run(ctx, test.Directory, f)
+	result, err := test.ExecuteBenchmark(ctx, test.Directory, f)
 	if err != nil {
 		t.Fatalf("Run() error: %v", err)
 	}

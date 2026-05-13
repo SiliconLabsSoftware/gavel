@@ -25,7 +25,10 @@ var serverAPICmd = &cobra.Command{
 		result, err := sc.RawApi(method, uri, []byte(input))
 		cobra.CheckErr(err)
 
-		ai_util.PrintResponse(sc, result, true)
+		// convert generic result to string with gjson, to avoid printing the raw gjson result struct
+		// which is not very user-friendly. This also allows the user to use gjson syntax in the uri, for example /models?gjson=items.#(id=="gpt-4").id
+		resultStr := result.String()
+		ai_util.PrintResponse(sc, resultStr)
 	},
 }
 

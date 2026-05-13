@@ -39,11 +39,10 @@ import (
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
 
-// GavelContext is the interface for interacting with the gavel validation context
+// GavelContext is the interface for interacting with the gavel validation context. This is alive through one execution of
+// gavel. So typically within running ONE suite.
 type GavelContext interface {
 	SetupAgent(f *w_go.FeedbackStyle, force bool) error
-	AddResult(test AiBenchmark, grade GavelGrade)
-	ReportErrorResult(test AiBenchmark, err error)
 	Version() (string, error)
 	// Prompt forwards to the installed agent; use ai_agent.PromptOpts, PromptOptsInDir, etc. to build options.
 	Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error)
@@ -51,8 +50,10 @@ type GavelContext interface {
 	AgentSessionReuse() bool
 	SetAgentSessionReuse(reuse bool)
 	AverageScore() float64
-	NumTests() int
+	NumBenchmarks() int
 	Errors() []string
+	ReportSuccessfulResult(test AiBenchmark, grade GavelGrade)
+	ReportErrorResult(test AiBenchmark, err error)
 	// SuiteAgentMetadata returns name/version (and model when known) for suite result JSON.
 	SuiteAgentMetadata() SuiteAgentInfo
 }
@@ -64,7 +65,7 @@ type Suite interface {
 	SuiteDescription() string
 	// ReuseSession when true means successive suite tests pass ContinueSession on main agent prompts (per-test scoring still uses a fresh session).
 	ReuseSession() bool
-	Tests() []AiBenchmark
+	Benchmarks() []AiBenchmark
 	TestCount() int
 }
 
@@ -79,5 +80,5 @@ type AiBenchmark interface {
 	Prompt() string
 	ExpectedAnswer() string
 	Label() string
-	Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error)
+	ExecuteBenchmark(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error)
 }

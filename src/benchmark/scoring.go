@@ -7,12 +7,6 @@ import (
 	"fmt"
 )
 
-// Each grade has a score of 1-10, and a description of what that score means.
-type GavelGrade struct {
-	Score       int
-	Description string
-}
-
 var grades = []GavelGrade{
 	{1, "Completely incorrect answer."},
 	{2, "Mostly incorrect answer with minor correct elements."},

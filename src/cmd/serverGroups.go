@@ -12,7 +12,7 @@ var serverModelGroupsCmd = &cobra.Command{
 	Short: "List model groups",
 	Long:  `Get information about model groups.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		serverPrintModelGroups(getServerContext(cmd))
+		cobra.CheckErr(getServerContext(cmd).PrintServerModelGroups())
 	},
 }
 

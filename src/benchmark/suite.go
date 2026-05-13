@@ -45,13 +45,13 @@ func (ctx *GavelContextImplementation) SetupAgent(f *w_go.FeedbackStyle, force b
 	}
 }
 
-func (ctx *GavelContextImplementation) AddResult(test AiBenchmark, grade GavelGrade) {
+func (ctx *GavelContextImplementation) ReportSuccessfulResult(test AiBenchmark, grade GavelGrade) {
 	ctx.sumScores += grade.Score
-	ctx.numTests++
+	ctx.numBenchmarks++
 }
 
 func (ctx *GavelContextImplementation) ReportErrorResult(test AiBenchmark, err error) {
-	ctx.numTests++
+	ctx.numBenchmarks++
 	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label(), err.Error()))
 }
 
@@ -79,10 +79,10 @@ func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptO
 }
 
 func (ctx *GavelContextImplementation) AverageScore() float64 {
-	if ctx.numTests == 0 {
+	if ctx.numBenchmarks == 0 {
 		return 0.0
 	}
-	return float64(ctx.sumScores) / float64(ctx.numTests)
+	return float64(ctx.sumScores) / float64(ctx.numBenchmarks)
 }
 
 func (ctx *GavelContextImplementation) Agent() ai_agent.InstalledAgent {
@@ -115,8 +115,8 @@ func (ctx *GavelContextImplementation) SetAgentSessionReuse(reuse bool) {
 	ctx.agentSessionReuse = reuse
 }
 
-func (ctx *GavelContextImplementation) NumTests() int {
-	return ctx.numTests
+func (ctx *GavelContextImplementation) NumBenchmarks() int {
+	return ctx.numBenchmarks
 }
 
 func (ctx *GavelContextImplementation) Errors() []string {
@@ -155,7 +155,7 @@ func promptOptsForAgentStep(directory string, ctx GavelContext, style *w_go.Feed
 	return ai_agent.NewPromptOptions(directory, ctx.AgentSessionReuse(), "", style)
 }
 
-func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
+func ExecuteSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Loading suite from %s\n", f.Emoji(w_go.EmojiBook), filename)
 	suite, err := LoadSuite(filename)
 	if err != nil {
@@ -174,25 +174,26 @@ func RunSuiteFromFilename(context GavelContext, filename string, f *w_go.Feedbac
 	}
 
 	suiteStart := time.Now()
-	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart)
-	suiteResult.AgentInfo = context.SuiteAgentMetadata()
-
-	for i, test := range suite.Tests() {
+	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart, context.SuiteAgentMetadata())
+	for i, bm := range suite.Benchmarks() {
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
-		result, err := test.Run(context, suite.RootPath(), f)
+		// Run method returns either result, or err. Both are not non-nil.
+		result, err := bm.ExecuteBenchmark(context, suite.RootPath(), f)
+
+		// Now report results to individual suite, and the overal context stats.
 		if err != nil {
-			context.ReportErrorResult(test, err)
-			suiteResult.RecordTestError(test.Label(), err, result)
+			context.ReportErrorResult(bm, err)                // This goes just for overall stats printout
+			suiteResult.RecordBenchmarkError(bm.Label(), err) // This is actually recorded in the suite result JSON.
 		} else {
-			context.AddResult(test, result.Grade())
-			suiteResult.RecordTestResult(test.Label(), result)
+			context.ReportSuccessfulResult(bm, result.Grade())    // This goes just for overall stats printout
+			suiteResult.RecordBenchmarkResult(bm.Label(), result) // This is actually recorded in the suite result JSON.
 		}
 	}
 
 	totalDuration := time.Since(suiteStart)
 	suiteResult.Finalize(totalDuration, context.AverageScore())
 
-	f.PrintfAnyway("%v Suite completed. Average Score: %.2f over %d tests.\n", f.Emoji(w_go.EmojiTrophy), context.AverageScore(), context.NumTests())
+	f.PrintfAnyway("%v Suite completed. Average Score: %.2f over %d tests.\n", f.Emoji(w_go.EmojiTrophy), context.AverageScore(), context.NumBenchmarks())
 	if len(context.Errors()) > 0 {
 		f.PrintfAnyway("%v %d Errors occurred during the suite execution:\n", f.Emoji(w_go.EmojiFail), len(context.Errors()))
 		for _, err := range context.Errors() {

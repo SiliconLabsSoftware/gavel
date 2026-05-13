@@ -14,87 +14,86 @@ import (
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 )
 
-// AgentStatistics holds per-invocation metrics reported by or derived from the agent.
-
-// A record of individual test executed, whatever the type was.
-type TestResultRecord struct {
-	Label            string                   `json:"label"`
-	Grade            int                      `json:"grade"`
-	GradeDescription string                   `json:"grade_description"`
-	AgentStatistics  ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
-	Error            string                   `json:"error,omitempty"`
+// Make aggregate stats implement AgentStatistics interface by forwarding Duration and leaving the rest zero-valued.
+func (a *ReportableAgentStats) Duration() time.Duration {
+	return a.AggregateDuration
+}
+func (a *ReportableAgentStats) CostUsd() float64 {
+	return a.AggregateCost
+}
+func (a *ReportableAgentStats) NumTokens() int {
+	return a.AggregateTokens
 }
 
-// A summary of a test suite execution.
-type SuiteResultSummary struct {
-	TotalTests      int                      `json:"total_tests"`
-	AverageScore    float64                  `json:"average_score"`
-	Errors          int                      `json:"errors"`
-	Duration        time.Duration            `json:"duration_nanoseconds,omitempty"`
-	AgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
+func aggregateAgentStatistics(parts ...ai_agent.AgentStatistics) *ReportableAgentStats {
+	agg := &ReportableAgentStats{
+		AggregateDuration: 0,
+		AggregateCost:     0,
+		AggregateTokens:   0,
+	}
+	for _, p := range parts {
+		if p == nil {
+			continue
+		}
+		agg.AggregateDuration += p.Duration()
+		agg.AggregateCost += p.CostUsd()
+		agg.AggregateTokens += p.NumTokens()
+	}
+	return agg
 }
 
-type SuiteAgentInfo struct {
-	Agent   string `json:"agent"`
-	Version string `json:"version"`
-	Model   string `json:"model,omitempty"`
-}
-
-// Result if a complete suite, including the toplevel summary and entire list of individual test results.
-type SuiteResult struct {
-	SuiteId       string             `json:"suite_id"`
-	ExecutionTime string             `json:"execution_time"`
-	AgentInfo     SuiteAgentInfo     `json:"agent_info"`
-	Tests         []TestResultRecord `json:"tests"`
-	Summary       SuiteResultSummary `json:"summary"`
-}
-
-func NewSuiteResult(suiteId string, startTime time.Time) *SuiteResult {
+func NewSuiteResult(suiteId string, startTime time.Time, agentInfo SuiteAgentInfo) *SuiteResult {
 	return &SuiteResult{
 		SuiteId:       suiteId,
 		ExecutionTime: startTime.Format(time.RFC3339),
+		AgentInfo:     agentInfo,
+		Summary: SuiteResultSummary{
+			TotalBenchmarks: 0,
+			TotalScore:      0,
+			AverageScore:    0,
+			ErrorCount:      0,
+			AggregateAgentStatistics: &ReportableAgentStats{
+				AggregateDuration: 0,
+				AggregateCost:     0.0,
+				AggregateTokens:   0,
+			},
+		},
 	}
 }
 
-func (sr *SuiteResult) RecordTestResult(label string, result AiBenchmarkResult) {
-	sr.Tests = append(sr.Tests, TestResultRecord{
-		Label:            label,
-		Grade:            result.Grade().Score,
-		GradeDescription: result.Grade().Description,
-		AgentStatistics:  result.Statistics(),
+func (sr *SuiteResult) RecordBenchmarkError(label string, err error) {
+	grade, _ := GetGrade(0)
+	sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
+		Label:                     label,
+		Grade:                     grade.Score,
+		GradeDescription:          grade.Description,
+		Error:                     err.Error(),
+		IndividualAgentStatistics: nil,
 	})
+	sr.Summary.ErrorCount++
+	sr.Summary.TotalBenchmarks++
 }
 
-func (sr *SuiteResult) RecordTestError(label string, err error, result AiBenchmarkResult) {
-	if result == nil {
-		sr.Tests = append(sr.Tests, TestResultRecord{
-			Label: label,
-			Grade: 0,
-			Error: err.Error(),
-		})
-	} else {
-		sr.Tests = append(sr.Tests, TestResultRecord{
-			Label:           label,
-			Grade:           0,
-			AgentStatistics: result.Statistics(),
-			Error:           err.Error(),
-		})
+func (sr *SuiteResult) RecordBenchmarkResult(label string, result AiBenchmarkResult) {
+	var grade GavelGrade
 
-	}
+	grade = result.Grade()
+	sr.Benchmarks = append(sr.Benchmarks, BenchmarkResultRecord{
+		Label:                     label,
+		Grade:                     grade.Score,
+		GradeDescription:          grade.Description,
+		IndividualAgentStatistics: aggregateAgentStatistics(result.Statistics()),
+	})
+	sr.Summary.TotalBenchmarks++
+	sr.Summary.TotalScore += grade.Score
+	sr.Summary.AggregateAgentStatistics = aggregateAgentStatistics(sr.Summary.AggregateAgentStatistics, result.Statistics())
 }
 
 func (sr *SuiteResult) Finalize(totalDuration time.Duration, averageScore float64) {
-	errorCount := 0
-	for _, t := range sr.Tests {
-		if t.Error != "" {
-			errorCount++
-		}
-	}
-	sr.Summary = SuiteResultSummary{
-		TotalTests:   len(sr.Tests),
-		AverageScore: averageScore,
-		Errors:       errorCount,
-		Duration:     totalDuration,
+	if sr.Summary.TotalBenchmarks > 0 {
+		sr.Summary.AverageScore = float64(sr.Summary.TotalScore) / float64(sr.Summary.TotalBenchmarks)
+	} else {
+		sr.Summary.AverageScore = 0.0
 	}
 }
 

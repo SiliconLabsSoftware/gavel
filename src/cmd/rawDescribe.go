@@ -18,7 +18,7 @@ var rawDescribeCmd = &cobra.Command{
 		sc := getServerContext(cmd)
 		answer, err := rawDescribeFile(sc, f)
 		cobra.CheckErr(err)
-		ai_util.PrintResponse(sc, answer, false)
+		ai_util.PrintResponse(sc, answer)
 	},
 }
 

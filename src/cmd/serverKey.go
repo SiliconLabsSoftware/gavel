@@ -12,7 +12,7 @@ var serverKeyCmd = &cobra.Command{
 	Short: "Displays key info on a given server",
 	Long:  `Queries information about the key you are using.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		serverPrintKeyInfo(getServerContext(cmd))
+		cobra.CheckErr(getServerContext(cmd).PrintServerKeyInfo())
 	},
 }
 

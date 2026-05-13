@@ -12,7 +12,7 @@ var serverModelsCmd = &cobra.Command{
 	Short: "List all models on a server",
 	Long:  `Use this command to list all available models on a given server.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		serverPrintModelList(getServerContext(cmd))
+		cobra.CheckErr(getServerContext(cmd).PrintServerModelList())
 	},
 }
 

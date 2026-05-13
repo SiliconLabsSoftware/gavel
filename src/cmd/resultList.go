@@ -26,7 +26,8 @@ var resultListCmd = &cobra.Command{
 
 		entries, err := os.ReadDir(dir)
 		if err != nil {
-			cobra.CheckErr(fmt.Errorf("result dir %q: %w", dir, err))
+			fmt.Printf("%s  No results found.\n", _e(w_go.EmojiWarning))
+			return
 		}
 
 		var totalDurationNs int64
@@ -52,17 +53,26 @@ var resultListCmd = &cobra.Command{
 			if err := json.Unmarshal(data, &sr); err != nil {
 				cobra.CheckErr(fmt.Errorf("decode %q: %w", path, err))
 			}
-			totalDurationNs += sr.Summary.Duration.Nanoseconds()
-			totalTests += sr.Summary.TotalTests
-			weightedScoreSum += sr.Summary.AverageScore * float64(sr.Summary.TotalTests)
+			totalDurationNs += sr.Summary.AggregateAgentStatistics.Duration().Nanoseconds()
+			totalTests += sr.Summary.TotalBenchmarks
+			weightedScoreSum += sr.Summary.AverageScore
 			filesRead++
-
-			fmt.Printf("  %v %s: %d tests, %dms, avg grade %.2f\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalTests, sr.Summary.AgentStatistics.Duration().Milliseconds(), sr.Summary.AverageScore)
+			var fl string
+			if sr.FeatureLevel > 0 {
+				fl = fmt.Sprintf(" [fl %d]", sr.FeatureLevel)
+			} else {
+				fl = ""
+			}
+			if sr.Summary.AggregateAgentStatistics == nil {
+				fmt.Printf("  %v %s: %d tests, avg grade %.2f %s\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalBenchmarks, sr.Summary.AverageScore, fl)
+			} else {
+				fmt.Printf("  %v %s: %d tests, %dms, avg grade %.2f %s\n", _e(w_go.EmojiSubtree), e.Name(), sr.Summary.TotalBenchmarks, sr.Summary.AggregateAgentStatistics.Duration().Milliseconds(), sr.Summary.AverageScore, fl)
+			}
 		}
 
 		if filesRead == 0 {
-			fmt.Fprintf(os.Stderr, "No JSON result files found in %q\n", dir)
-			os.Exit(1)
+			fmt.Printf("%s  No results found.\n", _e(w_go.EmojiWarning))
+			return
 		}
 
 		avgGrade := 0.0

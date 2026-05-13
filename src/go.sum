@@ -1,9 +1,11 @@
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
-github.com/SiliconLabsSoftware/ai-go v0.1.0 h1:ePgcvx2fF7140NNytiwbT4op1k/Y6IumnOVFeSY6oBk=
-github.com/SiliconLabsSoftware/ai-go v0.1.0/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
 github.com/SiliconLabsSoftware/ai-go v0.1.1 h1:E7Ox3gteZtlXUJTJz3d4VT9goj3kOcZUCFDVIYVCmZA=
 github.com/SiliconLabsSoftware/ai-go v0.1.1/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
+github.com/SiliconLabsSoftware/ai-go v0.1.2 h1:4om+u1S0qF4dvpF0+TkUTm+EP4f5iwqdPWxlHigtlYw=
+github.com/SiliconLabsSoftware/ai-go v0.1.2/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
+github.com/SiliconLabsSoftware/ai-go v0.1.3 h1:RkTJMvaXLINek9s5TEnDNxAvO+tOeIKB1ybQ3PmXcsM=
+github.com/SiliconLabsSoftware/ai-go v0.1.3/go.mod h1:OdwrWHnTrwI2CX6JxrVZpq/TNjucSi+fv/KW6PBqXSA=
 github.com/SiliconLabsSoftware/util-go v0.0.12 h1:CAZrFDjZ/paAOI6dl2V4MMxv6ennAPYFvbhJDzlCmJc=
 github.com/SiliconLabsSoftware/util-go v0.0.12/go.mod h1:d8lwpZxay8gUWQ8huO98+QWbS4vPFVZHjY05ntlFi+o=
 github.com/cavaliergopher/grab/v3 v3.0.1 h1:4z7TkBfmPjmLAAmkkAZNX/6QJ1nNFdv3SdIHXju0Fr4=
@@ -27,6 +29,8 @@ github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/tidwall/gjson v1.18.0 h1:FIDeeyB800efLX89e5a8Y0BNH+LOngJyGrIWxG2FKQY=
 github.com/tidwall/gjson v1.18.0/go.mod h1:/wbyibRr2FHMks5tjHJ5F8dMZh3AcwJEMf5vlfC0lxk=
+github.com/tidwall/gjson v1.19.0 h1:xwxm7n691Uf3u5OFjzngavjGTh55KX5q/9w9xHW88JU=
+github.com/tidwall/gjson v1.19.0/go.mod h1:V37/opeE/JbLUOfH0QTXiNez2l0RUjYUhpT4szFQAfc=
 github.com/tidwall/match v1.1.1/go.mod h1:eRSPERbgtNPcGhD8UCthc6PmLEQXEWd3PRB5JTxsfmM=
 github.com/tidwall/match v1.2.0 h1:0pt8FlkOwjN2fPt4bIl4BoNxb98gGHN2ObFEDkrfZnM=
 github.com/tidwall/match v1.2.0/go.mod h1:eRSPERbgtNPcGhD8UCthc6PmLEQXEWd3PRB5JTxsfmM=
@@ -38,10 +42,10 @@ go.uber.org/multierr v1.11.0/go.mod h1:20+QtiLqy0Nd6FdQB9TLXag12DsQkrbs3htMFfDN8
 go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
 golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f h1:W3F4c+6OLc6H2lb//N1q4WpJkhzJCK5J6kUi1NTVXfM=
 golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f/go.mod h1:J1xhfL/vlindoeF/aINzNzt2Bket5bjo9sdOYzOsU80=
+golang.org/x/exp v0.0.0-20260508232706-74f9aab9d74a h1:+3jdDGGB8NGb1Zktc737jlt3/A5f6UlwSzmvqUuufxw=
+golang.org/x/exp v0.0.0-20260508232706-74f9aab9d74a/go.mod h1:d2fgXJLVs4dYDHUk5lwMIfzRzSrWCfGZb0ZqeLa/Vcw=
 golang.org/x/sys v0.44.0 h1:ildZl3J4uzeKP07r2F++Op7E9B29JRUy+a27EibtBTQ=
 golang.org/x/sys v0.44.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
-golang.org/x/term v0.42.0 h1:UiKe+zDFmJobeJ5ggPwOshJIVt6/Ft0rcfrXZDLWAWY=
-golang.org/x/term v0.42.0/go.mod h1:Dq/D+snpsbazcBG5+F9Q1n2rXV8Ma+71xEjTRufARgY=
 golang.org/x/term v0.43.0 h1:S4RLU2sB31O/NCl+zFN9Aru9A/Cq2aqKpTZJ6B+DwT4=
 golang.org/x/term v0.43.0/go.mod h1:lrhlHNdQJHO+1qVYiHfFKVuVioJIheAc3fBSMFYEIsk=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=

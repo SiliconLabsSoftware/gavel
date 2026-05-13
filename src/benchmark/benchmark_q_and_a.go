@@ -14,42 +14,42 @@ import (
 )
 
 // An individual test representing a simple question and answer. A pointer to this struct is an AiBenchmark interface.
-
+//
 // Implements AiBenchmark interface.
-type QAndATest struct {
+type BenchmarkQAndA struct {
 	TestLabel      string `json:"label"`
 	TestPrompt     string `json:"question"`
 	ExpectedOutput string `json:"expected"`
 }
 
 // Implements AiBenchmarkResult interface.
-type QAndATestResult struct {
+type BenchmarkQAndAResult struct {
 	ObtainedAnswer  string
 	ObtainedGrade   GavelGrade
 	AgentStatistics ai_agent.AgentStatistics `json:"agent_statistics,omitempty"`
 }
 
-func (r *QAndATestResult) Grade() GavelGrade {
+func (r *BenchmarkQAndAResult) Grade() GavelGrade {
 	return r.ObtainedGrade
 }
 
-func (r *QAndATestResult) Statistics() ai_agent.AgentStatistics {
+func (r *BenchmarkQAndAResult) Statistics() ai_agent.AgentStatistics {
 	return r.AgentStatistics
 }
 
-func (t *QAndATest) Prompt() string {
+func (t *BenchmarkQAndA) Prompt() string {
 	return t.TestPrompt
 }
 
-func (t *QAndATest) ExpectedAnswer() string {
+func (t *BenchmarkQAndA) ExpectedAnswer() string {
 	return t.ExpectedOutput
 }
 
-func (t *QAndATest) Label() string {
+func (t *BenchmarkQAndA) Label() string {
 	return t.TestLabel
 }
 
-func (t *QAndATest) Run(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
+func (t *BenchmarkQAndA) ExecuteBenchmark(ctx GavelContext, rootDirectory string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 
 	// First perform the actual inference.
 	answer, err := ctx.Prompt(t.Prompt(), promptOptsForAgentStep(rootDirectory, ctx, f))
@@ -110,9 +110,10 @@ func scoreResult(ctx GavelContext, test AiBenchmark, answer string, f *w_go.Feed
 		return nil, err
 	}
 
-	result := &QAndATestResult{
-		ObtainedAnswer: answer,
-		ObtainedGrade:  grade,
+	result := &BenchmarkQAndAResult{
+		ObtainedAnswer:  answer,
+		ObtainedGrade:   grade,
+		AgentStatistics: response.Statistics(),
 	}
 	return result, nil
 }

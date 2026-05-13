@@ -13,58 +13,58 @@ import (
 )
 
 // A test represing a coding task. A pointer to this struct is an AiBenchmark interface.
-
-type ProjectDirectoryTestExpectations struct {
+type BenchmarkProjectDirectoryExpectations struct {
 	File    string `json:"file"`
 	Changes string `json:"changes"`
 }
 
 // Implements AiBenchmark interface.
-type ProjectDirectoryTest struct {
-	TestLabel      string                             `json:"label"`
-	Directory      string                             `json:"directory"`
-	TestPrompt     string                             `json:"question"`
-	ExpectedResult []ProjectDirectoryTestExpectations `json:"expected"`
+type BenchmarkProjectDirectory struct {
+	TestLabel      string                                  `json:"label"`
+	Directory      string                                  `json:"directory"`
+	TestPrompt     string                                  `json:"question"`
+	ExpectedResult []BenchmarkProjectDirectoryExpectations `json:"expected"`
 }
 
 // Implements AiBenchmarkResult interface.
-type ProjectDirectoryTestResult struct {
+type BenchmarkProjectDirectoryResult struct {
 	ObtainedGrade   GavelGrade
 	AgentStatistics ai_agent.AgentStatistics `json:"agentStatistics,omitempty"`
 }
 
-func (r *ProjectDirectoryTestResult) Grade() GavelGrade {
+func (r *BenchmarkProjectDirectoryResult) Grade() GavelGrade {
 	return r.ObtainedGrade
 }
 
-func (r *ProjectDirectoryTestResult) Statistics() ai_agent.AgentStatistics {
+func (r *BenchmarkProjectDirectoryResult) Statistics() ai_agent.AgentStatistics {
 	return r.AgentStatistics
 }
 
-func (t *ProjectDirectoryTest) Prompt() string {
+func (t *BenchmarkProjectDirectory) Prompt() string {
 	return t.TestPrompt
 }
 
-func (t *ProjectDirectoryTest) ExpectedAnswer() string {
+func (t *BenchmarkProjectDirectory) ExpectedAnswer() string {
 	return ""
 }
 
-func (t *ProjectDirectoryTest) Label() string {
+func (t *BenchmarkProjectDirectory) Label() string {
 	return t.TestLabel
 }
 
-func (t *ProjectDirectoryTest) Run(ctx GavelContext, rootDir string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
+func (t *BenchmarkProjectDirectory) ExecuteBenchmark(ctx GavelContext, rootDir string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 	actualPrompt := fmt.Sprintf("Please look into your current directory and perform the following task:\n%s\nAfter you are done, please add a final line with a string 'SUCCESS', if the task was successful.", t.TestPrompt)
-	_, err := ctx.Prompt(actualPrompt, promptOptsForAgentStep(filepath.Join(rootDir, t.Directory), ctx, f))
+	response, err := ctx.Prompt(actualPrompt, promptOptsForAgentStep(filepath.Join(rootDir, t.Directory), ctx, f))
 	if err != nil {
 		return nil, err
 	}
 
 	// Ok, it claims it did something useful.
-	return &ProjectDirectoryTestResult{
+	return &BenchmarkProjectDirectoryResult{
 		ObtainedGrade: GavelGrade{
 			Score:       10,
 			Description: "Assumed success if no error was returned.",
 		},
+		AgentStatistics: response.Statistics(),
 	}, nil
 }
