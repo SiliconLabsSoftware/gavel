@@ -74,15 +74,24 @@ jobs:
           files: |
             dist/*
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
   validate-release:
     name: ⚖️ Validate Gavel Release
     runs-on: silabs-internal
     needs: release
     steps:
+      - name: 🏷️ Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SILABS_SVC_DEVOPS_GITHUB_APP_ID }}
+          private-key: ${{ secrets.SILABS_SVC_DEVOPS_GITHUB_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }},util-go,ai-go,sdm
+
       - name: '⚖️ Gavel: selfcheck.'
-        uses: SiliconLabsSoftware/gavel@main
+        uses: SiliconLabsSoftware/gavel@release-0.0.8
         with:
           args: 'selfcheck'
           gh_token: ${{ steps.app-token.outputs.token }}
