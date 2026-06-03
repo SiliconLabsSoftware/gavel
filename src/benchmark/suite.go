@@ -186,7 +186,7 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 			suiteResult.RecordBenchmarkError(bm.Label(), err) // This is actually recorded in the suite result JSON.
 			if stopOnError {
 				f.Printf("%v Stopping suite after error (--stop-on-error).\n", f.Emoji(w_go.EmojiFail))
-				break
+				return fmt.Errorf("Error encountered and --stop-on-error was specified: %v", err)
 			}
 		} else {
 			context.ReportSuccessfulResult(bm, result.Grade())    // This goes just for overall stats printout

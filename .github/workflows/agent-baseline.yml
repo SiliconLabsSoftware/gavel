@@ -101,13 +101,13 @@ jobs:
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what is available on the mcp-silabs-com MCP server?"
 
       - name: '📋 Run basic q-and-a suite.'
-        run: ./gavel test --suite test/basic-q-and-a-suite.json -a ${{ matrix.agent }}
+        run: ./gavel test --suite test/basic-q-and-a-suite.json --stop-on-error -a ${{ matrix.agent }}
 
       - name: '📁 Run basic directory suite.'
-        run: ./gavel test --suite test/basic-directory-suite.json -a ${{ matrix.agent }}
+        run: ./gavel test --suite test/basic-directory-suite.json --stop-on-error -a ${{ matrix.agent }}
 
       - name: '🌍 Run basic mcp.silabs.com suite.'
-        run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json -a ${{ matrix.agent }}
+        run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json --stop-on-error -a ${{ matrix.agent }}
 
       - name: '📊 Summarize results.'
         run: ./gavel result list
