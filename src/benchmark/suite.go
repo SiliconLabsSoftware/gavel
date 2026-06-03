@@ -155,7 +155,7 @@ func promptOptsForAgentStep(directory string, ctx GavelContext, style *w_go.Feed
 	return ai_agent.NewPromptOptions(directory, ctx.AgentSessionReuse(), "", style)
 }
 
-func ExecuteSuiteFromFilename(context GavelContext, filename string, f *w_go.FeedbackStyle) error {
+func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError bool, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Loading suite from %s\n", f.Emoji(w_go.EmojiBook), filename)
 	suite, err := LoadSuite(filename)
 	if err != nil {
@@ -184,6 +184,10 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, f *w_go.Fee
 		if err != nil {
 			context.ReportErrorResult(bm, err)                // This goes just for overall stats printout
 			suiteResult.RecordBenchmarkError(bm.Label(), err) // This is actually recorded in the suite result JSON.
+			if stopOnError {
+				f.Printf("%v Stopping suite after error (--stop-on-error).\n", f.Emoji(w_go.EmojiFail))
+				break
+			}
 		} else {
 			context.ReportSuccessfulResult(bm, result.Grade())    // This goes just for overall stats printout
 			suiteResult.RecordBenchmarkResult(bm.Label(), result) // This is actually recorded in the suite result JSON.

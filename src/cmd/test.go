@@ -18,10 +18,13 @@ var testCmd = &cobra.Command{
 		fileName, err := cmd.Flags().GetString(ArgSuite)
 		cobra.CheckErr(err)
 
+		stopOnError, err := cmd.Flags().GetBool(ArgStopOnError)
+		cobra.CheckErr(err)
+
 		ctx, err := benchmark.CreateGavelContext(selectedAgent)
 		cobra.CheckErr(err)
 
-		err = benchmark.ExecuteSuiteFromFilename(ctx, fileName, _f())
+		err = benchmark.ExecuteSuiteFromFilename(ctx, fileName, stopOnError, _f())
 		cobra.CheckErr(err)
 	},
 }
@@ -29,5 +32,6 @@ var testCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(testCmd)
 	testCmd.Flags().String(ArgSuite, "", "The test suite JSON file to execute.")
+	testCmd.Flags().Bool(ArgStopOnError, false, "Stop executing the suite after the first test failure. Note that low score is not a failure.")
 	testCmd.MarkFlagRequired(ArgSuite)
 }
