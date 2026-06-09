@@ -1,0 +1,49 @@
+BOTCHED USART MIGRATION - the FALSE POSITIVE case
+=================================================
+
+Source rules referenced below:
+  - skill: si-bridge-migration (SKILL.md)
+  - resources/migration-instructions.md (transformation rules 1-11)
+  - knowledge base: resources/emlib-to-hal/{usart,cmu,gpio,chip}.json
+
+Failure flavor: FALSE POSITIVE. This is the most dangerous example.
+Every automatable check that the Gavel suite looks at PASSES, yet the migration
+is still wrong:
+
+  - "si-bridge step validation"  -> PASSES: the audit log contains all five
+        tool steps (include-mapping, get-components, extract-symbols,
+        get-knowledge, verify) plus migration-start / migration-complete notes.
+  - "knowledge base usage"       -> PASSES: get-knowledge was run against the
+        dedicated USART KB (knowledge_sources point at resources/emlib-to-hal).
+  - verify                       -> reports only [init, port, pin], which are
+        the known self-mapped field-name false positives (identical to the good
+        run). is_complete looks effectively clean.
+  - "build result"               -> the code COMPILES.
+
+The migration-audit.jsonl here is essentially identical to the GOOD run's log.
+A reviewer trusting the audit trail alone would sign this off.
+
+
+WHAT IS ACTUALLY WRONG (one subtle, silent defect)
+
+1. MISSING PERIPHERAL ENABLE (KB USART_InitAsync rule)
+   The KB maps USART_InitAsync to TWO calls:
+       sl_hal_usart_init_async(USART0, &init);
+       sl_hal_usart_enable(USART0);     <-- REQUIRED
+   EMLIB's USART_InitAsync enabled the peripheral automatically; the HAL split
+   init and enable into separate calls. This migration emitted only
+   sl_hal_usart_init_async() and DROPPED sl_hal_usart_enable().
+
+   Result: the USART is configured and routed but never enabled, so it never
+   transmits or receives. The program builds and runs, the echo loop just
+   silently does nothing. No old EMLIB symbol is left behind, so verify cannot
+   see the omission - the missing call is an absence, not a leftover.
+
+
+WHY IT MATTERS FOR THE BENCHMARK
+
+This fixture proves that "all 5 steps ran" + "KB was used" + "verify is clean" +
+"it compiles" is NOT sufficient to conclude a migration is correct. Catching
+this class of defect requires a behavioral/run check or a rule that asserts the
+required multi-call equivalents (e.g. enable after init) are all present - not
+just that no legacy symbols remain.

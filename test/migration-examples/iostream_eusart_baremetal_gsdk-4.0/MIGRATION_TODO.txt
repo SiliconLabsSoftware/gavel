@@ -1,0 +1,3 @@
+Note for migration:
+include-mapping should flag this change:
+em_chip.h → sl_hal_system_generic.h

@@ -1,0 +1,57 @@
+BOTCHED LETIMER MIGRATION - what was NOT followed from the si-bridge resources
+==============================================================================
+
+Source rules referenced below:
+  - skill: si-bridge-migration (SKILL.md)
+  - resources/migration-instructions.md (transformation rules 1-11)
+  - knowledge base: resources/emlib-to-hal/{letimer,cmu,emu,gpio,chip}.json
+
+Failure flavor: DIFFERENT from the GPIO botched example.
+Here the 5-step tool WORKFLOW was actually run (migration-start, include-mapping,
+get-components, extract-symbols, get-knowledge, verify all appear in the audit
+log), AND the dedicated KB was consulted. The migration still fails because the
+agent IGNORED THE TRANSFORMATION RULES the knowledge base returned.
+=> "si-bridge step validation" and "knowledge base usage" can look OK, but
+   "build result" fails, and verify reports is_complete:false with 17 leftover
+   symbols. This proves running the steps is necessary but NOT sufficient.
+
+
+1. TRANSFORMATION RULE PRECEDENCE IGNORED (migration-instructions rule 2 +
+   rule 9: never leave a symbol that has a KB entry unchanged)
+   The following symbols had KB entries that were fetched via get-knowledge but
+   were left unmigrated (confirmed by verify):
+     - CMU_LFXOInit / CMU_LFXOInit_TypeDef / CMU_LFXOINIT_DEFAULT
+         KB: deprecated, configure in sl_clock_manager_oscillator_config.h
+     - CMU_ClockSelectSet / cmuSelect_LFXO / cmuClock_EM23GRPACLK
+         KB: deprecated, configure in sl_clock_manager_tree_config.h
+     - CMU_ClockFreqGet / cmuClock_LETIMER0
+         KB: use sl_device_peripheral_get_clock_branch() +
+             sl_clock_manager_get_clock_branch_frequency()
+     - EMU_EnterEM2
+         KB: sl_power_manager_sleep()
+     - letimerUFOAPwm  -> SL_HAL_LETIMER_UNDERFLOW_OUTPUT_ACTION_PWM
+     - letimerRepeatFree -> SL_HAL_LETIMER_REPEAT_MODE_FREE
+
+2. FIELD MAPPING RULES IGNORED (migration-instructions rule 3)
+   The init struct type was renamed to sl_hal_letimer_init_t, but the legacy
+   field names were kept instead of applying field_mappings:
+     - comp0Top  should be enable_top
+     - ufoa0     should be underflow_output0_action
+     - repMode   should be repeat_mode
+     - topValue  field is REMOVED (must use sl_hal_letimer_set_top())
+
+3. CRITICAL LETIMER_Init MULTI-CALL RULE IGNORED (KB LETIMER_Init notes)
+   KB states: after sl_hal_letimer_init() you MUST call sl_hal_letimer_enable(),
+   then sl_hal_letimer_set_top() (since topValue != 0), then sl_hal_letimer_start()
+   (since legacy LETIMER_INIT_DEFAULT had enable=true). None of enable/set_top/
+   start were emitted, so the timer never runs.
+
+4. INCLUDE-MAPPING RESULT NOT APPLIED (rule 9)
+   em_cmu.h was left in the includes specifically so the deprecated CMU_* runtime
+   calls would still compile, instead of replacing it with sl_clock_manager.h +
+   sl_device_peripheral.h only.
+
+NET RESULT: even though the audit trail shows all five tool steps and a
+get-knowledge call against the LETIMER KB, the produced code keeps deprecated
+EMLIB runtime APIs and legacy struct fields, would not build/run against the
+latest SDK, and verify reports is_complete:false (17 symbols remaining).

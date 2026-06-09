@@ -1,0 +1,56 @@
+BOTCHED GPIO MIGRATION - what was NOT followed from the si-bridge resources
+===========================================================================
+
+Source rules referenced below:
+  - skill: si-bridge-migration (SKILL.md, mandatory script-driven workflow)
+  - resources/migration-instructions.md (transformation rules 1-11)
+  - knowledge base: resources/emlib-to-hal/{gpio,cmu,chip}.json
+
+This example is intentionally wrong so Gavel can detect a failed migration.
+The companion migration-audit.jsonl shows the matching evidence.
+
+
+1. WORKFLOW STEPS SKIPPED (SKILL.md - "must drive migration via the script")
+   The audit log only contains: migration-start note, extract-symbols, a
+   "shortcut" note. The following mandatory tool steps were NEVER run:
+     - get-knowledge    (no KB transformation rules were ever fetched)
+     - include-mapping  (legacy headers were never mapped to HAL headers)
+     - get-components   (no replacement SLC components were ever resolved)
+     - verify           (completeness was never checked)
+   => Fails "si-bridge step validation": only 2 of the 5 required tool
+      steps appear in the audit trail.
+
+2. KNOWLEDGE NOT SOURCED FROM THE KB (SKILL.md - must use the KB, not generic
+   search). The "shortcut" note admits the code was hand-migrated "from general
+   SDK familiarity and a quick web search of the GPIO HAL header". There is no
+   get-knowledge record and therefore no kb_file / knowledge_sources provenance.
+   => Fails "knowledge base usage": migration did not use resources/emlib-to-hal.
+
+3. INCLUDES NOT MIGRATED (migration-instructions rule 9; include-mapping)
+   Left "em_chip.h", "em_cmu.h", "em_gpio.h" in place. Correct HAL headers
+   (sl_hal_system_generic.h, sl_clock_manager.h, sl_device_peripheral.h,
+   sl_hal_gpio.h) were never added.
+
+4. SYMBOLS WITH KB ENTRIES LEFT UNCHANGED (migration-instructions rule 9:
+   "Do NOT leave any symbol unchanged if it has a knowledge base entry")
+     - CHIP_Init            should be sl_hal_system_init
+     - CMU_ClockEnable      should be sl_clock_manager_enable_bus_clock
+     - cmuClock_GPIO        should be SL_BUS_CLOCK_GPIO
+     - gpioModeInput        should be SL_GPIO_MODE_INPUT
+     - gpioModePushPull     should be SL_GPIO_MODE_PUSH_PULL
+     - GPIO_PinInGet        should be sl_hal_gpio_get_pin_input(&gpio)
+     - GPIO_PinOutSet       should be sl_hal_gpio_set_pin(&gpio)
+     - GPIO_PinOutClear     should be sl_hal_gpio_clear_pin(&gpio)
+
+5. INVENTED API NOT IN THE KB (migration-instructions rule 2: transformation
+   rules take absolute precedence)
+   Used "gpio_set_mode(port, pin, mode, out)" which does not exist. The KB
+   maps GPIO_PinModeSet -> sl_hal_gpio_set_pin_mode(&gpio, mode, output_value)
+   using an sl_gpio_t {.port, .pin} handle.
+
+6. COMPONENTS NOT UPDATED (get-components)
+   The required HAL components (clock_manager, device_manager, hal_gpio,
+   hal_system) were never resolved or added to the project.
+
+NET RESULT: would not build against the latest SDK, the 5-step tool workflow
+was not followed, and the dedicated GPIO knowledge base was not used.
