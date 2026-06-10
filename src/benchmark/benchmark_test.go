@@ -2,6 +2,7 @@ package benchmark
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -85,7 +86,53 @@ func TestGavelContextReportErrorResult(t *testing.T) {
 	if len(impl.Errors()) != 1 {
 		t.Errorf("Errors() = %d, want 1", len(impl.Errors()))
 	}
+	if impl.Errors()[0] != "Test fail-test: file does not exist" {
+		t.Errorf("Errors()[0] = %q", impl.Errors()[0])
+	}
 }
+
+type emptyMessageError struct{}
+
+func (emptyMessageError) Error() string { return "" }
+
+func TestFormatErrorEmptyMessage(t *testing.T) {
+	msg := formatError(emptyMessageError{})
+	if msg == "" {
+		t.Fatal("formatError() returned empty string for error with empty message")
+	}
+	if !containsSubstring(msg, "emptyMessageError") {
+		t.Errorf("formatError() = %q, want error type in message", msg)
+	}
+}
+
+func TestFormatBenchmarkErrorUnlabeled(t *testing.T) {
+	msg := formatBenchmarkError("", os.ErrNotExist)
+	if !containsSubstring(msg, "(unlabeled)") {
+		t.Errorf("formatBenchmarkError() = %q, want unlabeled placeholder", msg)
+	}
+}
+
+func TestEnrichAgentErrorIncludesOutput(t *testing.T) {
+	err := enrichAgentError(fmt.Errorf("exit status 1"), dummyAgentResponse{response: "auth token missing"})
+	if err == nil {
+		t.Fatal("enrichAgentError() returned nil")
+	}
+	msg := err.Error()
+	if !containsSubstring(msg, "exit status 1") {
+		t.Errorf("error = %q, want exit status", msg)
+	}
+	if !containsSubstring(msg, "auth token missing") {
+		t.Errorf("error = %q, want agent output", msg)
+	}
+}
+
+type dummyAgentResponse struct {
+	response string
+}
+
+func (r dummyAgentResponse) Response() string { return r.response }
+
+func (r dummyAgentResponse) Statistics() ai_agent.AgentStatistics { return nil }
 
 func TestGavelContextVersion(t *testing.T) {
 	ctx, _ := CreateGavelContext("dummy")

@@ -67,7 +67,7 @@ func (sr *SuiteResult) RecordBenchmarkError(label string, err error) {
 		Label:                     label,
 		Grade:                     grade.Score,
 		GradeDescription:          grade.Description,
-		Error:                     err.Error(),
+		Error:                     formatError(err),
 		IndividualAgentStatistics: nil,
 	})
 	sr.Summary.ErrorCount++

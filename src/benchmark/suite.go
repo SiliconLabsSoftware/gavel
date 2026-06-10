@@ -52,7 +52,7 @@ func (ctx *GavelContextImplementation) ReportSuccessfulResult(test AiBenchmark, 
 
 func (ctx *GavelContextImplementation) ReportErrorResult(test AiBenchmark, err error) {
 	ctx.numBenchmarks++
-	ctx.errors = append(ctx.errors, fmt.Sprintf("Test %s: %s", test.Label(), err.Error()))
+	ctx.errors = append(ctx.errors, formatBenchmarkError(test.Label(), err))
 }
 
 func (ctx *GavelContextImplementation) Version() (string, error) {
@@ -70,7 +70,7 @@ func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptO
 
 	answer, err := ctx.agent.Prompt(task, opts)
 	if err != nil {
-		return answer, err
+		return answer, enrichAgentError(err, answer)
 	}
 	if opts.Style != nil {
 		opts.Style.Printf("%v Received an answer from agent '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), opts.Style.FormatAiContent(answer.Response(), true))
@@ -182,6 +182,7 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 
 		// Now report results to individual suite, and the overal context stats.
 		if err != nil {
+			f.PrintfAnyway("%v Benchmark %q failed: %s\n", f.Emoji(w_go.EmojiFail), bm.Label(), formatError(err))
 			context.ReportErrorResult(bm, err)                // This goes just for overall stats printout
 			suiteResult.RecordBenchmarkError(bm.Label(), err) // This is actually recorded in the suite result JSON.
 			if stopOnError {
