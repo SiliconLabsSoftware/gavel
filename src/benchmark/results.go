@@ -104,8 +104,14 @@ func (sr *SuiteResult) WriteToFile(baseDir string) (string, error) {
 	}
 
 	t, _ := time.Parse(time.RFC3339, sr.ExecutionTime)
-	filename := fmt.Sprintf("gavel_result_%s.json", t.Format("20060102_1504"))
-	fullPath := filepath.Join(resultsDir, filename)
+	base := fmt.Sprintf("gavel_result_%s", t.Format("20060102_1504"))
+	fullPath := filepath.Join(resultsDir, base+".json")
+	for i := 2; ; i++ {
+		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
+			break
+		}
+		fullPath = filepath.Join(resultsDir, fmt.Sprintf("%s-%d.json", base, i))
+	}
 
 	buf, err := json.MarshalIndent(sr, "", "  ")
 	if err != nil {

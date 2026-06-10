@@ -480,6 +480,36 @@ func TestRecordTestError(t *testing.T) {
 	}
 }
 
+func TestWriteToFileAvoidsCollision(t *testing.T) {
+	tmpDir := t.TempDir()
+	start := time.Date(2026, 6, 10, 17, 10, 30, 0, time.UTC)
+	agent := SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"}
+
+	sr1 := NewSuiteResult("suite-a", start, agent)
+	sr1.Finalize(0, 0)
+	path1, err := sr1.WriteToFile(tmpDir)
+	if err != nil {
+		t.Fatalf("WriteToFile() first write error: %v", err)
+	}
+
+	sr2 := NewSuiteResult("suite-b", start, agent)
+	sr2.Finalize(0, 0)
+	path2, err := sr2.WriteToFile(tmpDir)
+	if err != nil {
+		t.Fatalf("WriteToFile() second write error: %v", err)
+	}
+
+	if path1 == path2 {
+		t.Fatalf("expected distinct result paths, both wrote to %q", path1)
+	}
+	if filepath.Base(path1) != "gavel_result_20260610_1710.json" {
+		t.Errorf("path1 base = %q", filepath.Base(path1))
+	}
+	if filepath.Base(path2) != "gavel_result_20260610_1710-2.json" {
+		t.Errorf("path2 base = %q", filepath.Base(path2))
+	}
+}
+
 func TestWriteToFileCreatesDirectory(t *testing.T) {
 	tmpDir := t.TempDir()
 	nested := filepath.Join(tmpDir, "nested", "deep")
