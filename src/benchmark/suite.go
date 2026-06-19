@@ -178,15 +178,19 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 	if suite.SuiteDescription() != "" {
 		f.Printf("%v Description: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteDescription())
 	}
-
 	if impl, ok := context.(*GavelContextImplementation); ok {
-		impl.SetAgentSessionReuse(suite.ReuseSession())
 		defer impl.SetAgentSessionReuse(false)
 	}
 
 	suiteStart := time.Now()
 	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart, context.SuiteAgentMetadata())
 	for i, bm := range suite.Benchmarks() {
+		// Continue only from the second test onward. The first test must start a fresh
+		// backend session so agents like Copilot (--continue) do not inherit a stale
+		// working directory from an unrelated prior run.
+		if impl, ok := context.(*GavelContextImplementation); ok {
+			impl.SetAgentSessionReuse(suite.ReuseSession() && i > 0)
+		}
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
 		// Run method returns either result, or err. Both are not non-nil.
 		result, err := bm.ExecuteBenchmark(context, suite.RootPath(), f)

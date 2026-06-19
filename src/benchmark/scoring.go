@@ -5,6 +5,8 @@ package benchmark
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
 )
 
 var grades = []GavelGrade{
@@ -27,4 +29,38 @@ func GetGrade(score int) (GavelGrade, error) {
 		}
 	}
 	return GavelGrade{}, fmt.Errorf("invalid score: %d", score)
+}
+
+func createScoringDescriptionPrompt() string {
+	prompt := "You are a grading assistant. You will be given a question, an expected answer, and an actual answer. Your task is to grade the actual answer on a scale from 1 to 10 based on how well it matches the expected answer. Use the following grading scale:\n\n"
+	for _, grade := range grades {
+		prompt += fmt.Sprintf("%d: %s\n", grade.Score, grade.Description)
+	}
+	return prompt
+}
+
+func parseFinalScoreFromResponse(response string) (int, error) {
+	lines := strings.Split(response, "\n")
+	var finalScoreLine string
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.Contains(lines[i], "FINAL SCORE:") {
+			finalScoreLine = lines[i]
+			break
+		}
+	}
+	if finalScoreLine == "" {
+		return 0, fmt.Errorf("could not find FINAL SCORE in the response")
+	}
+	scoreParts := strings.Split(finalScoreLine, ":")
+	if len(scoreParts) != 2 {
+		return 0, fmt.Errorf("invalid FINAL SCORE format")
+	}
+	scoreValue, err := strconv.ParseInt(strings.TrimSpace(scoreParts[1]), 10, 32)
+	if err != nil {
+		return 0, fmt.Errorf("invalid score value: %v", err)
+	}
+	if scoreValue < 1 || scoreValue > 10 {
+		return 0, fmt.Errorf("score value out of range: %d", scoreValue)
+	}
+	return int(scoreValue), nil
 }
