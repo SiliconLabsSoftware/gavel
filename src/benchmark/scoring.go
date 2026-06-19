@@ -5,9 +5,12 @@ package benchmark
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 )
+
+var finalScoreNumberPattern = regexp.MustCompile(`\d+`)
 
 var grades = []GavelGrade{
 	{1, "Completely incorrect answer."},
@@ -51,11 +54,16 @@ func parseFinalScoreFromResponse(response string) (int, error) {
 	if finalScoreLine == "" {
 		return 0, fmt.Errorf("could not find FINAL SCORE in the response")
 	}
-	scoreParts := strings.Split(finalScoreLine, ":")
-	if len(scoreParts) != 2 {
+	scoreIdx := strings.Index(finalScoreLine, "FINAL SCORE:")
+	if scoreIdx < 0 {
 		return 0, fmt.Errorf("invalid FINAL SCORE format")
 	}
-	scoreValue, err := strconv.ParseInt(strings.TrimSpace(scoreParts[1]), 10, 32)
+	scoreText := strings.TrimSpace(finalScoreLine[scoreIdx+len("FINAL SCORE:"):])
+	scoreDigits := finalScoreNumberPattern.FindString(scoreText)
+	if scoreDigits == "" {
+		return 0, fmt.Errorf("invalid score value: no number found in %q", scoreText)
+	}
+	scoreValue, err := strconv.ParseInt(scoreDigits, 10, 32)
 	if err != nil {
 		return 0, fmt.Errorf("invalid score value: %v", err)
 	}

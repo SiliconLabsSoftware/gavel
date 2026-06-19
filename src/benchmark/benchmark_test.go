@@ -885,3 +885,61 @@ func TestAssertionExecuteSuccessMissingDirectory(t *testing.T) {
 		t.Error("Passed() = true for missing directory")
 	}
 }
+
+func TestParseFinalScoreFromResponse(t *testing.T) {
+	tests := []struct {
+		name     string
+		response string
+		want     int
+		wantErr  bool
+	}{
+		{
+			name:     "plain format",
+			response: "Some explanation.\nFINAL SCORE: 9",
+			want:     9,
+		},
+		{
+			name:     "markdown bold",
+			response: "Some explanation.\n**FINAL SCORE: 9**",
+			want:     9,
+		},
+		{
+			name:     "bold score only",
+			response: "Some explanation.\nFINAL SCORE: **9**",
+			want:     9,
+		},
+		{
+			name:     "score on earlier line ignored",
+			response: "FINAL SCORE: 3\nMore text.\nFINAL SCORE: 8",
+			want:     8,
+		},
+		{
+			name:     "missing score",
+			response: "No score here.",
+			wantErr:  true,
+		},
+		{
+			name:     "out of range",
+			response: "FINAL SCORE: 11",
+			wantErr:  true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := parseFinalScoreFromResponse(tt.response)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("parseFinalScoreFromResponse() error = nil, want error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("parseFinalScoreFromResponse() error = %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("parseFinalScoreFromResponse() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
