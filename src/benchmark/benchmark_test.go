@@ -2,6 +2,7 @@ package benchmark
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -85,7 +86,53 @@ func TestGavelContextReportErrorResult(t *testing.T) {
 	if len(impl.Errors()) != 1 {
 		t.Errorf("Errors() = %d, want 1", len(impl.Errors()))
 	}
+	if impl.Errors()[0] != "Test fail-test: file does not exist" {
+		t.Errorf("Errors()[0] = %q", impl.Errors()[0])
+	}
 }
+
+type emptyMessageError struct{}
+
+func (emptyMessageError) Error() string { return "" }
+
+func TestFormatErrorEmptyMessage(t *testing.T) {
+	msg := formatError(emptyMessageError{})
+	if msg == "" {
+		t.Fatal("formatError() returned empty string for error with empty message")
+	}
+	if !containsSubstring(msg, "emptyMessageError") {
+		t.Errorf("formatError() = %q, want error type in message", msg)
+	}
+}
+
+func TestFormatBenchmarkErrorUnlabeled(t *testing.T) {
+	msg := formatBenchmarkError("", os.ErrNotExist)
+	if !containsSubstring(msg, "(unlabeled)") {
+		t.Errorf("formatBenchmarkError() = %q, want unlabeled placeholder", msg)
+	}
+}
+
+func TestEnrichAgentErrorIncludesOutput(t *testing.T) {
+	err := enrichAgentError(fmt.Errorf("exit status 1"), dummyAgentResponse{response: "auth token missing"})
+	if err == nil {
+		t.Fatal("enrichAgentError() returned nil")
+	}
+	msg := err.Error()
+	if !containsSubstring(msg, "exit status 1") {
+		t.Errorf("error = %q, want exit status", msg)
+	}
+	if !containsSubstring(msg, "auth token missing") {
+		t.Errorf("error = %q, want agent output", msg)
+	}
+}
+
+type dummyAgentResponse struct {
+	response string
+}
+
+func (r dummyAgentResponse) Response() string { return r.response }
+
+func (r dummyAgentResponse) Statistics() ai_agent.AgentStatistics { return nil }
 
 func TestGavelContextVersion(t *testing.T) {
 	ctx, _ := CreateGavelContext("dummy")
@@ -430,6 +477,36 @@ func TestRecordTestError(t *testing.T) {
 	}
 	if rec.Error == "" {
 		t.Error("Error should be non-empty")
+	}
+}
+
+func TestWriteToFileAvoidsCollision(t *testing.T) {
+	tmpDir := t.TempDir()
+	start := time.Date(2026, 6, 10, 17, 10, 30, 0, time.UTC)
+	agent := SuiteAgentInfo{Agent: "test-agent", Version: "0.1", Model: "test-model"}
+
+	sr1 := NewSuiteResult("suite-a", start, agent)
+	sr1.Finalize(0, 0)
+	path1, err := sr1.WriteToFile(tmpDir)
+	if err != nil {
+		t.Fatalf("WriteToFile() first write error: %v", err)
+	}
+
+	sr2 := NewSuiteResult("suite-b", start, agent)
+	sr2.Finalize(0, 0)
+	path2, err := sr2.WriteToFile(tmpDir)
+	if err != nil {
+		t.Fatalf("WriteToFile() second write error: %v", err)
+	}
+
+	if path1 == path2 {
+		t.Fatalf("expected distinct result paths, both wrote to %q", path1)
+	}
+	if filepath.Base(path1) != "gavel_result_20260610_1710.json" {
+		t.Errorf("path1 base = %q", filepath.Base(path1))
+	}
+	if filepath.Base(path2) != "gavel_result_20260610_1710-2.json" {
+		t.Errorf("path2 base = %q", filepath.Base(path2))
 	}
 }
 
