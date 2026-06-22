@@ -145,6 +145,48 @@ func TestGavelContextVersion(t *testing.T) {
 	}
 }
 
+func TestGavelContextAgentSessionReuseSkipsFirstBenchmark(t *testing.T) {
+	ctx, _ := CreateGavelContext("dummy")
+	impl := ctx.(*GavelContextImplementation)
+	impl.SetAgentSessionReuse(true)
+
+	if impl.AgentSessionReuse() {
+		t.Error("AgentSessionReuse() = true before any benchmark, want false")
+	}
+	impl.markBenchmarkExecuted()
+	if !impl.AgentSessionReuse() {
+		t.Error("AgentSessionReuse() = false after first benchmark, want true")
+	}
+}
+
+func TestGavelContextAgentSessionReuseDisabled(t *testing.T) {
+	ctx, _ := CreateGavelContext("dummy")
+	impl := ctx.(*GavelContextImplementation)
+	impl.SetAgentSessionReuse(false)
+	impl.markBenchmarkExecuted()
+	if impl.AgentSessionReuse() {
+		t.Error("AgentSessionReuse() = true when reuse_session is false")
+	}
+}
+
+func TestPromptOptsForAgentStepSkipsContinueOnFirstBenchmark(t *testing.T) {
+	ctx, _ := CreateGavelContext("dummy")
+	impl := ctx.(*GavelContextImplementation)
+	impl.SetAgentSessionReuse(true)
+	f := quietFeedback()
+
+	opts := promptOptsForAgentStep("/tmp", ctx, f)
+	if opts.ContinueSession {
+		t.Error("first benchmark prompt should not continue session")
+	}
+
+	impl.markBenchmarkExecuted()
+	opts = promptOptsForAgentStep("/tmp", ctx, f)
+	if !opts.ContinueSession {
+		t.Error("second benchmark prompt should continue session")
+	}
+}
+
 func TestGavelContextAgent(t *testing.T) {
 	ctx, _ := CreateGavelContext("dummy")
 	impl := ctx.(*GavelContextImplementation)

@@ -108,11 +108,18 @@ func (ctx *GavelContextImplementation) SuiteAgentMetadata() SuiteAgentInfo {
 }
 
 func (ctx *GavelContextImplementation) AgentSessionReuse() bool {
-	return ctx.agentSessionReuse
+	return ctx.agentSessionReuse && ctx.benchmarksExecuted > 0
 }
 
 func (ctx *GavelContextImplementation) SetAgentSessionReuse(reuse bool) {
 	ctx.agentSessionReuse = reuse
+	if !reuse {
+		ctx.benchmarksExecuted = 0
+	}
+}
+
+func (ctx *GavelContextImplementation) markBenchmarkExecuted() {
+	ctx.benchmarksExecuted++
 }
 
 func (ctx *GavelContextImplementation) NumBenchmarks() int {
@@ -196,6 +203,9 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 		} else {
 			context.ReportSuccessfulResult(bm, result.Grade())    // This goes just for overall stats printout
 			suiteResult.RecordBenchmarkResult(bm.Label(), result) // This is actually recorded in the suite result JSON.
+		}
+		if impl, ok := context.(*GavelContextImplementation); ok {
+			impl.markBenchmarkExecuted()
 		}
 	}
 

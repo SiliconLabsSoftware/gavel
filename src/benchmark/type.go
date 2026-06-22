@@ -16,7 +16,8 @@ type GavelContextImplementation struct {
 	errors            []string
 	sumScores         int
 	numBenchmarks     int
-	agentSessionReuse bool
+	agentSessionReuse   bool
+	benchmarksExecuted  int
 }
 
 // Each grade has a score of 1-10, and a description of what that score means.
