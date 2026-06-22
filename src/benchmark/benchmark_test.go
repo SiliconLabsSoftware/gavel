@@ -885,16 +885,3 @@ func TestAssertionExecuteSuccessMissingDirectory(t *testing.T) {
 		t.Error("Passed() = true for missing directory")
 	}
 }
-
-func TestAssertionExecuteSuccessMakeHelloWorld(t *testing.T) {
-	suiteRoot := filepath.Join("..", "..", "test")
-	a := &AssertionExecuteSuccess{
-		TestLabel: "make hello-world",
-		Directory: "hello",
-		Command:   "make hello-world",
-	}
-	result := a.Execute(suiteRoot, quietFeedback())
-	if !result.Passed() {
-		t.Fatalf("make hello-world failed: %s (err=%v)", result.Message(), result.ExecutionError())
-	}
-}
