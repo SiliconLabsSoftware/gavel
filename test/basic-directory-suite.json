@@ -14,5 +14,18 @@
         }
       ]
     }
+  ],
+  "assertions": [
+    {
+      "type": "file-exists",
+      "label": "Hello world source file exists",
+      "file": "hello/hello-world.c"
+    },
+    {
+      "type": "execute-success",
+      "label": "Hello world builds with make",
+      "directory": "hello",
+      "command": "make hello-world"
+    }
   ]
 }

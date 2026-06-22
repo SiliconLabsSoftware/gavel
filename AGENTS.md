@@ -17,7 +17,7 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 
 ## Go dependencies (ai-go, util-go)
 
-The application imports **`github.com/SiliconLabsSoftware/ai-go`** and **`github.com/SiliconLabsSoftware/util-go`** (see `src/go.mod`). Use those modules from GitHub as declared, or add a **`go.work`** file so a local clone of **ai-go** or **util-go** replaces the remote module during development (`go work use` with paths to this repo and the libraries). See the [Go workspace tutorial](https://go.dev/doc/tutorial/workspaces).
+The application imports **`github.com/SiliconLabsSoftware/ai-go`** and **`github.com/SiliconLabsSoftware/util-go`** (see `src/go.mod`). Use those modules from GitHub as declared, or add a **`go.work`** file so a local clone of **ai-go** or **util-go** replaces the remote module during development (`go work use` with paths to this repo and the libraries). See the [Go workspace tutorial](https://go.dev/doc/tutorial/workspaces). If **`go.work`** is present, then feel free to make modifications to the ai-go and util-go locally, on the hard drive when modifying code.
 
 ## Key conventions
 

@@ -1,0 +1,16 @@
+{
+  "id": "basic-assertion",
+  "description": "Pass/fail assertions only (no graded benchmarks).",
+  "assertions": [
+    {
+      "type": "file-exists",
+      "label": "README exists",
+      "file": "../README.md"
+    },
+    {
+      "type": "file-exists",
+      "label": "Missing file fails",
+      "file": "this-file-does-not-exist.txt"
+    }
+  ]
+}

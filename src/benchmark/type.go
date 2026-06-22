@@ -33,6 +33,7 @@ type RawJsonSuite struct {
 	ReuseSessionValue bool                        `json:"reuse_session"`
 	QATests           []BenchmarkQAndA            `json:"q-and-a"`
 	DirTest           []BenchmarkProjectDirectory `json:"project-directory"`
+	AssertionTests    []RawAssertion              `json:"assertions"`
 }
 
 // Result if a complete suite, including the toplevel summary and entire list of individual test results.
@@ -41,8 +42,9 @@ type SuiteResult struct {
 	SuiteId       string                  `json:"suite_id"`
 	ExecutionTime string                  `json:"execution_time"`
 	AgentInfo     SuiteAgentInfo          `json:"agent_info"`
-	Benchmarks    []BenchmarkResultRecord `json:"tests"`
-	Summary       SuiteResultSummary      `json:"summary"`
+	Benchmarks    []BenchmarkResultRecord  `json:"tests,omitempty"`
+	Assertions    []AssertionResultRecord  `json:"assertions,omitempty"`
+	Summary       SuiteResultSummary       `json:"summary"`
 }
 
 // A summary of a test suite execution.
@@ -51,7 +53,24 @@ type SuiteResultSummary struct {
 	TotalScore               int                   `json:"total_score"`
 	AverageScore             float64               `json:"average_score"`
 	ErrorCount               int                   `json:"errors"`
-	AggregateAgentStatistics *ReportableAgentStats `json:"agent_statistics,omitempty"`
+	AggregateAgentStatistics *ReportableAgentStats  `json:"agent_statistics,omitempty"`
+	AssertionSummary         AssertionResultSummary `json:"assertion_summary,omitempty"`
+}
+
+// AssertionResultSummary aggregates pass/fail counts for suite assertions.
+type AssertionResultSummary struct {
+	Total  int `json:"total"`
+	Passed int `json:"passed"`
+	Failed int `json:"failed"`
+}
+
+// AssertionResultRecord is one recorded pass/fail assertion outcome.
+type AssertionResultRecord struct {
+	Label   string `json:"label"`
+	Type    string `json:"type"`
+	Passed  bool   `json:"passed"`
+	Message string `json:"message,omitempty"`
+	Error   string `json:"error,omitempty"`
 }
 
 // Information about the agent used for entire suite.

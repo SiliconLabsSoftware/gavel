@@ -66,7 +66,9 @@ type Suite interface {
 	// ReuseSession when true means successive suite tests pass ContinueSession on main agent prompts (per-test scoring still uses a fresh session).
 	ReuseSession() bool
 	Benchmarks() []AiBenchmark
+	Assertions() ([]Assertion, error)
 	TestCount() int
+	AssertionCount() int
 }
 
 // Indivitual test result. This is what comes back from running a single test.

@@ -644,3 +644,215 @@ func TestBenchmarkProjectDirectoryRunWithDummy(t *testing.T) {
 		t.Errorf("Grade().Score = %d, want 10 (dummy always succeeds)", result.Grade().Score)
 	}
 }
+
+func TestParseRawAssertionFileExists(t *testing.T) {
+	a, err := parseRawAssertion(RawAssertion{
+		Type:  "file-exists",
+		Label: "source file",
+		File:  "hello/main.c",
+	})
+	if err != nil {
+		t.Fatalf("parseRawAssertion() error: %v", err)
+	}
+	if a.Label() != "source file" {
+		t.Errorf("Label() = %q", a.Label())
+	}
+	if a.Type() != "file-exists" {
+		t.Errorf("Type() = %q", a.Type())
+	}
+}
+
+func TestParseRawAssertionUnknownType(t *testing.T) {
+	_, err := parseRawAssertion(RawAssertion{Type: "magic-spell", Label: "x"})
+	if err == nil {
+		t.Error("parseRawAssertion(unknown type) should return error")
+	}
+}
+
+func TestParseRawAssertionMissingFile(t *testing.T) {
+	_, err := parseRawAssertion(RawAssertion{Type: "file-exists", Label: "x"})
+	if err == nil {
+		t.Error("parseRawAssertion(file-exists without file) should return error")
+	}
+}
+
+func TestAssertionFileExistsPass(t *testing.T) {
+	tmpDir := t.TempDir()
+	path := filepath.Join(tmpDir, "exists.txt")
+	if err := os.WriteFile(path, []byte("ok"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+
+	a := &AssertionFileExists{TestLabel: "present", FilePath: "exists.txt"}
+	result := a.Execute(tmpDir, quietFeedback())
+	if !result.Passed() {
+		t.Errorf("Passed() = false, message = %q", result.Message())
+	}
+	if result.ExecutionError() != nil {
+		t.Errorf("ExecutionError() = %v", result.ExecutionError())
+	}
+}
+
+func TestAssertionFileExistsFail(t *testing.T) {
+	tmpDir := t.TempDir()
+	a := &AssertionFileExists{TestLabel: "missing", FilePath: "nope.txt"}
+	result := a.Execute(tmpDir, quietFeedback())
+	if result.Passed() {
+		t.Error("Passed() = true for missing file")
+	}
+}
+
+func TestAssertionFileExistsDirectory(t *testing.T) {
+	tmpDir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(tmpDir, "subdir"), 0755); err != nil {
+		t.Fatalf("Mkdir: %v", err)
+	}
+	a := &AssertionFileExists{TestLabel: "dir-not-file", FilePath: "subdir"}
+	result := a.Execute(tmpDir, quietFeedback())
+	if result.Passed() {
+		t.Error("Passed() = true when path is a directory")
+	}
+}
+
+func TestRawJsonSuiteAssertions(t *testing.T) {
+	suite := &RawJsonSuite{
+		AssertionTests: []RawAssertion{
+			{Type: "file-exists", Label: "a1", File: "foo.c"},
+		},
+	}
+	if suite.AssertionCount() != 1 {
+		t.Errorf("AssertionCount() = %d, want 1", suite.AssertionCount())
+	}
+	assertions, err := suite.Assertions()
+	if err != nil {
+		t.Fatalf("Assertions() error: %v", err)
+	}
+	if len(assertions) != 1 {
+		t.Fatalf("Assertions() returned %d, want 1", len(assertions))
+	}
+}
+
+func TestRecordAssertionResult(t *testing.T) {
+	sr := NewSuiteResult("s", time.Now(), SuiteAgentInfo{Agent: "test-agent", Version: "0.1"})
+	a := &AssertionFileExists{TestLabel: "file-check", FilePath: "x.c"}
+	result := &assertionEvalResult{passed: true, message: "file exists: x.c"}
+	sr.RecordAssertionResult(a, result)
+
+	if len(sr.Assertions) != 1 {
+		t.Fatalf("expected 1 assertion record, got %d", len(sr.Assertions))
+	}
+	rec := sr.Assertions[0]
+	if !rec.Passed || rec.Label != "file-check" || rec.Type != "file-exists" {
+		t.Errorf("record = %+v", rec)
+	}
+	if sr.Summary.AssertionSummary.Total != 1 || sr.Summary.AssertionSummary.Passed != 1 {
+		t.Errorf("summary = %+v", sr.Summary.AssertionSummary)
+	}
+}
+
+func TestLoadSuiteWithAssertions(t *testing.T) {
+	suiteJSON := map[string]interface{}{
+		"id": "assertion-suite",
+		"assertions": []map[string]string{
+			{"type": "file-exists", "label": "readme", "file": "README.md"},
+		},
+	}
+	data, _ := json.MarshalIndent(suiteJSON, "", "  ")
+	tmpDir := t.TempDir()
+	path := filepath.Join(tmpDir, "suite.json")
+	os.WriteFile(path, data, 0644)
+
+	suite, err := LoadSuite(path)
+	if err != nil {
+		t.Fatalf("LoadSuite() error: %v", err)
+	}
+	if suite.AssertionCount() != 1 {
+		t.Errorf("AssertionCount() = %d, want 1", suite.AssertionCount())
+	}
+	assertions, err := suite.Assertions()
+	if err != nil {
+		t.Fatalf("Assertions() error: %v", err)
+	}
+	if len(assertions) != 1 {
+		t.Fatalf("Assertions() returned %d, want 1", len(assertions))
+	}
+}
+
+func TestParseRawAssertionExecuteSuccess(t *testing.T) {
+	a, err := parseRawAssertion(RawAssertion{
+		Type:      "execute-success",
+		Label:     "build",
+		Directory: "hello",
+		Command:   "make hello-world",
+	})
+	if err != nil {
+		t.Fatalf("parseRawAssertion() error: %v", err)
+	}
+	if a.Type() != "execute-success" {
+		t.Errorf("Type() = %q", a.Type())
+	}
+}
+
+func TestParseRawAssertionExecuteSuccessMissingFields(t *testing.T) {
+	_, err := parseRawAssertion(RawAssertion{Type: "execute-success", Label: "x", Command: "true"})
+	if err == nil {
+		t.Error("expected error for missing directory")
+	}
+	_, err = parseRawAssertion(RawAssertion{Type: "execute-success", Label: "x", Directory: "d"})
+	if err == nil {
+		t.Error("expected error for missing command")
+	}
+}
+
+func TestAssertionExecuteSuccessPass(t *testing.T) {
+	tmpDir := t.TempDir()
+	workDir := filepath.Join(tmpDir, "proj")
+	if err := os.Mkdir(workDir, 0755); err != nil {
+		t.Fatalf("Mkdir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(workDir, "marker"), []byte("ok"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+
+	a := &AssertionExecuteSuccess{TestLabel: "check", Directory: "proj", Command: "test -f marker"}
+	result := a.Execute(tmpDir, quietFeedback())
+	if !result.Passed() {
+		t.Errorf("Passed() = false, message = %q, err = %v", result.Message(), result.ExecutionError())
+	}
+}
+
+func TestAssertionExecuteSuccessFail(t *testing.T) {
+	tmpDir := t.TempDir()
+	workDir := filepath.Join(tmpDir, "proj")
+	if err := os.Mkdir(workDir, 0755); err != nil {
+		t.Fatalf("Mkdir: %v", err)
+	}
+
+	a := &AssertionExecuteSuccess{TestLabel: "fail", Directory: "proj", Command: "false"}
+	result := a.Execute(tmpDir, quietFeedback())
+	if result.Passed() {
+		t.Error("Passed() = true for failing command")
+	}
+}
+
+func TestAssertionExecuteSuccessMissingDirectory(t *testing.T) {
+	tmpDir := t.TempDir()
+	a := &AssertionExecuteSuccess{TestLabel: "missing", Directory: "nope", Command: "true"}
+	result := a.Execute(tmpDir, quietFeedback())
+	if result.Passed() {
+		t.Error("Passed() = true for missing directory")
+	}
+}
+
+func TestAssertionExecuteSuccessMakeHelloWorld(t *testing.T) {
+	suiteRoot := filepath.Join("..", "..", "test")
+	a := &AssertionExecuteSuccess{
+		TestLabel: "make hello-world",
+		Directory: "hello",
+		Command:   "make hello-world",
+	}
+	result := a.Execute(suiteRoot, quietFeedback())
+	if !result.Passed() {
+		t.Fatalf("make hello-world failed: %s (err=%v)", result.Message(), result.ExecutionError())
+	}
+}
