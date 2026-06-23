@@ -108,11 +108,18 @@ func (ctx *GavelContextImplementation) SuiteAgentMetadata() SuiteAgentInfo {
 }
 
 func (ctx *GavelContextImplementation) AgentSessionReuse() bool {
-	return ctx.agentSessionReuse
+	return ctx.agentSessionReuse && ctx.benchmarksExecuted > 0
 }
 
 func (ctx *GavelContextImplementation) SetAgentSessionReuse(reuse bool) {
 	ctx.agentSessionReuse = reuse
+	if !reuse {
+		ctx.benchmarksExecuted = 0
+	}
+}
+
+func (ctx *GavelContextImplementation) markBenchmarkExecuted() {
+	ctx.benchmarksExecuted++
 }
 
 func (ctx *GavelContextImplementation) NumBenchmarks() int {
@@ -161,6 +168,10 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 	if err != nil {
 		return err
 	}
+	assertions, err := suite.Assertions()
+	if err != nil {
+		return err
+	}
 	if suite.SuiteId() != "" {
 		f.Printf("%v Suite ID: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteId())
 	}
@@ -193,12 +204,43 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 			context.ReportSuccessfulResult(bm, result.Grade())    // This goes just for overall stats printout
 			suiteResult.RecordBenchmarkResult(bm.Label(), result) // This is actually recorded in the suite result JSON.
 		}
+		if impl, ok := context.(*GavelContextImplementation); ok {
+			impl.markBenchmarkExecuted()
+		}
+	}
+
+	for i, assertion := range assertions {
+		fmt.Printf("%v Running assertion %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.AssertionCount())
+		result := assertion.Execute(suite.RootPath(), f)
+		if err := result.ExecutionError(); err != nil {
+			f.PrintfAnyway("%v Assertion %q failed to execute: %s\n", f.Emoji(w_go.EmojiFail), assertion.Label(), formatError(err))
+		} else if result.Passed() {
+			f.PrintfAnyway("%v Assertion %q passed: %s\n", f.Emoji(w_go.EmojiCheck), assertion.Label(), result.Message())
+		} else {
+			f.PrintfAnyway("%v Assertion %q failed: %s\n", f.Emoji(w_go.EmojiFail), assertion.Label(), result.Message())
+		}
+		suiteResult.RecordAssertionResult(assertion, result)
+		if !result.Passed() && stopOnError {
+			f.Printf("%v Stopping suite after failed assertion (--stop-on-error).\n", f.Emoji(w_go.EmojiFail))
+			return fmt.Errorf("Assertion %q failed and --stop-on-error was specified", assertion.Label())
+		}
 	}
 
 	totalDuration := time.Since(suiteStart)
 	suiteResult.Finalize(totalDuration, context.AverageScore())
 
 	f.PrintfAnyway("%v Suite completed. Average Score: %.2f over %d tests.\n", f.Emoji(w_go.EmojiTrophy), context.AverageScore(), context.NumBenchmarks())
+	if suiteResult.Summary.AssertionSummary.Total > 0 {
+		summary := suiteResult.Summary.AssertionSummary
+		f.PrintfAnyway("%v Assertions: %d passed, %d failed, %d total.\n", f.Emoji(w_go.EmojiCheck), summary.Passed, summary.Failed, summary.Total)
+		for _, rec := range suiteResult.Assertions {
+			if rec.Passed {
+				f.PrintfAnyway("  %v %s (%s): pass — %s\n", f.Emoji(w_go.EmojiCheck), rec.Label, rec.Type, rec.Message)
+			} else {
+				f.PrintfAnyway("  %v %s (%s): fail — %s\n", f.Emoji(w_go.EmojiFail), rec.Label, rec.Type, rec.Message)
+			}
+		}
+	}
 	if len(context.Errors()) > 0 {
 		f.PrintfAnyway("%v %d Errors occurred during the suite execution:\n", f.Emoji(w_go.EmojiFail), len(context.Errors()))
 		for _, err := range context.Errors() {

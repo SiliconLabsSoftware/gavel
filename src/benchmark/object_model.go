@@ -46,7 +46,8 @@ type GavelContext interface {
 	Version() (string, error)
 	// Prompt forwards to the installed agent; use ai_agent.PromptOpts, PromptOptsInDir, etc. to build options.
 	Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error)
-	// AgentSessionReuse is true while running a suite that opts into one continuous agent session (see Suite.ReuseSession).
+	// AgentSessionReuse is true when the next main agent prompt should continue the backend session.
+	// When reuse_session is enabled, this is false for the first benchmark and true for later ones.
 	AgentSessionReuse() bool
 	SetAgentSessionReuse(reuse bool)
 	AverageScore() float64
@@ -63,10 +64,12 @@ type Suite interface {
 	RootPath() string
 	SuiteId() string
 	SuiteDescription() string
-	// ReuseSession when true means successive suite tests pass ContinueSession on main agent prompts (per-test scoring still uses a fresh session).
+	// ReuseSession when true means main agent prompts after the first benchmark pass ContinueSession (per-test scoring still uses a fresh session).
 	ReuseSession() bool
 	Benchmarks() []AiBenchmark
+	Assertions() ([]Assertion, error)
 	TestCount() int
+	AssertionCount() int
 }
 
 // Indivitual test result. This is what comes back from running a single test.

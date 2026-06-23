@@ -89,6 +89,25 @@ func (sr *SuiteResult) RecordBenchmarkResult(label string, result AiBenchmarkRes
 	sr.Summary.AggregateAgentStatistics = aggregateAgentStatistics(sr.Summary.AggregateAgentStatistics, result.Statistics())
 }
 
+func (sr *SuiteResult) RecordAssertionResult(assertion Assertion, result AssertionResult) {
+	rec := AssertionResultRecord{
+		Label:   assertion.Label(),
+		Type:    assertion.Type(),
+		Passed:  result.Passed(),
+		Message: result.Message(),
+	}
+	if err := result.ExecutionError(); err != nil {
+		rec.Error = formatError(err)
+	}
+	sr.Assertions = append(sr.Assertions, rec)
+	sr.Summary.AssertionSummary.Total++
+	if result.Passed() {
+		sr.Summary.AssertionSummary.Passed++
+	} else {
+		sr.Summary.AssertionSummary.Failed++
+	}
+}
+
 func (sr *SuiteResult) Finalize(totalDuration time.Duration, averageScore float64) {
 	if sr.Summary.TotalBenchmarks > 0 {
 		sr.Summary.AverageScore = float64(sr.Summary.TotalScore) / float64(sr.Summary.TotalBenchmarks)
