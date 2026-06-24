@@ -65,14 +65,18 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 
 func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error) {
 	if opts.Style != nil {
-		opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory, opts.Style.FormatAiContent(task, false))
+		if shouldStreamAgentOutput(opts.Style) {
+			opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s'\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory)
+		} else {
+			opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory, opts.Style.FormatAiContent(task, false))
+		}
 	}
 
 	answer, err := ctx.agent.Prompt(task, opts)
 	if err != nil {
 		return answer, enrichAgentError(err, answer)
 	}
-	if opts.Style != nil {
+	if opts.Style != nil && !shouldStreamAgentOutput(opts.Style) {
 		opts.Style.Printf("%v Received an answer from agent '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), opts.Style.FormatAiContent(answer.Response(), true))
 	}
 	return answer, nil

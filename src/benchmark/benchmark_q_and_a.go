@@ -69,7 +69,7 @@ func scoreResult(ctx GavelContext, test AiBenchmark, answer string, f *w_go.Feed
 	if err != nil {
 		return nil, err
 	}
-	f.Printf("%v Answer score from the agent:\n%s\n", f.Emoji(w_go.EmojiScore), f.FormatAiContent(response.Response(), true))
+	printFormattedAgentResponseIfBuffered(f, w_go.EmojiScore, "Answer score from the agent:", response.Response())
 
 	scoreValue, err := parseFinalScoreFromResponse(response.Response())
 	if err != nil {

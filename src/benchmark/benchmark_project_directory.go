@@ -79,14 +79,6 @@ func (t *BenchmarkProjectDirectory) ExecuteBenchmark(ctx GavelContext, rootDir s
 	return scoreProjectDirectoryResult(ctx, t, rootDir, response.Statistics(), f)
 }
 
-func createProjectDirectoryScoringDescriptionPrompt() string {
-	prompt := "You are a grading assistant. You will be given a coding task, file expectations, and the actual file contents after the task was performed. Your task is to grade how well the actual results match the expectations on a scale from 1 to 10. Use the following grading scale:\n\n"
-	for _, grade := range grades {
-		prompt += fmt.Sprintf("%d: %s\n", grade.Score, grade.Description)
-	}
-	return prompt
-}
-
 func scoreProjectDirectoryResult(ctx GavelContext, test *BenchmarkProjectDirectory, rootDir string, taskStats ai_agent.AgentStatistics, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 	f.Printf("%v Ask agent to score the result...\n", f.Emoji(w_go.EmojiScore))
 
@@ -111,7 +103,7 @@ func scoreProjectDirectoryResult(ctx GavelContext, test *BenchmarkProjectDirecto
 	if err != nil {
 		return nil, err
 	}
-	f.Printf("%v Result score from the agent:\n%s\n", f.Emoji(w_go.EmojiScore), f.FormatAiContent(response.Response(), true))
+	printFormattedAgentResponseIfBuffered(f, w_go.EmojiScore, "Result score from the agent:", response.Response())
 
 	scoreValue, err := parseFinalScoreFromResponse(response.Response())
 	if err != nil {

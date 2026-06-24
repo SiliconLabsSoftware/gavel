@@ -34,12 +34,31 @@ func GetGrade(score int) (GavelGrade, error) {
 	return GavelGrade{}, fmt.Errorf("invalid score: %d", score)
 }
 
-func createScoringDescriptionPrompt() string {
-	prompt := "You are a grading assistant. You will be given a question, an expected answer, and an actual answer. Your task is to grade the actual answer on a scale from 1 to 10 based on how well it matches the expected answer. Use the following grading scale:\n\n"
+const gradingOnlyConstraints = "Important: You are grading only. Do not use tools, run commands, read files, search the filesystem, create, modify, or build anything. The task was already performed by another agent; grade only the evidence provided below. If a file is shown as \"(file does not exist)\", treat it as missing evidence — do not attempt to create, fix, or complete the task."
+
+func appendGradingScale(prompt *strings.Builder) {
+	prompt.WriteString("Use the following grading scale:\n\n")
 	for _, grade := range grades {
-		prompt += fmt.Sprintf("%d: %s\n", grade.Score, grade.Description)
+		prompt.WriteString(fmt.Sprintf("%d: %s\n", grade.Score, grade.Description))
 	}
-	return prompt
+}
+
+func createScoringDescriptionPrompt() string {
+	var prompt strings.Builder
+	prompt.WriteString("You are a grading assistant. You will be given a question, an expected answer, and an actual answer. Your task is to grade the actual answer on a scale from 1 to 10 based on how well it matches the expected answer.\n\n")
+	prompt.WriteString(gradingOnlyConstraints)
+	prompt.WriteString("\n\n")
+	appendGradingScale(&prompt)
+	return prompt.String()
+}
+
+func createProjectDirectoryScoringDescriptionPrompt() string {
+	var prompt strings.Builder
+	prompt.WriteString("You are a grading assistant. You will be given a coding task, file expectations, and the actual file contents after the task was performed. Your task is to grade how well the actual results match the expectations on a scale from 1 to 10.\n\n")
+	prompt.WriteString(gradingOnlyConstraints)
+	prompt.WriteString("\n\n")
+	appendGradingScale(&prompt)
+	return prompt.String()
 }
 
 func parseFinalScoreFromResponse(response string) (int, error) {

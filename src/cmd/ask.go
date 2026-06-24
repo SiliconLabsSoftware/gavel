@@ -33,8 +33,10 @@ Optional session control:
 		fb := _f()
 		opts := ai_agent.NewPromptOptions("", askContinueSession, askSessionID, fb)
 		answer, err := context.Prompt(q, opts)
-		fmt.Println(answer)
 		cobra.CheckErr(err)
+		if fb.Quiet {
+			fmt.Println(answer.Response())
+		}
 	},
 }
 

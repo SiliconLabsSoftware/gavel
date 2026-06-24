@@ -606,6 +606,25 @@ func TestCreateScoringDescriptionPrompt(t *testing.T) {
 	if prompt == "" {
 		t.Fatal("createScoringDescriptionPrompt() returned empty string")
 	}
+	if !containsSubstring(prompt, gradingOnlyConstraints) {
+		t.Error("prompt missing grading-only constraints")
+	}
+	for score := 1; score <= 10; score++ {
+		grade, _ := GetGrade(score)
+		if !containsSubstring(prompt, grade.Description) {
+			t.Errorf("prompt missing description for score %d: %q", score, grade.Description)
+		}
+	}
+}
+
+func TestCreateProjectDirectoryScoringDescriptionPrompt(t *testing.T) {
+	prompt := createProjectDirectoryScoringDescriptionPrompt()
+	if prompt == "" {
+		t.Fatal("createProjectDirectoryScoringDescriptionPrompt() returned empty string")
+	}
+	if !containsSubstring(prompt, gradingOnlyConstraints) {
+		t.Error("prompt missing grading-only constraints")
+	}
 	for score := 1; score <= 10; score++ {
 		grade, _ := GetGrade(score)
 		if !containsSubstring(prompt, grade.Description) {
