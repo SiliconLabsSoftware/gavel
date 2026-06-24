@@ -27,7 +27,7 @@ Optional session control:
 		q, err := cmd.Flags().GetString(ArgPrompt)
 		cobra.CheckErr(err)
 
-		context, err := benchmark.CreateGavelContext(selectedAgent)
+		context, err := benchmark.CreateGavelContext(selectedAgent, agentTimeout())
 		cobra.CheckErr(err)
 
 		fb := _f()

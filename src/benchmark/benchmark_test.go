@@ -30,7 +30,7 @@ func findSubstring(s, substr string) bool {
 }
 
 func TestCreateGavelContextDummy(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy")
+	ctx, err := CreateGavelContext("dummy", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext(dummy) error: %v", err)
 	}
@@ -40,14 +40,14 @@ func TestCreateGavelContextDummy(t *testing.T) {
 }
 
 func TestCreateGavelContextUnknown(t *testing.T) {
-	_, err := CreateGavelContext("nonexistent-agent")
+	_, err := CreateGavelContext("nonexistent-agent", 0)
 	if err == nil {
 		t.Error("CreateGavelContext(unknown) should return error")
 	}
 }
 
 func TestGavelContextAverageScoreEmpty(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	impl := ctx.(*GavelContextImplementation)
 	if impl.AverageScore() != 0.0 {
 		t.Errorf("AverageScore() = %f, want 0.0", impl.AverageScore())
@@ -55,7 +55,7 @@ func TestGavelContextAverageScoreEmpty(t *testing.T) {
 }
 
 func TestGavelContextAddResultAndAverage(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	impl := ctx.(*GavelContextImplementation)
 
 	qa1 := &BenchmarkQAndA{TestLabel: "t1"}
@@ -74,7 +74,7 @@ func TestGavelContextAddResultAndAverage(t *testing.T) {
 }
 
 func TestGavelContextReportErrorResult(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	impl := ctx.(*GavelContextImplementation)
 
 	qa := &BenchmarkQAndA{TestLabel: "fail-test"}
@@ -135,7 +135,7 @@ func (r dummyAgentResponse) Response() string { return r.response }
 func (r dummyAgentResponse) Statistics() ai_agent.AgentStatistics { return nil }
 
 func TestGavelContextVersion(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	v, err := ctx.Version()
 	if err != nil {
 		t.Fatalf("Version() error: %v", err)
@@ -146,7 +146,7 @@ func TestGavelContextVersion(t *testing.T) {
 }
 
 func TestGavelContextAgentSessionReuseSkipsFirstBenchmark(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	impl := ctx.(*GavelContextImplementation)
 	impl.SetAgentSessionReuse(true)
 
@@ -160,7 +160,7 @@ func TestGavelContextAgentSessionReuseSkipsFirstBenchmark(t *testing.T) {
 }
 
 func TestGavelContextAgentSessionReuseDisabled(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	impl := ctx.(*GavelContextImplementation)
 	impl.SetAgentSessionReuse(false)
 	impl.markBenchmarkExecuted()
@@ -170,7 +170,7 @@ func TestGavelContextAgentSessionReuseDisabled(t *testing.T) {
 }
 
 func TestPromptOptsForAgentStepSkipsContinueOnFirstBenchmark(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	impl := ctx.(*GavelContextImplementation)
 	impl.SetAgentSessionReuse(true)
 	f := quietFeedback()
@@ -188,7 +188,7 @@ func TestPromptOptsForAgentStepSkipsContinueOnFirstBenchmark(t *testing.T) {
 }
 
 func TestGavelContextAgent(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy")
+	ctx, _ := CreateGavelContext("dummy", 0)
 	impl := ctx.(*GavelContextImplementation)
 	if impl.Agent() == nil {
 		t.Error("Agent() returned nil")
@@ -196,7 +196,7 @@ func TestGavelContextAgent(t *testing.T) {
 }
 
 func TestGavelContextSuiteAgentMetadata(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy")
+	ctx, err := CreateGavelContext("dummy", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext: %v", err)
 	}
@@ -634,7 +634,7 @@ func TestCreateProjectDirectoryScoringDescriptionPrompt(t *testing.T) {
 }
 
 func TestBenchmarkQAndARunWithDummy(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy")
+	ctx, err := CreateGavelContext("dummy", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}
@@ -684,7 +684,7 @@ func TestBenchmarkProjectDirectoryResultGrade(t *testing.T) {
 }
 
 func TestBenchmarkProjectDirectoryRunWithDummy(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy")
+	ctx, err := CreateGavelContext("dummy", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}

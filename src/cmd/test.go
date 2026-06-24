@@ -21,7 +21,7 @@ var testCmd = &cobra.Command{
 		stopOnError, err := cmd.Flags().GetBool(ArgStopOnError)
 		cobra.CheckErr(err)
 
-		ctx, err := benchmark.CreateGavelContext(selectedAgent)
+		ctx, err := benchmark.CreateGavelContext(selectedAgent, agentTimeout())
 		cobra.CheckErr(err)
 
 		err = benchmark.ExecuteSuiteFromFilename(ctx, fileName, stopOnError, _f())

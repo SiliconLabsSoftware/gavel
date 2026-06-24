@@ -12,12 +12,13 @@ import (
 
 // GavelContextImplementation is the concrete implementation of GavelContext
 type GavelContextImplementation struct {
-	agent             ai_agent.InstalledAgent
-	errors            []string
-	sumScores         int
-	numBenchmarks     int
-	agentSessionReuse   bool
-	benchmarksExecuted  int
+	agent              ai_agent.InstalledAgent
+	errors             []string
+	sumScores          int
+	numBenchmarks      int
+	agentSessionReuse  bool
+	benchmarksExecuted int
+	agentTimeout       time.Duration
 }
 
 // Each grade has a score of 1-10, and a description of what that score means.

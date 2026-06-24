@@ -64,6 +64,9 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 }
 
 func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error) {
+	if ctx.agentTimeout > 0 && opts.Timeout == 0 {
+		opts.Timeout = ctx.agentTimeout
+	}
 	if opts.Style != nil {
 		if shouldStreamAgentOutput(opts.Style) {
 			opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s'\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory)
@@ -134,13 +137,14 @@ func (ctx *GavelContextImplementation) Errors() []string {
 	return ctx.errors
 }
 
-func CreateGavelContext(agentName string) (GavelContext, error) {
+func CreateGavelContext(agentName string, agentTimeout time.Duration) (GavelContext, error) {
 	agent, err := ai_agent.ActivateAgent(agentName)
 	if err != nil {
 		return nil, err
 	}
 	return &GavelContextImplementation{
-		agent: agent,
+		agent:        agent,
+		agentTimeout: agentTimeout,
 	}, nil
 }
 
