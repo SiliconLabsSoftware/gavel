@@ -28,6 +28,8 @@ func formatBenchmarkError(label string, err error) string {
 	return fmt.Sprintf("Test %s: %s", label, formatError(err))
 }
 
+const maxAgentOutputLen = 16000
+
 func truncateAgentOutput(s string, maxLen int) string {
 	s = strings.TrimSpace(s)
 	if len(s) <= maxLen {
@@ -43,7 +45,7 @@ func enrichAgentError(err error, answer ai_agent.AgentResponse) error {
 	msg := formatError(err)
 	if answer != nil {
 		if out := strings.TrimSpace(answer.Response()); out != "" {
-			msg += "; agent output: " + truncateAgentOutput(out, 2000)
+			msg += "; agent output: " + truncateAgentOutput(out, maxAgentOutputLen)
 		}
 	}
 	return fmt.Errorf("%s", msg)

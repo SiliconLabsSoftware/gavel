@@ -23,14 +23,14 @@ var agentVersionCmd = &cobra.Command{
 		if isAll {
 			fmt.Printf("%v Agent versions:\n", _e(w_go.EmojiMagnifierRight))
 			for _, name := range ai_agent.AllEnabledAgents() {
-				ctx, err := benchmark.CreateGavelContext(name)
+				ctx, err := benchmark.CreateGavelContext(name, 0)
 				cobra.CheckErr(err)
 				version, err := ctx.Version()
 				cobra.CheckErr(err)
 				fmt.Printf("%v '%s': %s\n", _e(w_go.EmojiSubtree), name, version)
 			}
 		} else {
-			ctx, err := benchmark.CreateGavelContext(selectedAgent)
+			ctx, err := benchmark.CreateGavelContext(selectedAgent, 0)
 			cobra.CheckErr(err)
 			version, err := ctx.Version()
 			cobra.CheckErr(err)

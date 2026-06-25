@@ -64,15 +64,22 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 }
 
 func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error) {
+	if ctx.agentTimeout > 0 && opts.Timeout == 0 {
+		opts.Timeout = ctx.agentTimeout
+	}
 	if opts.Style != nil {
-		opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory, opts.Style.FormatAiContent(task, false))
+		if shouldStreamAgentOutput(opts.Style) {
+			opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s'\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory)
+		} else {
+			opts.Style.Printf("%v Sending a prompt to agent '%s' in directory '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointRight), ctx.agent.Name(), opts.Directory, opts.Style.FormatAiContent(task, false))
+		}
 	}
 
 	answer, err := ctx.agent.Prompt(task, opts)
 	if err != nil {
 		return answer, enrichAgentError(err, answer)
 	}
-	if opts.Style != nil {
+	if opts.Style != nil && !shouldStreamAgentOutput(opts.Style) {
 		opts.Style.Printf("%v Received an answer from agent '%s':\n%s\n", opts.Style.Emoji(w_go.EmojiPointLeft), ctx.agent.Name(), opts.Style.FormatAiContent(answer.Response(), true))
 	}
 	return answer, nil
@@ -130,13 +137,14 @@ func (ctx *GavelContextImplementation) Errors() []string {
 	return ctx.errors
 }
 
-func CreateGavelContext(agentName string) (GavelContext, error) {
+func CreateGavelContext(agentName string, agentTimeout time.Duration) (GavelContext, error) {
 	agent, err := ai_agent.ActivateAgent(agentName)
 	if err != nil {
 		return nil, err
 	}
 	return &GavelContextImplementation{
-		agent: agent,
+		agent:        agent,
+		agentTimeout: agentTimeout,
 	}, nil
 }
 
@@ -178,15 +186,19 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 	if suite.SuiteDescription() != "" {
 		f.Printf("%v Description: %s\n", f.Emoji(w_go.EmojiBook), suite.SuiteDescription())
 	}
-
 	if impl, ok := context.(*GavelContextImplementation); ok {
-		impl.SetAgentSessionReuse(suite.ReuseSession())
 		defer impl.SetAgentSessionReuse(false)
 	}
 
 	suiteStart := time.Now()
 	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart, context.SuiteAgentMetadata())
 	for i, bm := range suite.Benchmarks() {
+		// Continue only from the second test onward. The first test must start a fresh
+		// backend session so agents like Copilot (--continue) do not inherit a stale
+		// working directory from an unrelated prior run.
+		if impl, ok := context.(*GavelContextImplementation); ok {
+			impl.SetAgentSessionReuse(suite.ReuseSession() && i > 0)
+		}
 		fmt.Printf("%v Running test %d of %d\n", f.Emoji(w_go.EmojiMagnifierRight), i+1, suite.TestCount())
 		// Run method returns either result, or err. Both are not non-nil.
 		result, err := bm.ExecuteBenchmark(context, suite.RootPath(), f)

@@ -14,7 +14,7 @@ Every suite file is one JSON object. The following top-level keys are supported:
 |-----|----------|---------|
 | **`id`** | Recommended | Short identifier for the suite (stored in result metadata and logs). |
 | **`description`** | Optional | Human-readable summary of what the suite exercises. |
-| **`reuse_session`** | Optional | Boolean. When **`true`**, Gavel asks the configured agent to **reuse one backend session** across the main prompts of successive tests in that suite (each Q&A scoring step still uses a **fresh** session so grading stays isolated). When omitted or **`false`**, each test’s main prompt starts a **new** agent session. |
+| **`reuse_session`** | Optional | Boolean. When **`true`**, Gavel asks the configured agent to **reuse one backend session** across the main prompts of successive tests in that suite, starting from the **second** test (the first test always starts a fresh session so agents like Copilot do not inherit a stale working directory from an unrelated prior run). Each Q&A scoring step still uses a **fresh** session so grading stays isolated. When omitted or **`false`**, each test’s main prompt starts a **new** agent session. |
 | **`q-and-a`** | Optional* | Array of Q&A test objects (see below). |
 | **`project-directory`** | Optional* | Array of project-directory test objects (see below). |
 
@@ -62,7 +62,7 @@ Each element of the **`project-directory`** array is an object with:
 | **`label`** | Yes | Stable name for the test. |
 | **`directory`** | Yes | Path relative to the suite file’s directory (the suite root). The agent process uses this folder as its working directory for that test. |
 | **`question`** | Yes | Instructions for what the agent should do in that directory. |
-| **`expected`** | Yes | Array of expectation objects (see below). The current runner still treats a completed run without transport errors as success for scoring purposes, but **`expected`** is part of the schema for tooling and future checks—fill it honestly so the suite documents intent. |
+| **`expected`** | Yes | Array of expectation objects (see below). After the agent finishes, Gavel reads each file and asks the grading agent to score how well the contents match the expectations. |
 
 Each object inside **`expected`** has:
 

@@ -27,14 +27,16 @@ Optional session control:
 		q, err := cmd.Flags().GetString(ArgPrompt)
 		cobra.CheckErr(err)
 
-		context, err := benchmark.CreateGavelContext(selectedAgent)
+		context, err := benchmark.CreateGavelContext(selectedAgent, agentTimeout())
 		cobra.CheckErr(err)
 
 		fb := _f()
 		opts := ai_agent.NewPromptOptions("", askContinueSession, askSessionID, fb)
 		answer, err := context.Prompt(q, opts)
-		fmt.Println(answer)
 		cobra.CheckErr(err)
+		if fb.Quiet {
+			fmt.Println(answer.Response())
+		}
 	},
 }
 

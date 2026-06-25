@@ -6,8 +6,6 @@ package benchmark
 
 import (
 	"fmt"
-	"strconv"
-	"strings"
 
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -61,14 +59,6 @@ func (t *BenchmarkQAndA) ExecuteBenchmark(ctx GavelContext, rootDirectory string
 	return scoreResult(ctx, t, answer.Response(), f)
 }
 
-func createScoringDescriptionPrompt() string {
-	prompt := "You are a grading assistant. You will be given a question, an expected answer, and an actual answer. Your task is to grade the actual answer on a scale from 1 to 10 based on how well it matches the expected answer. Use the following grading scale:\n\n"
-	for _, grade := range grades {
-		prompt += fmt.Sprintf("%d: %s\n", grade.Score, grade.Description)
-	}
-	return prompt
-}
-
 func scoreResult(ctx GavelContext, test AiBenchmark, answer string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
 	f.Printf("%v Ask agent to score the answer...\n", f.Emoji(w_go.EmojiScore))
 
@@ -79,33 +69,15 @@ func scoreResult(ctx GavelContext, test AiBenchmark, answer string, f *w_go.Feed
 	if err != nil {
 		return nil, err
 	}
-	f.Printf("%v Answer score from the agent:\n%s\n", f.Emoji(w_go.EmojiScore), f.FormatAiContent(response.Response(), true))
+	printFormattedAgentResponseIfBuffered(f, w_go.EmojiScore, "Answer score from the agent:", response.Response())
 
-	lines := strings.Split(response.Response(), "\n")
-	var finalScoreLine string
-	for i := len(lines) - 1; i >= 0; i-- {
-		if strings.Contains(lines[i], "FINAL SCORE:") {
-			finalScoreLine = lines[i]
-			break
-		}
-	}
-	if finalScoreLine == "" {
-		return nil, fmt.Errorf("could not find FINAL SCORE in the response")
-	}
-	scoreParts := strings.Split(finalScoreLine, ":")
-	if len(scoreParts) != 2 {
-		return nil, fmt.Errorf("invalid FINAL SCORE format")
-	}
-	scoreValue, err := strconv.ParseInt(strings.TrimSpace(scoreParts[1]), 10, 32)
+	scoreValue, err := parseFinalScoreFromResponse(response.Response())
 	if err != nil {
-		return nil, fmt.Errorf("invalid score value: %v", err)
-	}
-	if scoreValue < 1 || scoreValue > 10 {
-		return nil, fmt.Errorf("score value out of range: %d", scoreValue)
+		return nil, err
 	}
 
 	f.Printf("%v Final Score extracted: %d\n", f.Emoji(w_go.EmojiScore), scoreValue)
-	grade, err := GetGrade(int(scoreValue))
+	grade, err := GetGrade(scoreValue)
 	if err != nil {
 		return nil, err
 	}

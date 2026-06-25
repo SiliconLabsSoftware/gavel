@@ -26,13 +26,13 @@ var agentSetupCmd = &cobra.Command{
 		if isAll {
 			for _, name := range ai_agent.AllEnabledAgents() {
 				fmt.Printf("%v Setting up agent: %s\n", _e(w_go.EmojiRocket), name)
-				ctx, err := benchmark.CreateGavelContext(name)
+				ctx, err := benchmark.CreateGavelContext(name, 0)
 				cobra.CheckErr(err)
 				err = ctx.SetupAgent(_f(), isForce)
 				cobra.CheckErr(err)
 			}
 		} else {
-			ctx, err := benchmark.CreateGavelContext(selectedAgent)
+			ctx, err := benchmark.CreateGavelContext(selectedAgent, 0)
 			cobra.CheckErr(err)
 			err = ctx.SetupAgent(_f(), isForce)
 			cobra.CheckErr(err)
