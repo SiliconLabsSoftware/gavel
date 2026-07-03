@@ -8,8 +8,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"time"
+	"unicode"
 
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -64,6 +68,7 @@ func (ctx *GavelContextImplementation) Version() (string, error) {
 }
 
 func (ctx *GavelContextImplementation) Prompt(task string, opts ai_agent.PromptOptions) (ai_agent.AgentResponse, error) {
+	opts = ctx.applyPromptOptions(opts)
 	if ctx.agentTimeout > 0 && opts.Timeout == 0 {
 		opts.Timeout = ctx.agentTimeout
 	}
@@ -148,6 +153,19 @@ func CreateGavelContext(agentName string, agentTimeout time.Duration) (GavelCont
 	}, nil
 }
 
+func (ctx *GavelContextImplementation) applyPromptOptions(opts ai_agent.PromptOptions) ai_agent.PromptOptions {
+	if ctx.suiteAgentSharePath != "" && opts.SharePath == "" {
+		ctx.suiteAgentShareSeq++
+		opts.SharePath = fmt.Sprintf("%s-prompt-%03d", ctx.suiteAgentSharePath, ctx.suiteAgentShareSeq)
+	}
+	return opts
+}
+
+func (ctx *GavelContextImplementation) setSuiteAgentSharePath(path string) {
+	ctx.suiteAgentSharePath = path
+	ctx.suiteAgentShareSeq = 0
+}
+
 // JSON loader for the suite
 func LoadSuite(filename string) (Suite, error) {
 	buf, err := os.ReadFile(filename)
@@ -170,6 +188,48 @@ func promptOptsForAgentStep(directory string, ctx GavelContext, style *w_go.Feed
 	return ai_agent.NewPromptOptions(directory, ctx.AgentSessionReuse(), "", style)
 }
 
+func prepareAgentSuiteSharePath(filename string, suite Suite) (string, error) {
+	suiteName := strings.TrimSpace(suite.SuiteId())
+	if suiteName == "" {
+		suiteName = strings.TrimSuffix(filepath.Base(filename), filepath.Ext(filename))
+	}
+	suiteName = sanitizeAgentSharePathComponent(suiteName)
+	sharePath := filepath.FromSlash("./" + path.Join("agent-logs", runtime.GOOS, suiteName))
+	absSharePath, err := filepath.Abs(sharePath)
+	if err != nil {
+		return "", fmt.Errorf("failed to resolve agent share directory: %w", err)
+	}
+	if err := os.MkdirAll(filepath.Dir(absSharePath), 0755); err != nil {
+		return "", fmt.Errorf("failed to create agent share directory: %w", err)
+	}
+	return absSharePath, nil
+}
+
+func sanitizeAgentSharePathComponent(name string) string {
+	var b strings.Builder
+	lastDash := false
+	for _, r := range strings.TrimSpace(strings.ToLower(name)) {
+		switch {
+		case unicode.IsLetter(r) || unicode.IsDigit(r):
+			b.WriteRune(r)
+			lastDash = false
+		case r == '-' || r == '_':
+			b.WriteRune(r)
+			lastDash = false
+		default:
+			if !lastDash {
+				b.WriteByte('-')
+				lastDash = true
+			}
+		}
+	}
+	out := strings.Trim(b.String(), "-_")
+	if out == "" {
+		return "suite"
+	}
+	return out
+}
+
 func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError bool, f *w_go.FeedbackStyle) error {
 	f.Printf("%v Loading suite from %s\n", f.Emoji(w_go.EmojiBook), filename)
 	suite, err := LoadSuite(filename)
@@ -188,9 +248,18 @@ func ExecuteSuiteFromFilename(context GavelContext, filename string, stopOnError
 	}
 	if impl, ok := context.(*GavelContextImplementation); ok {
 		defer impl.SetAgentSessionReuse(false)
+		defer impl.setSuiteAgentSharePath("")
 	}
 
 	suiteStart := time.Now()
+	if impl, ok := context.(*GavelContextImplementation); ok {
+		sharePath, err := prepareAgentSuiteSharePath(filename, suite)
+		if err != nil {
+			return err
+		}
+		impl.setSuiteAgentSharePath(sharePath)
+		f.Printf("%v Agent share log base: %s\n", f.Emoji(w_go.EmojiBook), sharePath)
+	}
 	suiteResult := NewSuiteResult(suite.SuiteId(), suiteStart, context.SuiteAgentMetadata())
 	for i, bm := range suite.Benchmarks() {
 		// Continue only from the second test onward. The first test must start a fresh
