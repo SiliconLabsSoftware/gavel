@@ -12,13 +12,15 @@ import (
 
 // GavelContextImplementation is the concrete implementation of GavelContext
 type GavelContextImplementation struct {
-	agent              ai_agent.InstalledAgent
-	errors             []string
-	sumScores          int
-	numBenchmarks      int
-	agentSessionReuse  bool
-	benchmarksExecuted int
-	agentTimeout       time.Duration
+	agent               ai_agent.InstalledAgent
+	errors              []string
+	sumScores           int
+	numBenchmarks       int
+	agentSessionReuse   bool
+	benchmarksExecuted  int
+	agentTimeout        time.Duration
+	suiteAgentSharePath string
+	suiteAgentShareSeq  int
 }
 
 // Each grade has a score of 1-10, and a description of what that score means.
@@ -44,17 +46,17 @@ type SuiteResult struct {
 	SuiteId       string                  `json:"suite_id"`
 	ExecutionTime string                  `json:"execution_time"`
 	AgentInfo     SuiteAgentInfo          `json:"agent_info"`
-	Benchmarks    []BenchmarkResultRecord  `json:"tests,omitempty"`
-	Assertions    []AssertionResultRecord  `json:"assertions,omitempty"`
-	Summary       SuiteResultSummary       `json:"summary"`
+	Benchmarks    []BenchmarkResultRecord `json:"tests,omitempty"`
+	Assertions    []AssertionResultRecord `json:"assertions,omitempty"`
+	Summary       SuiteResultSummary      `json:"summary"`
 }
 
 // A summary of a test suite execution.
 type SuiteResultSummary struct {
-	TotalBenchmarks          int                   `json:"total_tests"`
-	TotalScore               int                   `json:"total_score"`
-	AverageScore             float64               `json:"average_score"`
-	ErrorCount               int                   `json:"errors"`
+	TotalBenchmarks          int                    `json:"total_tests"`
+	TotalScore               int                    `json:"total_score"`
+	AverageScore             float64                `json:"average_score"`
+	ErrorCount               int                    `json:"errors"`
 	AggregateAgentStatistics *ReportableAgentStats  `json:"agent_statistics,omitempty"`
 	AssertionSummary         AssertionResultSummary `json:"assertion_summary,omitempty"`
 }

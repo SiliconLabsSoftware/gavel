@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -184,6 +186,86 @@ func TestPromptOptsForAgentStepSkipsContinueOnFirstBenchmark(t *testing.T) {
 	opts = promptOptsForAgentStep("/tmp", ctx, f)
 	if !opts.ContinueSession {
 		t.Error("second benchmark prompt should continue session")
+	}
+}
+
+func TestPrepareAgentSuiteSharePathUsesSuiteID(t *testing.T) {
+	suite := &RawJsonSuite{Id: "Basic Q&A Suite"}
+
+	path, err := prepareAgentSuiteSharePath("./test/basic-q-and-a-suite.json", suite)
+	if err != nil {
+		t.Fatalf("prepareAgentSuiteSharePath() error: %v", err)
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("Getwd() error: %v", err)
+	}
+	expected := filepath.Join(wd, "agent-logs", runtime.GOOS, "basic-q-a-suite")
+	if path != expected {
+		t.Fatalf("prepareAgentSuiteSharePath() = %q, want %q", path, expected)
+	}
+}
+
+func TestPrepareAgentSuiteSharePathFallsBackToFilename(t *testing.T) {
+	suite := &RawJsonSuite{}
+
+	path, err := prepareAgentSuiteSharePath("./test/My Weird Suite.json", suite)
+	if err != nil {
+		t.Fatalf("prepareAgentSuiteSharePath() error: %v", err)
+	}
+	if !filepath.IsAbs(path) {
+		t.Fatalf("expected absolute share path, got %q", path)
+	}
+	if filepath.Base(filepath.FromSlash(path)) != "my-weird-suite" {
+		t.Fatalf("unexpected share filename: %q", path)
+	}
+}
+
+func TestApplyPromptOptionsAddsAgentSharePath(t *testing.T) {
+	ctx, err := CreateGavelContext("dummy", 0)
+	if err != nil {
+		t.Fatalf("CreateGavelContext(dummy): %v", err)
+	}
+	impl := ctx.(*GavelContextImplementation)
+	impl.setSuiteAgentSharePath("./agent-logs/darwin/basic-suite")
+
+	opts := impl.applyPromptOptions(ai_agent.PromptOpts(quietFeedback()))
+	if opts.SharePath != "./agent-logs/darwin/basic-suite-prompt-001" {
+		t.Fatalf("SharePath = %q", opts.SharePath)
+	}
+}
+
+func TestApplyPromptOptionsUsesDistinctAgentSharePathsPerPrompt(t *testing.T) {
+	ctx, err := CreateGavelContext("dummy", 0)
+	if err != nil {
+		t.Fatalf("CreateGavelContext(dummy): %v", err)
+	}
+	impl := ctx.(*GavelContextImplementation)
+	impl.setSuiteAgentSharePath("./agent-logs/darwin/basic-suite")
+
+	opts1 := impl.applyPromptOptions(ai_agent.PromptOpts(quietFeedback()))
+	opts2 := impl.applyPromptOptions(ai_agent.PromptOpts(quietFeedback()))
+	if opts1.SharePath == opts2.SharePath {
+		t.Fatalf("expected distinct SharePath values, got %q", opts1.SharePath)
+	}
+	if opts2.SharePath != "./agent-logs/darwin/basic-suite-prompt-002" {
+		t.Fatalf("second SharePath = %q", opts2.SharePath)
+	}
+}
+
+func TestApplyPromptOptionsLeavesExistingAgentSharePathAlone(t *testing.T) {
+	ctx, err := CreateGavelContext("dummy", 0)
+	if err != nil {
+		t.Fatalf("CreateGavelContext(dummy): %v", err)
+	}
+	impl := ctx.(*GavelContextImplementation)
+	impl.setSuiteAgentSharePath("./agent-logs/darwin/basic-suite")
+
+	opts := ai_agent.PromptOpts(quietFeedback())
+	opts.SharePath = "./custom-share-path"
+	opts = impl.applyPromptOptions(opts)
+	if opts.SharePath != "./custom-share-path" {
+		t.Fatalf("SharePath = %q, want custom value", opts.SharePath)
 	}
 }
 
@@ -703,6 +785,28 @@ func TestBenchmarkProjectDirectoryRunWithDummy(t *testing.T) {
 	}
 	if result.Grade().Score != 10 {
 		t.Errorf("Grade().Score = %d, want 10 (dummy always succeeds)", result.Grade().Score)
+	}
+}
+
+func TestBenchmarkProjectDirectoryRejectsEmptyExpectedFile(t *testing.T) {
+	ctx, err := CreateGavelContext("dummy", 0)
+	if err != nil {
+		t.Fatalf("CreateGavelContext error: %v", err)
+	}
+	test := &BenchmarkProjectDirectory{
+		TestLabel:  "invalid-dir-test",
+		Directory:  "/tmp",
+		TestPrompt: "Do something useful",
+		ExpectedResult: []BenchmarkProjectDirectoryExpectations{
+			{File: "", Changes: "Something should change"},
+		},
+	}
+	_, err = test.ExecuteBenchmark(ctx, test.Directory, quietFeedback())
+	if err == nil {
+		t.Fatal("ExecuteBenchmark() should reject empty expected file")
+	}
+	if !strings.Contains(err.Error(), `expected[0].file is required`) {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }
 

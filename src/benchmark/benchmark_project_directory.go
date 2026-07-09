@@ -55,6 +55,9 @@ func (t *BenchmarkProjectDirectory) Label() string {
 }
 
 func (t *BenchmarkProjectDirectory) ExecuteBenchmark(ctx GavelContext, rootDir string, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
+	if err := validateProjectDirectoryExpectations(t.ExpectedResult); err != nil {
+		return nil, fmt.Errorf("invalid expected entry for benchmark %q: %w", t.TestLabel, err)
+	}
 	testDir := filepath.Join(rootDir, t.Directory)
 	absTestDir, err := filepath.Abs(testDir)
 	if err != nil {
@@ -77,6 +80,15 @@ func (t *BenchmarkProjectDirectory) ExecuteBenchmark(ctx GavelContext, rootDir s
 	}
 
 	return scoreProjectDirectoryResult(ctx, t, rootDir, response.Statistics(), f)
+}
+
+func validateProjectDirectoryExpectations(expectations []BenchmarkProjectDirectoryExpectations) error {
+	for i, exp := range expectations {
+		if strings.TrimSpace(exp.File) == "" {
+			return fmt.Errorf("expected[%d].file is required", i)
+		}
+	}
+	return nil
 }
 
 func scoreProjectDirectoryResult(ctx GavelContext, test *BenchmarkProjectDirectory, rootDir string, taskStats ai_agent.AgentStatistics, f *w_go.FeedbackStyle) (AiBenchmarkResult, error) {
