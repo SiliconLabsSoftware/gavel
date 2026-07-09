@@ -3,7 +3,7 @@ module silabs/gavel/gavel-dev
 go 1.25.6
 
 require (
-	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260623121349-9fbb5d811a22
+	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260701203357-27599e6ab6ed
 	github.com/SiliconLabsSoftware/util-go v0.1.2
 	github.com/spf13/cobra v1.10.2
 )
@@ -13,8 +13,8 @@ require (
 	github.com/cavaliergopher/grab/v3 v3.0.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/exp v0.0.0-20260611194520-c48552f49976 // indirect
-	golang.org/x/sys v0.46.0 // indirect
-	golang.org/x/term v0.44.0 // indirect
+	golang.org/x/sys v0.47.0 // indirect
+	golang.org/x/term v0.45.0 // indirect
 )
 
 require (
