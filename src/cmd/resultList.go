@@ -53,7 +53,9 @@ var resultListCmd = &cobra.Command{
 			if err := json.Unmarshal(data, &sr); err != nil {
 				cobra.CheckErr(fmt.Errorf("decode %q: %w", path, err))
 			}
-			totalDurationNs += sr.Summary.AggregateAgentStatistics.Duration().Nanoseconds()
+			if sr.Summary.AggregateAgentStatistics != nil {
+				totalDurationNs += sr.Summary.AggregateAgentStatistics.Duration().Nanoseconds()
+			}
 			totalTests += sr.Summary.TotalBenchmarks
 			weightedScoreSum += sr.Summary.AverageScore
 			filesRead++
