@@ -5,7 +5,6 @@ package cmd
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -29,14 +28,7 @@ The artifactory-directory argument is the target path in Artifactory (for exampl
 		localDir, err := cmd.Flags().GetString(ArgLocalResultDir)
 		cobra.CheckErr(err)
 
-		target := rtRepo
-		if target != "" && !strings.HasSuffix(target, "/") {
-			target += "/"
-		}
-		target += rtDir
-		if target != "" && !strings.HasSuffix(target, "/") {
-			target += "/"
-		}
+		target := artifactoryResultTarget(rtRepo, rtDir)
 
 		err = w_dev.UploadDirectory(localDir, target)
 		cobra.CheckErr(err)
