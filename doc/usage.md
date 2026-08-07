@@ -388,10 +388,11 @@ Usage:
   gavel slt [command]
 
 Available Commands:
+  defaults    Prints the slt_default.ini content for an update site.
   get         Gets the SLT and installs it.
-  install     Write the embedded Simplicity Installer recipe to ai-sdk-install.toml.
+  install     Install packages using the local full-install recipe via SLT.
   locate      Locates the SLT binary.
-  recipe      Prints the built-in slt recipe.
+  recipe      Prints a recipe from the SLT install.
 ```
 
 ### `gavel slt get`
@@ -403,14 +404,45 @@ Usage:
   gavel slt get [flags]
 
 Flags:
-      --daily                   Use daily slt update site.
-      --feature/python-mcp-a3   Use AI Enabled SDK slt update site.
-  -f, --force                   Force installation even if SLT is already installed.
-      --unstable                Use unstable slt update site.
-      --update-site string      Use a custom slt update site. Overrides --daily and --unstable.
+  -f, --force          Force installation even if SLT is already installed.
+      --site string    SLT update site alias (e.g. ai, daily, unstable, or a custom path). (default "ai")
 ```
 
-### `gavel slt install` / `gavel slt locate` / `gavel slt recipe`
+### `gavel slt defaults`
+
+```
+Prints the content of slt_default.ini as produced for a given SLT update site.
+
+Usage:
+  gavel slt defaults [flags]
+
+Flags:
+      --site string    SLT update site alias (e.g. ai, daily, unstable, or a custom path). (default "ai")
+```
+
+### `gavel slt recipe`
+
+```
+Prints gui/recipes/<recipe>.toml from the local SLT installation directory. Defaults to full-install. With --all, prints the names of all files in gui/recipes.
+
+Usage:
+  gavel slt recipe [flags]
+
+Flags:
+      --all              Print the names of all recipe files in gui/recipes.
+      --recipe string    Recipe name to print (loads gui/recipes/<recipe>.toml). (default "full-install")
+```
+
+### `gavel slt install`
+
+```
+Reads gui/recipes/full-install.toml from the local SLT install, writes it to ai-sdk-install-temp.toml, and installs via SLT.
+
+Usage:
+  gavel slt install [flags]
+```
+
+### `gavel slt locate`
 
 No additional flags beyond globals; see `--help` for each.
 

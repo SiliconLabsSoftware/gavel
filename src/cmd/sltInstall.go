@@ -4,7 +4,6 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 import (
-	_ "embed"
 	"fmt"
 	"os"
 
@@ -14,16 +13,17 @@ import (
 	"github.com/spf13/cobra"
 )
 
-//go:embed ai-sdk-install.toml
-var aiSdkInstallToml string
-
 const aiSdkInstallTomlFileName = "ai-sdk-install-temp.toml"
 
 var sltInstallCmd = &cobra.Command{
 	Use:   "install",
-	Short: "Write the embedded Simplicity Installer recipe to ai-sdk-install.toml.",
+	Short: "Install packages using the local full-install recipe via SLT.",
+	Long:  `Reads gui/recipes/full-install.toml from the local SLT install, writes it to ai-sdk-install-temp.toml, and installs via SLT.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		err := os.WriteFile(aiSdkInstallTomlFileName, []byte(aiSdkInstallToml), 0644)
+		content, err := fetchFullInstallRecipe()
+		cobra.CheckErr(err)
+
+		err = os.WriteFile(aiSdkInstallTomlFileName, []byte(content), 0644)
 		cobra.CheckErr(err)
 		fmt.Printf("%v Wrote %s\n", _e(w_go.EmojiCheck), aiSdkInstallTomlFileName)
 
