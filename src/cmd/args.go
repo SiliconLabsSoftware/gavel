@@ -4,6 +4,8 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 const ArgAll = "all"
+const ArgRecipe = "recipe"
+const ArgSite = "site"
 const ArgQuiet = "quiet"
 const ArgNoEmoji = "no-emoji"
 const ArgAgent = "agent"

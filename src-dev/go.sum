@@ -10,10 +10,14 @@ github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260623121349-9fbb5d811a22 
 github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260623121349-9fbb5d811a22/go.mod h1:qUs77xs1q5HwCKMDCn72Lg2TsmPygkdOgpMR5Fxu89M=
 github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260701203357-27599e6ab6ed h1:7ACuKCpym/OvJ2nqKr3Se+o2svr+UApBBH3pg35nSE8=
 github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260701203357-27599e6ab6ed/go.mod h1:qUs77xs1q5HwCKMDCn72Lg2TsmPygkdOgpMR5Fxu89M=
+github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260806132127-ea6fb6916a79 h1:JRKNUQ7exbnia86RT21Mq6s6yR0FwWXhC9UOAsCxd4g=
+github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260806132127-ea6fb6916a79/go.mod h1:qUs77xs1q5HwCKMDCn72Lg2TsmPygkdOgpMR5Fxu89M=
 github.com/SiliconLabsSoftware/util-go v0.0.12 h1:CAZrFDjZ/paAOI6dl2V4MMxv6ennAPYFvbhJDzlCmJc=
 github.com/SiliconLabsSoftware/util-go v0.0.12/go.mod h1:d8lwpZxay8gUWQ8huO98+QWbS4vPFVZHjY05ntlFi+o=
 github.com/SiliconLabsSoftware/util-go v0.1.2 h1:4KhMk2c3UdClxGQP6p2p6W5cKuxeMLt+N0/da5DGpoo=
 github.com/SiliconLabsSoftware/util-go v0.1.2/go.mod h1:YTZKWpNCEjx7Jav7PDiMzQEaJ1xLwIKXG5e0nNNUNlQ=
+github.com/SiliconLabsSoftware/util-go v0.1.7 h1:lwndaSsNGcyMYbojhYyoUrHpr7rY5CPyDwJSYkMLfu0=
+github.com/SiliconLabsSoftware/util-go v0.1.7/go.mod h1:YTZKWpNCEjx7Jav7PDiMzQEaJ1xLwIKXG5e0nNNUNlQ=
 github.com/cavaliergopher/grab/v3 v3.0.1 h1:4z7TkBfmPjmLAAmkkAZNX/6QJ1nNFdv3SdIHXju0Fr4=
 github.com/cavaliergopher/grab/v3 v3.0.1/go.mod h1:1U/KNnD+Ft6JJiYoYBAimKH2XrYptb8Kl3DFGmsjpq4=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
@@ -42,6 +46,8 @@ golang.org/x/exp v0.0.0-20260529124908-c761662dc8c9 h1:4d4PbuBNwaxMXkXI8yiIYjydt
 golang.org/x/exp v0.0.0-20260529124908-c761662dc8c9/go.mod h1:d2fgXJLVs4dYDHUk5lwMIfzRzSrWCfGZb0ZqeLa/Vcw=
 golang.org/x/exp v0.0.0-20260611194520-c48552f49976 h1:X8Hz2ImujgbmetVuW+w2YkyZChE3cBpZi2P158rTG9M=
 golang.org/x/exp v0.0.0-20260611194520-c48552f49976/go.mod h1:vnf4pv9iKZXY58sQE1L86zmNWJ4159e1RkcWiLCkeEY=
+golang.org/x/exp v0.0.0-20260727155853-b88d891fe743 h1:ex206bKw+v3K0dm3andkrIF+ijyQKJG1pLgwQ2PYdQM=
+golang.org/x/exp v0.0.0-20260727155853-b88d891fe743/go.mod h1:EdfpwwqSu+0Li0mzskwHU6FWDV3t9Q+RZDo3QMUtL3Q=
 golang.org/x/sys v0.44.0 h1:ildZl3J4uzeKP07r2F++Op7E9B29JRUy+a27EibtBTQ=
 golang.org/x/sys v0.44.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
 golang.org/x/sys v0.45.0 h1:dO4czNzziLiiXplLQgBCEpCvXQ3dnkn0SdaZSYdQ+FY=
