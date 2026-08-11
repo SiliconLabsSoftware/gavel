@@ -21,15 +21,27 @@ func (a *ReportableAgentStats) Duration() time.Duration {
 func (a *ReportableAgentStats) CostUsd() float64 {
 	return a.AggregateCost
 }
-func (a *ReportableAgentStats) NumTokens() int {
-	return a.AggregateTokens
+func (a *ReportableAgentStats) InputTokens() int {
+	return a.AggregateInputTokens
+}
+func (a *ReportableAgentStats) OutputTokens() int {
+	return a.AggregateOutputTokens
+}
+func (a *ReportableAgentStats) CacheReadTokens() int {
+	return a.AggregateCacheReadTokens
+}
+func (a *ReportableAgentStats) CacheWriteTokens() int {
+	return a.AggregateCacheWriteTokens
 }
 
 func aggregateAgentStatistics(parts ...ai_agent.AgentStatistics) *ReportableAgentStats {
 	agg := &ReportableAgentStats{
-		AggregateDuration: 0,
-		AggregateCost:     0,
-		AggregateTokens:   0,
+		AggregateDuration:         0,
+		AggregateCost:             0,
+		AggregateInputTokens:      0,
+		AggregateOutputTokens:     0,
+		AggregateCacheReadTokens:  0,
+		AggregateCacheWriteTokens: 0,
 	}
 	for _, p := range parts {
 		if p == nil {
@@ -37,7 +49,10 @@ func aggregateAgentStatistics(parts ...ai_agent.AgentStatistics) *ReportableAgen
 		}
 		agg.AggregateDuration += p.Duration()
 		agg.AggregateCost += p.CostUsd()
-		agg.AggregateTokens += p.NumTokens()
+		agg.AggregateInputTokens += p.InputTokens()
+		agg.AggregateOutputTokens += p.OutputTokens()
+		agg.AggregateCacheReadTokens += p.CacheReadTokens()
+		agg.AggregateCacheWriteTokens += p.CacheWriteTokens()
 	}
 	return agg
 }
@@ -53,9 +68,12 @@ func NewSuiteResult(suiteId string, startTime time.Time, agentInfo SuiteAgentInf
 			AverageScore:    0,
 			ErrorCount:      0,
 			AggregateAgentStatistics: &ReportableAgentStats{
-				AggregateDuration: 0,
-				AggregateCost:     0.0,
-				AggregateTokens:   0,
+				AggregateDuration:         0,
+				AggregateCost:             0.0,
+				AggregateInputTokens:      0,
+				AggregateOutputTokens:     0,
+				AggregateCacheReadTokens:  0,
+				AggregateCacheWriteTokens: 0,
 			},
 		},
 	}

@@ -115,6 +115,7 @@ Usage:
 
 Flags:
       --continue-session   Continue the agent's previous session when the backend supports it.
+      --no-stats           Do not print agent statistics after the response.
       --prompt string      Prompt sent to the agent. (required)
       --session string     Explicit backend session id to resume or attach to when supported.
 ```
