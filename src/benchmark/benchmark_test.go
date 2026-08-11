@@ -551,7 +551,19 @@ func (m AgentStatisticsMock) Duration() time.Duration {
 	return m.duration
 }
 
-func (m AgentStatisticsMock) NumTokens() int {
+func (m AgentStatisticsMock) InputTokens() int {
+	return 0
+}
+
+func (m AgentStatisticsMock) OutputTokens() int {
+	return 0
+}
+
+func (m AgentStatisticsMock) CacheReadTokens() int {
+	return 0
+}
+
+func (m AgentStatisticsMock) CacheWriteTokens() int {
 	return 0
 }
 

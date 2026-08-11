@@ -89,10 +89,10 @@ jobs:
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what this project contains?"
 
       - name: '🍭 Get slt for AI Enabled SDK install.'
-        run: ./gavel slt get
+        run: ./gavel slt install
 
       - name: '🍭 Install AI Enabled SDK.'
-        run: ./gavel slt install
+        run: ./gavel sdk install
 
       - name: '🍭 Check what MCP servers we got.'
         run: ./gavel mcp list -a ${{ matrix.agent }}

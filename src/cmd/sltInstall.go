@@ -5,7 +5,7 @@ package cmd
 
 import (
 	"fmt"
-	"os"
+	"strings"
 
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -13,28 +13,43 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const aiSdkInstallTomlFileName = "ai-sdk-install-temp.toml"
-
 var sltInstallCmd = &cobra.Command{
 	Use:   "install",
-	Short: "Install packages using the local full-install recipe via SLT.",
-	Long:  `Reads gui/recipes/full-install.toml from the local SLT install, writes it to ai-sdk-install-temp.toml, and installs via SLT.`,
+	Short: "Installs the SLT binary.",
+	Long:  `Downloads SLT from artifactory and installs it to ~/.silabs/.slt/`,
 	Run: func(cmd *cobra.Command, args []string) {
-		content, err := fetchFullInstallRecipe()
-		cobra.CheckErr(err)
+		var ctx *w_dev.SltContext
+		force, err := cmd.Flags().GetBool(ArgForce)
+		if err != nil {
+			cobra.CheckErr(err)
+		}
+		ctx, err = w_dev.SltLocate()
+		if err != nil {
+			cobra.CheckErr(err)
+		}
 
-		err = os.WriteFile(aiSdkInstallTomlFileName, []byte(content), 0644)
+		sltUpdateSiteToUse, err := sltUpdateSiteFromCmd(cmd)
 		cobra.CheckErr(err)
-		fmt.Printf("%v Wrote %s\n", _e(w_go.EmojiCheck), aiSdkInstallTomlFileName)
+		fmt.Printf("%v Using SLT update site: %s (%s)\n", _e(w_go.EmojiMagnifierRight), sltUpdateSiteToUse.Alias, sltUpdateSiteToUse.Path)
 
-		ctx, err := w_dev.SltLocate()
-		cobra.CheckErr(err)
+		if ctx != nil && !force {
+			fmt.Printf("%v SLT is already installed at: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
+		} else {
+			ctx, err = w_dev.SltGet(sltUpdateSiteToUse)
+			cobra.CheckErr(err)
+			fmt.Printf("%v SLT installed to: %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation())
+		}
 
-		_, err = ctx.InstallRecipe(aiSdkInstallTomlFileName)
-		cobra.CheckErr(err)
+		sltVersion, err := ctx.RunAndPrintVersion()
+		if err != nil {
+			cobra.CheckErr(err)
+		}
+		fmt.Printf("%v %s\n", _e(w_go.EmojiMagnifierRight), strings.TrimSpace(sltVersion))
 	},
 }
 
 func init() {
 	sltCmd.AddCommand(sltInstallCmd)
+	sltInstallCmd.Flags().BoolP(ArgForce, "f", false, "Force installation even if SLT is already installed.")
+	addSltSiteFlag(sltInstallCmd)
 }

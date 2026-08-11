@@ -39,6 +39,8 @@ gavel [command]
 | `result` | Summarize or upload suite result JSON files. |
 | `selfcheck` | Environment validation entry point. |
 | `server` | Query configured LLM server (models, API, etc.). |
+| `sdk` | Toplevel command for running various SDK operations. |
+| `slc` | Toplevel command for running various slc operations. |
 | `slt` | Silicon Labs Tool (`slt`) helpers. |
 | `test` | Run a benchmark suite from a JSON file. |
 | `version` | Print embedded Gavel version. |
@@ -113,6 +115,7 @@ Usage:
 
 Flags:
       --continue-session   Continue the agent's previous session when the backend supports it.
+      --no-stats           Do not print agent statistics after the response.
       --prompt string      Prompt sent to the agent. (required)
       --session string     Explicit backend session id to resume or attach to when supported.
 ```
@@ -379,6 +382,17 @@ Available Commands under models:
 
 ---
 
+## `gavel slc`
+
+```
+Toplevel command for running various slc operations.
+
+Usage:
+  gavel slc [command]
+```
+
+---
+
 ## `gavel slt`
 
 ```
@@ -389,19 +403,18 @@ Usage:
 
 Available Commands:
   defaults    Prints the slt_default.ini content for an update site.
-  get         Gets the SLT and installs it.
-  install     Install packages using the local full-install recipe via SLT.
+  install     Installs the SLT binary.
   locate      Locates the SLT binary.
   recipe      Prints a recipe from the SLT install.
 ```
 
-### `gavel slt get`
+### `gavel slt install`
 
 ```
 Downloads SLT from artifactory and installs it to ~/.silabs/.slt/
 
 Usage:
-  gavel slt get [flags]
+  gavel slt install [flags]
 
 Flags:
   -f, --force          Force installation even if SLT is already installed.
@@ -433,18 +446,32 @@ Flags:
       --recipe string    Recipe name to print (loads gui/recipes/<recipe>.toml). (default "full-install")
 ```
 
-### `gavel slt install`
+### `gavel slt locate`
+
+No additional flags beyond globals; see `--help` for each.
+
+---
+
+## `gavel sdk`
+
+```
+Toplevel command for running various SDK operations.
+
+Usage:
+  gavel sdk [command]
+
+Available Commands:
+  install     Installs SDK packages using the local full-install recipe via SLT.
+```
+
+### `gavel sdk install`
 
 ```
 Reads gui/recipes/full-install.toml from the local SLT install, writes it to ai-sdk-install-temp.toml, and installs via SLT.
 
 Usage:
-  gavel slt install [flags]
+  gavel sdk install [flags]
 ```
-
-### `gavel slt locate`
-
-No additional flags beyond globals; see `--help` for each.
 
 ---
 

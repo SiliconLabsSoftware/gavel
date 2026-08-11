@@ -95,9 +95,12 @@ type BenchmarkResultRecord struct {
 }
 
 type ReportableAgentStats struct {
-	AggregateDuration time.Duration `json:"duration_nanoseconds"`
-	AggregateCost     float64       `json:"cost_usd"`
-	AggregateTokens   int           `json:"token_count"`
+	AggregateDuration         time.Duration `json:"duration_nanoseconds"`
+	AggregateCost             float64       `json:"cost_usd"`
+	AggregateInputTokens      int           `json:"input_token_count"`
+	AggregateOutputTokens     int           `json:"output_token_count"`
+	AggregateCacheReadTokens  int           `json:"cache_read_token_count"`
+	AggregateCacheWriteTokens int           `json:"cache_write_token_count"`
 }
 
 func (rjs *RawJsonSuite) RootPath() string {
