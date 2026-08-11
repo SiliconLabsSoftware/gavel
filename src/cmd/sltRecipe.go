@@ -53,7 +53,7 @@ func sltInstallDir() (string, error) {
 		return "", err
 	}
 	if ctx == nil {
-		return "", fmt.Errorf("could not find slt binary; please run `gavel slt get` to install it")
+		return "", fmt.Errorf("could not find slt binary; please run `gavel slt install` to install it")
 	}
 	return filepath.Dir(ctx.BinaryLocation()), nil
 }
