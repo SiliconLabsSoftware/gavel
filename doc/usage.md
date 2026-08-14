@@ -467,10 +467,13 @@ Available Commands:
 ### `gavel sdk install`
 
 ```
-Reads gui/recipes/full-install.toml from the local SLT install, writes it to ai-sdk-install-temp.toml, and installs via SLT.
+Reads gui/recipes/full-install.toml from the local SLT install, writes it to ai-sdk-install-temp.toml, configures SLT for the selected update site, and installs via SLT.
 
 Usage:
   gavel sdk install [flags]
+
+Flags:
+      --site string    SLT update site alias (e.g. ai, daily, unstable, or a custom path). (default "ai")
 ```
 
 ---
