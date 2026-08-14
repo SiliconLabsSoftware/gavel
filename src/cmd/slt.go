@@ -25,7 +25,7 @@ func sltUpdateSiteFromCmd(cmd *cobra.Command) (w_pkg.SltUpdateSite, error) {
 }
 
 func addSltSiteFlag(cmd *cobra.Command) {
-	cmd.Flags().String(ArgSite, w_pkg.SltSiteAi.Alias, "SLT update site alias (e.g. ai, daily, unstable, or a custom path).")
+	cmd.Flags().String(ArgSite, "internal/ai-tools-beta2", "SLT update site alias (e.g. ai, daily, unstable, or a custom path).")
 }
 
 func init() {

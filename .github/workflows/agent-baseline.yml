@@ -26,6 +26,7 @@ jobs:
     needs: set-matrix
     runs-on: [prod, ubuntu, stable, medium, boston]
     env:
+      SLT_UPDATE_SITE: internal/ai-tools-beta2
       GOPRIVATE: github.com/SiliconLabsSoftware/*
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       CURSOR_MODEL: composer-2
@@ -89,7 +90,7 @@ jobs:
         run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what this project contains?"
 
       - name: '🍭 Get slt for AI Enabled SDK install.'
-        run: ./gavel slt install
+        run: ./gavel slt install --site ${{ env.SLT_UPDATE_SITE }} --force
 
       - name: '🍭 Install AI Enabled SDK.'
         run: ./gavel sdk install
