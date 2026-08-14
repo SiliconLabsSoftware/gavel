@@ -16,9 +16,9 @@ jobs:
       - id: set-matrix
         run: |
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo 'matrix={"agent":["dummy","cursor","opencode"]}' >> "$GITHUB_OUTPUT"
+            echo 'matrix={"agent":["cursor","opencode"]}' >> "$GITHUB_OUTPUT"
           else
-            echo 'matrix={"agent":["dummy","opencode"]}' >> "$GITHUB_OUTPUT"
+            echo 'matrix={"agent":["opencode"]}' >> "$GITHUB_OUTPUT"
           fi
 
   agent-baseline:
