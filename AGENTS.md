@@ -8,12 +8,13 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 
 ## Repo layout
 
-| Path       | Purpose                                                                         |
-| ---------- | ------------------------------------------------------------------------------- |
-| `src/`     | Main Gavel application. All code here is part of the shipped product.           |
-| `src-dev/` | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
-| `test/`    | Test suites (JSON). Example: `test/basic-q-and-a-suite.json`.                   |
-| `dist/`    | Build output (e.g. `gavel-<version>`).                                          |
+| Path          | Purpose                                                                         |
+| ------------- | ------------------------------------------------------------------------------- |
+| `src/`        | Main Gavel application. All code here is part of the shipped product.           |
+| `src-dev/`    | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
+| `test/`       | Test suites (JSON). Example: `test/basic-q-and-a-suite.json`.                   |
+| `dist/`       | Build output (e.g. `gavel-<version>`).                                          |
+| `src/VERSION` | Semver `X.Y.Z` (no `v` prefix); must match release tags                         |
 
 ## Go dependencies (ai-go, util-go)
 
@@ -53,6 +54,29 @@ The application imports **`github.com/SiliconLabsSoftware/ai-go`** and **`github
 - **Product behavior:** Change code under `src/`. Keep `src-dev/` for tooling/CI only.
 - **Tests:** Add or adjust suite JSON in `test/` and use `./g run -- test ...` to validate.
 - **New dependencies:** Add them in the appropriate `go.mod` (main app: `src/go.mod`). To work against local clones of **ai-go** or **util-go**, prefer a **`go.work`** file (see [Go dependencies](#go-dependencies-ai-go-util-go)) instead of committing `replace` lines.
+
+## VERSION bump policy (required for agent work)
+
+Every new unit of work that **starts from `main`** must bump the **patch** level in [`src/VERSION`](./src/VERSION) (e.g. `0.0.14` → `0.0.15`).
+
+When an AI agent authors changes in this repo:
+
+1. Check the current git branch.
+2. If the work is based on / started from **`main`**, verify whether `src/VERSION` has already been increased on the current branch relative to `origin/main` (or the merge-base with `main`).
+3. **If `src/VERSION` has not yet been increased** for this line of work, increment the patch component automatically as part of the change set.
+4. **If `src/VERSION` is already higher than on `main`** (bump already done on this branch), **do not bump again**.
+
+Do not bump for drive-by reads, docs-only exploration with no repo edits, or when explicitly told not to. Releases still require tagging `release-X.Y.Z` to match `src/VERSION` (see `.github/workflows/gavel-release.yml`).
+
+### How to check
+
+```bash
+git branch --show-current
+git show origin/main:src/VERSION 2>/dev/null || git show main:src/VERSION
+cat src/VERSION
+```
+
+Bump only the patch segment unless the user asks for a minor/major bump.
 
 ## References
 
