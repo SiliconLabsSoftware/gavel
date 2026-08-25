@@ -1078,3 +1078,198 @@ func TestParseFinalScoreFromResponse(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRawAssertionFileContains(t *testing.T) {
+	a, err := parseRawAssertion(RawAssertion{
+		Type:     "file-contains",
+		Label:    "ni-invoked",
+		File:     "$NI_INVOCATION_LOG",
+		Contains: "network-intelligence-cli",
+	})
+	if err != nil {
+		t.Fatalf("parseRawAssertion() error: %v", err)
+	}
+	if a.Type() != "file-contains" {
+		t.Errorf("Type() = %q", a.Type())
+	}
+	fc, ok := a.(*AssertionFileContains)
+	if !ok {
+		t.Fatalf("expected *AssertionFileContains, got %T", a)
+	}
+	if fc.Contains != "network-intelligence-cli" || fc.Absent {
+		t.Errorf("unexpected fields: %+v", fc)
+	}
+}
+
+func TestParseRawAssertionFileContainsRegex(t *testing.T) {
+	a, err := parseRawAssertion(RawAssertion{
+		Type:  "file-contains",
+		Label: "regex",
+		File:  "log.txt",
+		Regex: "network-intelligence-cli (ask|decode)",
+	})
+	if err != nil {
+		t.Fatalf("parseRawAssertion() error: %v", err)
+	}
+	fc := a.(*AssertionFileContains)
+	if fc.Regex == "" || fc.Contains != "" {
+		t.Errorf("unexpected fields: %+v", fc)
+	}
+}
+
+func TestParseRawAssertionFileContainsValidation(t *testing.T) {
+	_, err := parseRawAssertion(RawAssertion{Type: "file-contains", Label: "x", Contains: "a"})
+	if err == nil {
+		t.Error("expected error for missing file")
+	}
+	_, err = parseRawAssertion(RawAssertion{Type: "file-contains", Label: "x", File: "f"})
+	if err == nil {
+		t.Error("expected error when neither contains nor regex is set")
+	}
+	_, err = parseRawAssertion(RawAssertion{
+		Type: "file-contains", Label: "x", File: "f", Contains: "a", Regex: "b",
+	})
+	if err == nil {
+		t.Error("expected error when both contains and regex are set")
+	}
+	_, err = parseRawAssertion(RawAssertion{
+		Type: "file-contains", Label: "x", File: "f", Regex: "(",
+	})
+	if err == nil {
+		t.Error("expected error for invalid regex")
+	}
+}
+
+func TestAssertionFileContainsSubstringHit(t *testing.T) {
+	tmpDir := t.TempDir()
+	path := filepath.Join(tmpDir, "invocations.log")
+	if err := os.WriteFile(path, []byte("network-intelligence-cli ask -f cap.pcapng\n"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	a := &AssertionFileContains{
+		TestLabel: "hit",
+		FilePath:  "invocations.log",
+		Contains:  "network-intelligence-cli",
+	}
+	result := a.Execute(tmpDir, quietFeedback())
+	if !result.Passed() {
+		t.Errorf("Passed() = false, message = %q", result.Message())
+	}
+}
+
+func TestAssertionFileContainsSubstringMiss(t *testing.T) {
+	tmpDir := t.TempDir()
+	path := filepath.Join(tmpDir, "invocations.log")
+	if err := os.WriteFile(path, []byte("unrelated\n"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	a := &AssertionFileContains{
+		TestLabel: "miss",
+		FilePath:  "invocations.log",
+		Contains:  "network-intelligence-cli",
+	}
+	result := a.Execute(tmpDir, quietFeedback())
+	if result.Passed() {
+		t.Error("Passed() = true for missing substring")
+	}
+}
+
+func TestAssertionFileContainsRegexHit(t *testing.T) {
+	tmpDir := t.TempDir()
+	path := filepath.Join(tmpDir, "invocations.log")
+	if err := os.WriteFile(path, []byte("network-intelligence-cli decode -f x.pcapng\n"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	a := &AssertionFileContains{
+		TestLabel: "regex",
+		FilePath:  "invocations.log",
+		Regex:     `network-intelligence-cli (ask|decode|embed)`,
+	}
+	result := a.Execute(tmpDir, quietFeedback())
+	if !result.Passed() {
+		t.Errorf("Passed() = false, message = %q", result.Message())
+	}
+}
+
+func TestAssertionFileContainsGlob(t *testing.T) {
+	tmpDir := t.TempDir()
+	sub := filepath.Join(tmpDir, "logs")
+	if err := os.Mkdir(sub, 0755); err != nil {
+		t.Fatalf("Mkdir: %v", err)
+	}
+	path := filepath.Join(sub, "run-001.log")
+	if err := os.WriteFile(path, []byte("network-intelligence-cli ask\n"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	a := &AssertionFileContains{
+		TestLabel: "glob",
+		FilePath:  "logs/*.log",
+		Contains:  "network-intelligence-cli",
+	}
+	result := a.Execute(tmpDir, quietFeedback())
+	if !result.Passed() {
+		t.Errorf("Passed() = false, message = %q", result.Message())
+	}
+}
+
+func TestAssertionFileContainsAbsent(t *testing.T) {
+	tmpDir := t.TempDir()
+	path := filepath.Join(tmpDir, "invocations.log")
+	if err := os.WriteFile(path, []byte("network-intelligence-cli ask\n"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+
+	absentPass := &AssertionFileContains{
+		TestLabel: "no-hardware",
+		FilePath:  "invocations.log",
+		Regex:     `network-intelligence-cli (sniffer|sdm)`,
+		Absent:    true,
+	}
+	result := absentPass.Execute(tmpDir, quietFeedback())
+	if !result.Passed() {
+		t.Errorf("Absent pass: Passed() = false, message = %q", result.Message())
+	}
+
+	absentFail := &AssertionFileContains{
+		TestLabel: "found-ask",
+		FilePath:  "invocations.log",
+		Contains:  "network-intelligence-cli ask",
+		Absent:    true,
+	}
+	result = absentFail.Execute(tmpDir, quietFeedback())
+	if result.Passed() {
+		t.Error("Absent fail: Passed() = true when substring is present")
+	}
+}
+
+func TestAssertionFileContainsMissingFile(t *testing.T) {
+	tmpDir := t.TempDir()
+	a := &AssertionFileContains{
+		TestLabel: "missing",
+		FilePath:  "nope.log",
+		Contains:  "anything",
+		Absent:    true,
+	}
+	result := a.Execute(tmpDir, quietFeedback())
+	if result.Passed() {
+		t.Error("Passed() = true for missing file even with Absent=true")
+	}
+}
+
+func TestAssertionFileContainsEnvExpansion(t *testing.T) {
+	tmpDir := t.TempDir()
+	path := filepath.Join(tmpDir, "env-log.txt")
+	if err := os.WriteFile(path, []byte("network-intelligence-cli ask\n"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	t.Setenv("NI_INVOCATION_LOG", path)
+	a := &AssertionFileContains{
+		TestLabel: "env",
+		FilePath:  "$NI_INVOCATION_LOG",
+		Contains:  "network-intelligence-cli",
+	}
+	result := a.Execute(tmpDir, quietFeedback())
+	if !result.Passed() {
+		t.Errorf("Passed() = false, message = %q", result.Message())
+	}
+}

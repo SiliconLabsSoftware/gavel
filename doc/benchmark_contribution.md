@@ -17,8 +17,9 @@ Every suite file is one JSON object. The following top-level keys are supported:
 | **`reuse_session`** | Optional | Boolean. When **`true`**, Gavel asks the configured agent to **reuse one backend session** across the main prompts of successive tests in that suite, starting from the **second** test (the first test always starts a fresh session so agents like Copilot do not inherit a stale working directory from an unrelated prior run). Each Q&A scoring step still uses a **fresh** session so grading stays isolated. When omitted or **`false`**, each test’s main prompt starts a **new** agent session. |
 | **`q-and-a`** | Optional* | Array of Q&A test objects (see below). |
 | **`project-directory`** | Optional* | Array of project-directory test objects (see below). |
+| **`assertions`** | Optional | Array of pass/fail checks run **after** all benchmarks (see [Assertions](#assertions)). |
 
-\*At least one of **`q-and-a`** or **`project-directory`** should be non-empty so the suite actually runs tests. You may include **both** arrays in the same file; Gavel runs **all** `q-and-a` entries first, in order, then **all** `project-directory` entries, in order.
+\*At least one of **`q-and-a`** or **`project-directory`** should be non-empty so the suite actually runs graded tests. Assertion-only suites are also valid. You may include **both** graded arrays in the same file; Gavel runs **all** `q-and-a` entries first, in order, then **all** `project-directory` entries, in order, then **all** `assertions`.
 
 ## Q&A suites (`q-and-a`)
 
@@ -98,7 +99,69 @@ Assume the suite file is `test/my-suite.json` and a folder `test/demo-app/` exis
 
 ## Combining both kinds in one file
 
-A single JSON document may list **`q-and-a`** and **`project-directory`** together. Execution order is deterministic: **all Q&A rows first**, then **all project-directory rows**, each block in array order.
+A single JSON document may list **`q-and-a`** and **`project-directory`** together. Execution order is deterministic: **all Q&A rows first**, then **all project-directory rows**, each block in array order, then **all assertions**.
+
+## Assertions
+
+Assertions are **binary pass/fail** checks that run **after** every graded benchmark in the suite. They do not produce a 1–10 score. Failed assertions are recorded in the suite result JSON. With **`--stop-on-error`**, a failed assertion stops the suite (low LLM grades alone do not).
+
+Each element of the **`assertions`** array is an object with a **`type`**, a **`label`**, and type-specific fields.
+
+### `file-exists`
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| **`type`** | Yes | `"file-exists"` |
+| **`label`** | Yes | Stable name for the assertion. |
+| **`file`** | Yes | Path relative to the suite root. Passes if the path exists and is a regular file (not a directory). |
+
+### `execute-success`
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| **`type`** | Yes | `"execute-success"` |
+| **`label`** | Yes | Stable name for the assertion. |
+| **`directory`** | Yes | Working directory relative to the suite root. |
+| **`command`** | Yes | Shell command (`sh -c`). Passes if the exit code is 0. |
+
+### `file-contains`
+
+Checks that a file (or glob match) contains — or does **not** contain — a substring or regular expression. Useful for proving an agent invoked a CLI by grepping an invocation log written by a PATH shim.
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| **`type`** | Yes | `"file-contains"` |
+| **`label`** | Yes | Stable name for the assertion. |
+| **`file`** | Yes | Path relative to the suite root, an absolute path, or a filepath glob. Environment variables are expanded (`os.ExpandEnv`), so `$NI_INVOCATION_LOG` works. |
+| **`contains`** | Exactly one of `contains` / `regex` | Literal substring that must appear in at least one matched file. |
+| **`regex`** | Exactly one of `contains` / `regex` | Go regexp that must match at least one matched file. |
+| **`absent`** | Optional | When **`true`**, inverts only the **content** check: the assertion passes if the substring/regex is **not** found. A missing file or zero glob matches is always a failure (including with `absent`), so a broken harness cannot silently pass. |
+
+```json
+{
+  "assertions": [
+    {
+      "type": "file-contains",
+      "label": "ni-cli-was-invoked",
+      "file": "$NI_INVOCATION_LOG",
+      "contains": "network-intelligence-cli"
+    },
+    {
+      "type": "file-contains",
+      "label": "ni-analysis-subcommands-used",
+      "file": "$NI_INVOCATION_LOG",
+      "regex": "network-intelligence-cli (ask|decode|embed)"
+    },
+    {
+      "type": "file-contains",
+      "label": "no-hardware-subcommands",
+      "file": "$NI_INVOCATION_LOG",
+      "regex": "network-intelligence-cli (sniffer|sdm|debug capture)",
+      "absent": true
+    }
+  ]
+}
+```
 
 ## Running a suite from the command line
 
