@@ -6,6 +6,7 @@ package benchmark
 
 import (
 	"fmt"
+	"regexp"
 
 	"github.com/SiliconLabsSoftware/util-go/w_go"
 )
@@ -17,6 +18,9 @@ type RawAssertion struct {
 	File      string `json:"file,omitempty"`
 	Directory string `json:"directory,omitempty"`
 	Command   string `json:"command,omitempty"`
+	Contains  string `json:"contains,omitempty"`
+	Regex     string `json:"regex,omitempty"`
+	Absent    bool   `json:"absent,omitempty"`
 }
 
 // AssertionResult is the outcome of running a single pass/fail assertion.
@@ -72,6 +76,27 @@ func parseRawAssertion(raw RawAssertion) (Assertion, error) {
 			TestLabel: raw.Label,
 			Directory: raw.Directory,
 			Command:   raw.Command,
+		}, nil
+	case "file-contains":
+		if raw.File == "" {
+			return nil, fmt.Errorf("file-contains assertion %q: missing file", raw.Label)
+		}
+		hasContains := raw.Contains != ""
+		hasRegex := raw.Regex != ""
+		if hasContains == hasRegex {
+			return nil, fmt.Errorf("file-contains assertion %q: exactly one of contains or regex is required", raw.Label)
+		}
+		if hasRegex {
+			if _, err := regexp.Compile(raw.Regex); err != nil {
+				return nil, fmt.Errorf("file-contains assertion %q: invalid regex: %w", raw.Label, err)
+			}
+		}
+		return &AssertionFileContains{
+			TestLabel: raw.Label,
+			FilePath:  raw.File,
+			Contains:  raw.Contains,
+			Regex:     raw.Regex,
+			Absent:    raw.Absent,
 		}, nil
 	default:
 		return nil, fmt.Errorf("unknown assertion type %q", raw.Type)
