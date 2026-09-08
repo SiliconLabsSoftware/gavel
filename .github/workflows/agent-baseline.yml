@@ -26,7 +26,7 @@ jobs:
     needs: set-matrix
     runs-on: [prod, ubuntu, stable, medium, boston]
     env:
-      SLT_UPDATE_SITE: internal/ai-tools-beta2
+      SLT_UPDATE_SITE: internal/sts-6.2.2
       GOPRIVATE: github.com/SiliconLabsSoftware/*
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       CURSOR_MODEL: composer-2
