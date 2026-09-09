@@ -91,7 +91,7 @@ jobs:
           repositories: ${{ github.event.repository.name }},util-go,ai-go,sdm
 
       - name: '⚖️ Gavel: selfcheck.'
-        uses: SiliconLabsSoftware/gavel@release-0.0.13
+        uses: SiliconLabsSoftware/gavel@release-0.1.0
         with:
           args: 'selfcheck'
           gh_token: ${{ steps.app-token.outputs.token }}
