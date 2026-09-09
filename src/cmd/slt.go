@@ -16,6 +16,9 @@ var sltCmd = &cobra.Command{
 	Long:  `Use these commands to interact with the SLT.`,
 }
 
+// defaultSltUpdateSiteAlias is used when --site is omitted on commands that take it.
+const defaultSltUpdateSiteAlias = "internal/sts-6.2.2"
+
 func sltUpdateSiteFromCmd(cmd *cobra.Command) (w_pkg.SltUpdateSite, error) {
 	siteAlias, err := cmd.Flags().GetString(ArgSite)
 	if err != nil {
@@ -25,7 +28,7 @@ func sltUpdateSiteFromCmd(cmd *cobra.Command) (w_pkg.SltUpdateSite, error) {
 }
 
 func addSltSiteFlag(cmd *cobra.Command) {
-	cmd.Flags().String(ArgSite, "internal/sts-6.2.2", "SLT update site alias (e.g. ai, daily, unstable, or a custom path).")
+	cmd.Flags().String(ArgSite, defaultSltUpdateSiteAlias, "SLT update site alias (e.g. ai, daily, unstable, or a custom path).")
 }
 
 func init() {
