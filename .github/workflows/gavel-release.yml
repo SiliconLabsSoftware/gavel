@@ -95,3 +95,15 @@ jobs:
         with:
           args: 'selfcheck'
           gh_token: ${{ steps.app-token.outputs.token }}
+
+      - name: '⚖️ Gavel: site list.'
+        uses: SiliconLabsSoftware/gavel@release-0.1.0
+        with:
+          args: 'slt site --all'
+          gh_token: ${{ steps.app-token.outputs.token }}
+
+      - name: '⚖️ Gavel: slt install.'
+        uses: SiliconLabsSoftware/gavel@release-0.1.0
+        with:
+          args: 'slt install --force'
+          gh_token: ${{ steps.app-token.outputs.token }}
