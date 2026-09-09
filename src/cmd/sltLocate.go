@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
@@ -30,6 +31,17 @@ var sltLocateCmd = &cobra.Command{
 				cobra.CheckErr(err)
 			}
 			fmt.Printf("%v SLT is available at: %s\n%v %s\n", _e(w_go.EmojiCheck), ctx.BinaryLocation(), _e(w_go.EmojiMagnifierRight), strings.TrimSpace(version))
+			info, err := ctx.ReadInstallInfo()
+			if err != nil {
+				if os.IsNotExist(err) {
+					fmt.Printf("%v WARNING: slt-info.json not found\n", _e(w_go.EmojiWarning))
+				} else {
+					cobra.CheckErr(err)
+				}
+			} else {
+				fmt.Printf("  %v sourceUrl: %s\n", _e(w_go.EmojiSubtree), info.SourceURL)
+				fmt.Printf("  %v updateSite: %s\n", _e(w_go.EmojiSubtree), info.UpdateSite)
+			}
 		}
 	},
 }

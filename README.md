@@ -20,6 +20,7 @@ This repo is the implementation following the
     - [Install with winst](#install-with-winst)
     - [Download from Artifactory](#download-from-artifactory)
     - [Install with slt (internal unstable site)](#install-with-slt-internal-unstable-site)
+    - [SLT update sites (`--site`)](#slt-update-sites---site)
     - [Use from GitHub Actions](#use-from-github-actions)
   - [Developer setup](#developer-setup)
   - [Repo organization](#repo-organization)
@@ -81,6 +82,59 @@ slt install gavel
 
 Use your site’s `slt` documentation for authentication, updates, and where the binary is placed. Do note that `slt` method may give you an older version than Artifactory if the latest release has not been promoted to unstable yet.
 
+### SLT update sites (`--site`)
+
+Several Gavel commands that talk to SLT (for example `gavel slt install`, `gavel slt site`, `gavel sdk install`) accept a **`--site`** flag. That value selects which SLT **update site** under Artifactory is used when downloading or configuring SLT.
+
+#### How an alias resolves
+
+1. **Built-in aliases** — Gavel always knows `daily` and `unstable` (each maps to a path of the same name).
+2. **Remote aliases** — Gavel also loads a shared JSON map of additional `alias → path` entries (see below). Built-in names win if both define the same alias.
+3. **Anything else** — treated as a literal update-site path (for example `internal/sts-6.2.2`).
+
+Resolved paths are under the Studio development update-sites tree, for example  
+`…/studio-generic-development/v6/update-sites/<path>/…`.
+
+#### Default when `--site` is omitted
+
+If you do **not** pass `--site`, Gavel does **not** hardcode the production default as the flag value. Instead it:
+
+1. Fetches the remote alias map (10 second timeout; failure is ignored for normal commands).
+2. If that map contains the key **`gavel-default`**, uses the site path stored there.
+3. Otherwise falls back to the local built-in path `internal/sts-6.2.2`.
+
+So the “current default update site” for Gavel is controlled by publishing `gavel-default` in the shared JSON, not by shipping a new Gavel binary.
+
+#### Remote alias map (source of truth)
+
+Additional aliases (including **`gavel-default`**) come from this Artifactory file:
+
+[https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json](https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json)
+
+Example shape (values change over time—open the URL for the live content):
+
+```json
+{
+  "gavel-default": "internal/sts-6.2.2",
+  "unstable": "unstable",
+  "daily": "daily",
+  "ai": "internal/sts-6.2.2"
+}
+```
+
+Silicon Labs network access is required to read that URL. If the download fails or times out, commands that need a site still run using built-ins and the local fallback default; only listing is noisy about the failure (see below).
+
+#### Inspect what Gavel will use
+
+```bash
+gavel slt site          # path (and alias) for the effective default, or for --site …
+gavel slt site --all    # default plus all built-in and remote aliases
+```
+
+`gavel slt site --all` prints the effective `<default>` path first, then known aliases. If the remote JSON could not be fetched, it ends with a warning naming that URL.
+
+The GitHub Action **`site`** input is the same idea: when set it becomes `--site <value>` on the CLI; when omitted, the binary applies the defaulting rules above.
+
 ### Use from GitHub Actions
 
 You can run Gavel from workflows in any repository by using the [composite action](https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action) defined in [`action.yml`](./action.yml) in this repo. Reference it with `uses: SiliconLabsSoftware/gavel@<ref>`, where `<ref>` is a branch, tag, or commit SHA (for example `main` or `v1.2.3`). Pass `gh_token` when the step may need to download the binary: the token must allow reading release assets from `SiliconLabsSoftware/gavel`. For public releases on github.com, `${{ secrets.GITHUB_TOKEN }}` is often enough; use a personal access token stored as a repository secret (for example `PAT_TOKEN`) when your default token cannot read those assets.
@@ -106,7 +160,7 @@ jobs:
           prompt: 'List all the skills in this repo.'
 ```
 
-Inputs (`args`, `agent`, `prompt`), examples, caching, permissions, and limitations are covered in [Use as a Github action](#use-as-a-github-action).
+Inputs (`args`, `agent`, `prompt`, `site`), examples, caching, permissions, and limitations are covered in [Use as a Github action](#use-as-a-github-action).
 
 ## Developer setup
 
@@ -182,7 +236,7 @@ This repository ships a [composite action](https://docs.github.com/en/actions/sh
 
 ### What it does
 
-The action ensures a Gavel release binary is available in the **current working directory** of the step, then executes it. Optional input **`agent`** prepends `--agent <name>` to the invocation (global agent selection, same as `gavel -a`). Optional input **`prompt`** passes `--prompt` with the full string as one argument (so spaces inside the question are preserved). Optional input **`args`** supplies further command-line tokens when you are not using **`prompt`**, or supplies tokens before **`--prompt`** when **`prompt`** is set (see below). When **`prompt`** is set and **`args`** is empty, the action implies the **`ask`** subcommand.
+The action ensures a Gavel release binary is available in the **current working directory** of the step, then executes it. Optional input **`agent`** prepends `--agent <name>` to the invocation (global agent selection, same as `gavel -a`). Optional input **`site`** prepends `--site <value>` after any `--agent` (SLT update site alias or path, same as `gavel --site`). Optional input **`prompt`** passes `--prompt` with the full string as one argument (so spaces inside the question are preserved). Optional input **`args`** supplies further command-line tokens when you are not using **`prompt`**, or supplies tokens before **`--prompt`** when **`prompt`** is set (see below). When **`prompt`** is set and **`args`** is empty, the action implies the **`ask`** subcommand.
 
 1. **Presence check (skip download).** Before touching the network, the script looks for an existing binary in the step’s working directory:
    - On Windows runners: `gavel.exe`
@@ -194,10 +248,10 @@ The action ensures a Gavel release binary is available in the **current working 
    - The action maps `RUNNER_OS` and `RUNNER_ARCH` to a release zip asset on **`SiliconLabsSoftware/gavel`** (the action always pulls releases from that repository, not from the workflow’s caller repository).
    - It runs `gh release download` with a pattern `gavel-*-<platform>.zip`, expects exactly one matching file, extracts it into the current directory, and deletes the zip.
 
-3. **Run.** The action runs `./gavel.exe` on Windows if `gavel.exe` exists; otherwise it runs `chmod +x gavel` and `./gavel`. If **`agent`** is set, `--agent <value>` is passed first. If **`prompt`** is set, the action appends `--prompt` and the prompt value as a **single** argument (via the environment, not whitespace splitting), then:
+3. **Run.** The action runs `./gavel.exe` on Windows if `gavel.exe` exists; otherwise it runs `chmod +x gavel` and `./gavel`. If **`agent`** is set, `--agent <value>` is passed first. If **`site`** is set, `--site <value>` is passed next. If **`prompt`** is set, the action appends `--prompt` and the prompt value as a **single** argument (via the environment, not whitespace splitting), then:
    - If **`args`** is empty: it runs `ask` before **`--prompt`**, e.g. `./gavel --agent cursor ask --prompt 'What is the purpose of this project?'`.
    - If **`args`** is non-empty: that string is split on whitespace and passed before **`--prompt`**—use `args: ask` (and optional extra tokens) so the CLI receives a valid command, e.g. `./gavel ask --prompt '…'`.
-     If **`prompt`** is not set and **`args`** is non-empty, **`args`** is split and passed after any **`--agent`**. If **`agent`**, **`args`**, and **`prompt`** are all empty, the binary behaves as when invoked with no extra arguments (for example its banner and `gavel --help` hint).
+     If **`prompt`** is not set and **`args`** is non-empty, **`args`** is split and passed after any **`--agent`** / **`--site`**. If **`agent`**, **`site`**, **`args`**, and **`prompt`** are all empty, the binary behaves as when invoked with no extra arguments (for example its banner and `gavel --help` hint).
 
 Supported runner combinations match the published release assets: Linux x64/ARM64, Windows x64/ARM64 (same Windows zip), macOS x64/ARM64. Other `RUNNER_OS`/`RUNNER_ARCH` pairs cause the step to fail with an explicit error.
 
@@ -209,8 +263,9 @@ Supported runner combinations match the published release assets: Linux x64/ARM6
 | `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agent list` runs `./gavel agent list`.                                                                                                                                                     |
 | `agent`    | No       | When set, the action passes `--agent <value>` before `args` (same as `gavel --agent` / `-a`). Use a name from `gavel agent list` (for example `cursor`, `copilot`, `claude`, `codex`, `opencode`, `dummy`). Default is empty (gavel’s built-in default agent).                                                                                              |
 | `prompt`   | No       | When set, passes `--prompt` with this full string (spaces allowed). With empty `args`, implies `ask`. With non-empty `args`, split `args` is passed first—include `ask` when you want the same as `gavel ask --prompt "…"`. Default is empty.                                                                                                               |
+| `site`     | No       | When set, the action passes `--site <value>` after any `--agent` and before `args` (same as `gavel --site`). Use an SLT update site alias or path (for example `daily`, `unstable`, or `ai`). Default is empty (`--site` omitted); the CLI then applies [defaulting via remote `gavel-default`](#slt-update-sites---site). |
 
-`gh_token` is always required by the action definition so callers pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run. `args`, `agent`, and `prompt` are optional and only affect the final invocation.
+`gh_token` is always required by the action definition so callers pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run. `args`, `agent`, `prompt`, and `site` are optional and only affect the final invocation.
 
 ### Minimal example
 
@@ -256,6 +311,22 @@ jobs:
 ```
 
 This runs `./gavel --agent cursor test --suite path/to/suite.json`. You can still pass `-a` or `--agent` inside `args` if you insist on confusing the next person who reads the workflow; the action always places the input-driven `--agent` first.
+
+### Example with an SLT update site
+
+```yaml
+jobs:
+  install-slt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: SiliconLabsSoftware/gavel@main
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          site: daily
+          args: slt install --force
+```
+
+This runs `./gavel --site daily slt install --force`. Leave `site` unset to omit `--site` so the CLI picks the default from remote [`gavel-default`](#slt-update-sites---site) (or its local fallback).
 
 ### Example with a prompt (`ask`)
 
@@ -315,6 +386,7 @@ The file `.gavel-version` here is optional; it can be a small file you bump when
 
 - **`args` splitting:** Arguments are derived by splitting `args` on whitespace. A single shell token that itself contains spaces (for example a path with spaces) cannot be represented faithfully in `args` alone; use the **`prompt`** input for multi-word `--prompt` text, or a `run:` step / wrapper script for other flags that need embedded spaces.
 - **`agent` vs `args`:** The `agent` input is a single token (no spaces). If you also pass `--agent` or `-a` in `args`, both apply in order; prefer one or the other unless you enjoy debugging Cobra flag precedence.
+- **`site` vs `args`:** The `site` input is a single token (no spaces). If you also pass `--site` in `args`, both apply in order; prefer one or the other.
 - **`prompt`:** The value is passed through an environment variable into bash, so spaces and most characters are fine. Very exotic content (for example embedded ASCII control characters) is untested; for multiline prompts prefer a workflow `env` block or a file if you hit limits.
 - **Working directory:** The presence check and extraction both use the composite step’s current directory. Set `defaults.run.working-directory` or the step’s `working-directory` if your layout requires it.
 - **Release source:** Assets always come from `SiliconLabsSoftware/gavel` on GitHub, not from the repository that hosts the workflow.
