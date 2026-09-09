@@ -38,7 +38,7 @@ func printAllSltUpdateSites() {
 	loadErr := loadRemoteSltUpdateSiteAliases()
 
 	fmt.Printf("%v Available update site aliases:\n", _e(w_go.EmojiPointRight))
-	defaultSite := w_pkg.GetUpdateSite(defaultSltUpdateSiteAlias)
+	defaultSite := resolvedDefaultSltUpdateSite()
 	fmt.Printf("  %v <default>   %v %s\n", _e(w_go.EmojiSubtree), _e(w_go.EmojiArrowRight), defaultSite.Path)
 	for _, site := range w_pkg.KnownUpdateSites() {
 		fmt.Printf("  %v %s %v %s\n", _e(w_go.EmojiSubtree), site.Alias, _e(w_go.EmojiArrowRight), site.Path)

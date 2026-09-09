@@ -20,6 +20,7 @@ This repo is the implementation following the
     - [Install with winst](#install-with-winst)
     - [Download from Artifactory](#download-from-artifactory)
     - [Install with slt (internal unstable site)](#install-with-slt-internal-unstable-site)
+    - [SLT update sites (`--site`)](#slt-update-sites---site)
     - [Use from GitHub Actions](#use-from-github-actions)
   - [Developer setup](#developer-setup)
   - [Repo organization](#repo-organization)
@@ -80,6 +81,59 @@ slt install gavel
 ```
 
 Use your site’s `slt` documentation for authentication, updates, and where the binary is placed. Do note that `slt` method may give you an older version than Artifactory if the latest release has not been promoted to unstable yet.
+
+### SLT update sites (`--site`)
+
+Several Gavel commands that talk to SLT (for example `gavel slt install`, `gavel slt site`, `gavel sdk install`) accept a **`--site`** flag. That value selects which SLT **update site** under Artifactory is used when downloading or configuring SLT.
+
+#### How an alias resolves
+
+1. **Built-in aliases** — Gavel always knows `daily` and `unstable` (each maps to a path of the same name).
+2. **Remote aliases** — Gavel also loads a shared JSON map of additional `alias → path` entries (see below). Built-in names win if both define the same alias.
+3. **Anything else** — treated as a literal update-site path (for example `internal/sts-6.2.2`).
+
+Resolved paths are under the Studio development update-sites tree, for example  
+`…/studio-generic-development/v6/update-sites/<path>/…`.
+
+#### Default when `--site` is omitted
+
+If you do **not** pass `--site`, Gavel does **not** hardcode the production default as the flag value. Instead it:
+
+1. Fetches the remote alias map (10 second timeout; failure is ignored for normal commands).
+2. If that map contains the key **`gavel-default`**, uses the site path stored there.
+3. Otherwise falls back to the local built-in path `internal/sts-6.2.2`.
+
+So the “current default update site” for Gavel is controlled by publishing `gavel-default` in the shared JSON, not by shipping a new Gavel binary.
+
+#### Remote alias map (source of truth)
+
+Additional aliases (including **`gavel-default`**) come from this Artifactory file:
+
+[https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json](https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json)
+
+Example shape (values change over time—open the URL for the live content):
+
+```json
+{
+  "gavel-default": "internal/sts-6.2.2",
+  "unstable": "unstable",
+  "daily": "daily",
+  "ai": "internal/sts-6.2.2"
+}
+```
+
+Silicon Labs network access is required to read that URL. If the download fails or times out, commands that need a site still run using built-ins and the local fallback default; only listing is noisy about the failure (see below).
+
+#### Inspect what Gavel will use
+
+```bash
+gavel slt site          # path (and alias) for the effective default, or for --site …
+gavel slt site --all    # default plus all built-in and remote aliases
+```
+
+`gavel slt site --all` prints the effective `<default>` path first, then known aliases. If the remote JSON could not be fetched, it ends with a warning naming that URL.
+
+The GitHub Action **`site`** input is the same idea: when set it becomes `--site <value>` on the CLI; when omitted, the binary applies the defaulting rules above.
 
 ### Use from GitHub Actions
 
@@ -209,7 +263,7 @@ Supported runner combinations match the published release assets: Linux x64/ARM6
 | `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agent list` runs `./gavel agent list`.                                                                                                                                                     |
 | `agent`    | No       | When set, the action passes `--agent <value>` before `args` (same as `gavel --agent` / `-a`). Use a name from `gavel agent list` (for example `cursor`, `copilot`, `claude`, `codex`, `opencode`, `dummy`). Default is empty (gavel’s built-in default agent).                                                                                              |
 | `prompt`   | No       | When set, passes `--prompt` with this full string (spaces allowed). With empty `args`, implies `ask`. With non-empty `args`, split `args` is passed first—include `ask` when you want the same as `gavel ask --prompt "…"`. Default is empty.                                                                                                               |
-| `site`     | No       | When set, the action passes `--site <value>` after any `--agent` and before `args` (same as `gavel --site`). Use an SLT update site alias or path (for example `daily`, `unstable`, or `internal/sts-6.2.2`). Default is empty (`--site` omitted; the command keeps gavel’s built-in default).                                                              |
+| `site`     | No       | When set, the action passes `--site <value>` after any `--agent` and before `args` (same as `gavel --site`). Use an SLT update site alias or path (for example `daily`, `unstable`, or `ai`). Default is empty (`--site` omitted); the CLI then applies [defaulting via remote `gavel-default`](#slt-update-sites---site). |
 
 `gh_token` is always required by the action definition so callers pass a token; if the binary is already present, `gh` is not invoked and the token is unused for that run. `args`, `agent`, `prompt`, and `site` are optional and only affect the final invocation.
 
@@ -272,7 +326,7 @@ jobs:
           args: slt install --force
 ```
 
-This runs `./gavel --site daily slt install --force`. Leave `site` unset to omit `--site` and use the CLI default for that command.
+This runs `./gavel --site daily slt install --force`. Leave `site` unset to omit `--site` so the CLI picks the default from remote [`gavel-default`](#slt-update-sites---site) (or its local fallback).
 
 ### Example with a prompt (`ask`)
 
