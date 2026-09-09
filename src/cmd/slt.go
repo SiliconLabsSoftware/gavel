@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"sync"
+	"time"
 
 	"github.com/SiliconLabsSoftware/util-go/w_pkg"
 
@@ -24,6 +25,9 @@ const defaultSltUpdateSiteAlias = "internal/sts-6.2.2"
 // sltUpdateSiteAliasesURL is the remote JSON map of additional alias → path entries.
 const sltUpdateSiteAliasesURL = "https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json"
 
+// sltUpdateSiteAliasesTimeout caps how long we wait for the remote alias map.
+const sltUpdateSiteAliasesTimeout = 10 * time.Second
+
 var (
 	remoteSltAliasesOnce sync.Once
 	remoteSltAliasesErr  error
@@ -33,7 +37,7 @@ var (
 // callers; remoteSltAliasesErr is set so `slt site --all` can warn.
 func loadRemoteSltUpdateSiteAliases() error {
 	remoteSltAliasesOnce.Do(func() {
-		remoteSltAliasesErr = w_pkg.LoadAdditionalUpdateSiteAliases(sltUpdateSiteAliasesURL)
+		remoteSltAliasesErr = w_pkg.LoadAdditionalUpdateSiteAliases(sltUpdateSiteAliasesURL, sltUpdateSiteAliasesTimeout)
 	})
 	return remoteSltAliasesErr
 }
