@@ -4,6 +4,8 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 import (
+	"sync"
+
 	"github.com/SiliconLabsSoftware/util-go/w_pkg"
 
 	"github.com/spf13/cobra"
@@ -19,7 +21,25 @@ var sltCmd = &cobra.Command{
 // defaultSltUpdateSiteAlias is used when --site is omitted on commands that take it.
 const defaultSltUpdateSiteAlias = "internal/sts-6.2.2"
 
+// sltUpdateSiteAliasesURL is the remote JSON map of additional alias → path entries.
+const sltUpdateSiteAliasesURL = "https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json"
+
+var (
+	remoteSltAliasesOnce sync.Once
+	remoteSltAliasesErr  error
+)
+
+// loadRemoteSltUpdateSiteAliases fetches additional aliases once. Failure is non-fatal for
+// callers; remoteSltAliasesErr is set so `slt site --all` can warn.
+func loadRemoteSltUpdateSiteAliases() error {
+	remoteSltAliasesOnce.Do(func() {
+		remoteSltAliasesErr = w_pkg.LoadAdditionalUpdateSiteAliases(sltUpdateSiteAliasesURL)
+	})
+	return remoteSltAliasesErr
+}
+
 func sltUpdateSiteFromCmd(cmd *cobra.Command) (w_pkg.SltUpdateSite, error) {
+	_ = loadRemoteSltUpdateSiteAliases()
 	siteAlias, err := cmd.Flags().GetString(ArgSite)
 	if err != nil {
 		return w_pkg.SltUpdateSite{}, err
