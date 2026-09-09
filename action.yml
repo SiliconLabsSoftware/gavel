@@ -26,6 +26,11 @@ inputs:
       When set, passes "--prompt" with this value as a single argument (safe for spaces). Intended for the "ask" subcommand. If "args" is empty, "ask" is implied so the invocation is valid; if "args" is non-empty, it is passed first (include "ask" when you want a prompt-only ask flow with other flags).
     required: false
     default: ''
+  site:
+    description: >-
+      When set, passes "--site <value>" to gavel (after --agent when both are set, before args). Use an SLT update site alias or path (for example daily, unstable, or internal/sts-6.2.2). Leave empty to omit --site and use gavel's built-in default for the command.
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
@@ -36,6 +41,7 @@ runs:
         GAVEL_ARGS: ${{ inputs.args }}
         GAVEL_INPUT_AGENT: ${{ inputs.agent }}
         GAVEL_INPUT_PROMPT: ${{ inputs.prompt }}
+        GAVEL_INPUT_SITE: ${{ inputs.site }}
       run: |
         set -euo pipefail
 
@@ -101,6 +107,9 @@ runs:
         declare -a __gavel_argv=()
         if [[ -n "${GAVEL_INPUT_AGENT:-}" ]]; then
           __gavel_argv+=(--agent "${GAVEL_INPUT_AGENT}")
+        fi
+        if [[ -n "${GAVEL_INPUT_SITE:-}" ]]; then
+          __gavel_argv+=(--site "${GAVEL_INPUT_SITE}")
         fi
         if [[ -n "${GAVEL_INPUT_PROMPT:-}" ]]; then
           if [[ -n "${GAVEL_ARGS}" ]]; then
