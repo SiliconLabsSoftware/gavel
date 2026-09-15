@@ -55,6 +55,10 @@ func _e(emoji w_go.EmojiType) string {
 	return emoji.Emoji(noEmoji)
 }
 
+func _eNo() bool {
+	return noEmoji
+}
+
 func _f() *w_go.FeedbackStyle {
 	return &w_go.FeedbackStyle{
 		NoEmoji: noEmoji,
