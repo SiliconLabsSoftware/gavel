@@ -1,4 +1,6 @@
-[![Gavel Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)[![Gavel Release](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml)
+[![Gavel Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)
+[![Gavel Release](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml)
+[![Security Scan](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/trufflehog.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/trufflehog.yml)
 
 # GAVEL - Genai Agent Validation and Evaluation Laboratory
 
