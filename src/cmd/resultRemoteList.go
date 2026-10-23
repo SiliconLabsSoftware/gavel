@@ -14,7 +14,7 @@ import (
 var resultRemoteListCmd = &cobra.Command{
 	Use:   "remote-list",
 	Short: "Print a JSON listing of the Artifactory results directory.",
-	Long: `Runs jf rt search on the Artifactory results path (same target as result upload) and prints the JSON listing (see util-go w_dev.DirectoryListRaw). Requires the jf CLI configured for your environment.`,
+	Long:  `Runs jf rt search on the Artifactory results path (same target as result upload) and prints the JSON listing (see util-go w_dev.DirectoryListRaw). Requires the jf CLI configured for your environment.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		rtDir, err := cmd.Flags().GetString(ArgArtifactoryResultDir)
 		cobra.CheckErr(err)
