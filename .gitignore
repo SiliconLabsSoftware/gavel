@@ -13,8 +13,26 @@ node_modules/
 package-lock.json
 package.json
 
+# Binaries / coverage (Go)
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+*.coverprofile
+
+# Go workspace (local only; do not publish)
 go.work
 go.work.sum
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
 
 ai-sdk-install-temp.toml
 ai-sdk-install-temp.lock

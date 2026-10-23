@@ -162,6 +162,10 @@ jobs:
 
 Inputs (`args`, `agent`, `prompt`, `site`), examples, caching, permissions, and limitations are covered in [Use as a Github action](#use-as-a-github-action).
 
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Community behaviour is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md). Contributors must sign the [CLA](./CLA.md). Licensed under the [Apache License 2.0](./LICENSE.md).
+
 ## Developer setup
 
 This section is intended for developers who want to contribute to this repo.

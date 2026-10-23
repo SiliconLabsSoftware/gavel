@@ -38,6 +38,14 @@ jobs:
       - name: 'Configure git'
         run: git config --global url."https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/SiliconLabsSoftware/".insteadOf "https://github.com/SiliconLabsSoftware/"
 
+      - name: '🧹 Format check'
+        working-directory: src
+        run: test -z "$(gofmt -l .)"
+
+      - name: '🔬 Vet'
+        working-directory: src
+        run: go vet ./...
+
       - name: '🛠️ Build gavel'
         run: ./g build
 
