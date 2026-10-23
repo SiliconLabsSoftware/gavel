@@ -15,7 +15,7 @@ import (
 var resultRemoteIndexCmd = &cobra.Command{
 	Use:   "remote-index",
 	Short: "Rebuild index.json for the Artifactory results directory.",
-	Long: `Runs jf rt search on the Artifactory results path (same target as result upload) and uploads the listing as index.json (see util-go w_dev.CreateDirectoryIndex). Requires the jf CLI configured for your environment.`,
+	Long:  `Runs jf rt search on the Artifactory results path (same target as result upload) and uploads the listing as index.json (see util-go w_dev.CreateDirectoryIndex). Requires the jf CLI configured for your environment.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		rtDir, err := cmd.Flags().GetString(ArgArtifactoryResultDir)
 		cobra.CheckErr(err)

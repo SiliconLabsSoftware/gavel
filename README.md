@@ -1,4 +1,6 @@
-[![Gavel Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)[![Gavel Release](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml)
+[![Gavel Build](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel.yml)
+[![Gavel Release](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/gavel-release.yml)
+[![Security Scan](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/trufflehog.yml/badge.svg)](https://github.com/SiliconLabsSoftware/gavel/actions/workflows/trufflehog.yml)
 
 # GAVEL - Genai Agent Validation and Evaluation Laboratory
 
@@ -161,6 +163,10 @@ jobs:
 ```
 
 Inputs (`args`, `agent`, `prompt`, `site`), examples, caching, permissions, and limitations are covered in [Use as a Github action](#use-as-a-github-action).
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Community behaviour is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md). Contributors must sign the [CLA](./CLA.md). Licensed under the [Apache License 2.0](./LICENSE.md).
 
 ## Developer setup
 

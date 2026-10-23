@@ -2,8 +2,9 @@
 
 Thank you for taking the time to improve this project.
 
-## How to contribute
+Full Silicon Labs open-source contribution rules (signed commits, CLA, branch naming, PR expectations) are in [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). See also [LICENSE.md](./LICENSE.md), [CLA.md](./CLA.md), and [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
 
+## How to contribute
 **Fork this repository and open pull requests when your changes are ready.**  
 We do not accept direct pushes from outside maintainers. The usual flow is:
 
@@ -44,4 +45,4 @@ Maintainers will review and merge when the change looks good and checks pass.
 
 ## Licensing your contribution
 
-By contributing, you agree that your contribution is offered under the same terms as the rest of this repository.
+Contributions are under the [Apache License 2.0](./LICENSE.md). New contributors must sign the Silicon Labs [Contributor License Agreement](https://github.com/SiliconLabsSoftware/agreements-and-guidelines/blob/main/contributor_license_agreement.md) (see [CLA.md](./CLA.md)).
