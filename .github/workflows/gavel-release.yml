@@ -13,7 +13,7 @@ jobs:
     name: ⚒️ Build and Publish Gavel Release
     runs-on: silabs-internal
     env:
-      GOPRIVATE: github.com/SiliconLabsSoftware/*
+      GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
     steps:
       - name: 🏷️ Create GitHub App token
         id: app-token
