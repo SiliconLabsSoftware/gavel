@@ -11,7 +11,7 @@ jobs:
     name: Build and Test Gavel
     runs-on: [prod, ubuntu, stable, medium, boston]
     env:
-      GOPRIVATE: github.com/SiliconLabsSoftware/*
+      GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
 
     steps:
       - name: 🏷️ Create GitHub App token

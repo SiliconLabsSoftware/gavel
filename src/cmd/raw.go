@@ -4,6 +4,7 @@ Copyright © 2026 Silicon Labs
 package cmd
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/SiliconLabsSoftware/ai-go/ai_llm"
@@ -23,6 +24,13 @@ func getServerContext(cmd *cobra.Command) ai_llm.LlmContext {
 	ai_llm.SetHttpTimeoutSeconds(timeout)
 	svr, err := cmd.Flags().GetString("server")
 	cobra.CheckErr(err)
+	if svr == "" {
+		server := ai_llm.DefaultServer()
+		if server == nil {
+			cobra.CheckErr(fmt.Errorf("no LLM servers registered"))
+		}
+		svr = server.Name
+	}
 	lModel, err := cmd.Flags().GetString("llm")
 	cobra.CheckErr(err)
 	eModel, err := cmd.Flags().GetString("emb")
@@ -34,8 +42,22 @@ func getServerContext(cmd *cobra.Command) ai_llm.LlmContext {
 
 // registerLlmContextPersistentFlags adds server/llm/emb/timeout flags used by getServerContext.
 // Call it on each top-level command that needs LLM access (e.g. raw, server).
+func applyDefaultServerFlag() {
+	server := ai_llm.DefaultServer()
+	if server == nil {
+		return
+	}
+	for _, c := range []*cobra.Command{rawCmd, serverCmd} {
+		flag := c.PersistentFlags().Lookup("server")
+		if flag == nil {
+			continue
+		}
+		flag.DefValue = server.Name
+	}
+}
+
 func registerLlmContextPersistentFlags(c *cobra.Command) {
-	c.PersistentFlags().String("server", ai_llm.DefaultServer().Name, "Server to use.")
+	c.PersistentFlags().String("server", "", "Server to use. Empty selects the default server.")
 	c.PersistentFlags().String("llm", "", "Large Language Model to use.")
 	c.PersistentFlags().String("emb", "", "Embeddings Model to use.")
 	c.PersistentFlags().Int("timeout", ai_llm.HttpTimeoutSeconds(), "HTTP timeout in seconds.")

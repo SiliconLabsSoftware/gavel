@@ -5,8 +5,12 @@ package main
 
 import (
 	_ "embed"
-	"silabs/gavel/cmd"
+	"fmt"
+	"os"
 	"strings"
+
+	"github.com/SiliconLabsInternal/silabs-internal-go/sl_internal"
+	"silabs/gavel/cmd"
 )
 
 // We stick the version from the VERSIO file into this variable
@@ -15,6 +19,10 @@ import (
 var version string
 
 func main() {
+	if err := sl_internal.InternalInit(); err != nil {
+		fmt.Fprintf(os.Stderr, "internal init: %v\n", err)
+		os.Exit(1)
+	}
 	cmd.SetVersion(GavelVersion())
 	cmd.Execute()
 }

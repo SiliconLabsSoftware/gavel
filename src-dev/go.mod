@@ -3,8 +3,8 @@ module silabs/gavel/gavel-dev
 go 1.27.0
 
 require (
-	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20260904195609-4ee06607fefc
-	github.com/SiliconLabsSoftware/util-go v0.1.15
+	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20261019115710-d010a84c8bfa
+	github.com/SiliconLabsSoftware/util-go v0.2.1
 	github.com/spf13/cobra v1.10.2
 )
 
@@ -14,7 +14,7 @@ require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/exp v0.0.0-20260908205506-85c1c2202aba // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/term v0.46.0 // indirect
+	golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/term v0.47.0 // indirect
 )

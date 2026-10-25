@@ -74,6 +74,7 @@ func agentTimeout() time.Duration {
 }
 
 func Execute() {
+	applyDefaultServerFlag()
 	err := rootCmd.Execute()
 	if err != nil {
 		os.Exit(1)
