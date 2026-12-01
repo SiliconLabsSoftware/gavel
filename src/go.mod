@@ -3,7 +3,6 @@ module silabs/gavel
 go 1.27.0
 
 require (
-	github.com/SiliconLabsInternal/silabs-internal-go v0.0.1
 	github.com/SiliconLabsSoftware/ai-go v0.2.1
 	github.com/SiliconLabsSoftware/sdm/client-go v0.0.0-20261019115710-d010a84c8bfa
 	github.com/SiliconLabsSoftware/util-go v0.2.1
