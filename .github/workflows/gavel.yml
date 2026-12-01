@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     name: Build and Test Gavel
-    runs-on: [prod, ubuntu, stable, medium, boston]
+    runs-on: silabs-internal
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
 
