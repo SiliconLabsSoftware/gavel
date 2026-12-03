@@ -1,9 +1,0 @@
-{
-  "artifactoryUrl": "https://artifactory.silabs.net/artifactory/",
-  "artifactoryLocalUrl": "https://artifactory-local.silabs.net/artifactory/",
-  "studioSiteRoot": "https://artifactory-local.silabs.net/artifactory/studio-generic-development/",
-  "sltUpdateSiteBaseUrl": "https://artifactory-local.silabs.net/artifactory/studio-generic-development/v6/update-sites/",
-  "globalDistroUrl": "https://artifactory-local.silabs.net/artifactory/studio-generic-development/slt/distro.json",
-  "wingDistroUrl": "https://artifactory.silabs.net/artifactory/twireless-generic-frontend-artifacts/winst/main/latest/distro.json",
-  "archDistroUrl": "https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/distro.json"
-}
