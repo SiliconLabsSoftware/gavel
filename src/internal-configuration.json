@@ -1,0 +1,40 @@
+{
+  "paths": {
+    "artifactoryUrl": "https://artifactory.silabs.net/artifactory/",
+    "artifactoryLocalUrl": "https://artifactory-local.silabs.net/artifactory/",
+    "studioSiteRoot": "https://artifactory-local.silabs.net/artifactory/studio-generic-development/",
+    "sltUpdateSiteBaseUrl": "https://artifactory-local.silabs.net/artifactory/studio-generic-development/v6/update-sites/",
+    "globalDistroUrl": "https://artifactory-local.silabs.net/artifactory/studio-generic-development/slt/distro.json",
+    "wingDistroUrl": "https://artifactory.silabs.net/artifactory/twireless-generic-frontend-artifacts/winst/main/latest/distro.json",
+    "archDistroUrl": "https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/distro.json"
+  },
+  "llm_hosts": [
+    {
+      "name": "litellm",
+      "alias": ["l"],
+      "server_url": "https://litellm.silabs.net",
+      "server_type": "vllm",
+      "default_language_model": "local-default",
+      "default_embedding_model": "databricks-gte-large-en",
+      "api_key_variable": "LITELLM_SILABS_NET"
+    },
+    {
+      "name": "litellm-aus",
+      "alias": ["a"],
+      "server_url": "https://litellm-aus.silabs.net",
+      "server_type": "vllm",
+      "default_language_model": "local-default",
+      "default_embedding_model": "databricks-gte-large-en",
+      "api_key_variable": "LITELLM_AUS_SILABS_NET"
+    },
+    {
+      "name": "prod",
+      "alias": ["p", "production"],
+      "server_url": "https://genai-search-prod-litellm.silabs.net",
+      "server_type": "vllm",
+      "default_language_model": "gemma3:27b",
+      "default_embedding_model": "databricks-gte-large-en",
+      "api_key_variable": "LITELLM_API_KEY_PROD"
+    }
+  ]
+}
