@@ -4,7 +4,6 @@ go 1.27.0
 
 require (
 	github.com/SiliconLabsSoftware/ai-go v0.2.5
-	github.com/SiliconLabsSoftware/sdm/client-go v0.1.0
 	github.com/SiliconLabsSoftware/util-go v0.2.6
 	github.com/spf13/cobra v1.10.2
 )
@@ -12,7 +11,6 @@ require (
 require (
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
 	github.com/cavaliergopher/grab/v3 v3.0.1 // indirect
-	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
