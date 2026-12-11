@@ -17,9 +17,9 @@ const argReleasePush = "push"
 
 var releaseCmd = &cobra.Command{
 	Use:   "release",
-	Short: "Create a release-x.y.z git tag from src/VERSION",
+	Short: "Create a vX.Y.Z git tag from src/VERSION",
 	Long: `Reads the version from src/VERSION, creates a lightweight git tag named
-release-<version> at the current HEAD. Omit --push to create the tag locally only.
+v<version> at the current HEAD. Omit --push to create the tag locally only.
 With --push <remote>, also pushes the tag to that git remote.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		data, err := os.ReadFile("../src/VERSION")
@@ -32,7 +32,7 @@ With --push <remote>, also pushes the tag to that git remote.`,
 			fmt.Fprintln(os.Stderr, "src/VERSION is empty")
 			os.Exit(1)
 		}
-		tagName := "release-" + version
+		tagName := "v" + version
 
 		remote, err := cmd.Flags().GetString(argReleasePush)
 		cobra.CheckErr(err)
