@@ -13,7 +13,8 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 | `src/`        | Main Gavel application. All code here is part of the shipped product.           |
 | `src-dev/`    | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
 | `test/`       | Test suites (JSON). Example: `test/basic-q-and-a-suite.json`.                   |
-| `dist/`       | Build output (e.g. `gavel-<version>`).                                          |
+| `dist/`       | Build output for Artifactory / SLT (zips + site/distro JSON).                   |
+| `release-assets/` | Copy of `dist/` artifacts for GitHub release uploads (from `./g dist`).     |
 | `src/VERSION` | Semver `X.Y.Z` (no `v` prefix); must match git tags `vX.Y.Z`                     |
 
 ## Go dependencies (ai-go, util-go)

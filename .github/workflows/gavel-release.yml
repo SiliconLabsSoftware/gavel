@@ -73,7 +73,7 @@ jobs:
           name: Gavel ${{ env.VERSION }}
           generate_release_notes: true
           files: |
-            dist/*
+            release-assets/*
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 

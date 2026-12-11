@@ -1,5 +1,6 @@
 .cursor/
 dist/
+release-assets/
 gavel
 gavel.exe
 src/gavel

@@ -21,7 +21,9 @@ var distCmd = &cobra.Command{
 	Use:   "dist",
 	Short: "Creates a distribution package for all platforms.",
 	Long: `This command creates a dist/ directory
-and puts packages for all platforms into that directory.`,
+and puts packages for all platforms into that directory.
+It also copies the same release artifacts into release-assets/
+for GitHub release uploads.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		version := GavelVersion()
 		desc := "GAVEL - Genai Agent Validation and Evaluation Laboratory"
@@ -90,6 +92,7 @@ and puts packages for all platforms into that directory.`,
 		fmt.Printf("Wrote %s\n", distroPath)
 
 		cobra.CheckErr(pruneDistToReleaseArtifacts(distDir))
+		cobra.CheckErr(copyDistToReleaseAssets(distDir))
 	},
 }
 
@@ -119,6 +122,25 @@ func pruneDistToReleaseArtifacts(distDir string) error {
 			return err
 		}
 	}
+	return nil
+}
+
+// copyDistToReleaseAssets replaces ../release-assets with a fresh copy of distDir.
+func copyDistToReleaseAssets(distDir string) error {
+	releaseAssetsDir, err := w_dev.GetLocalPath("../release-assets")
+	if err != nil {
+		return err
+	}
+	if err := os.RemoveAll(releaseAssetsDir); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(releaseAssetsDir, 0o755); err != nil {
+		return err
+	}
+	if err := os.CopyFS(releaseAssetsDir, os.DirFS(distDir)); err != nil {
+		return err
+	}
+	fmt.Printf("Copied release artifacts to %s\n", releaseAssetsDir)
 	return nil
 }
 
