@@ -13,8 +13,9 @@ This file helps AI agents (Cursor, Copilot, etc.) work effectively with the Gave
 | `src/`        | Main Gavel application. All code here is part of the shipped product.           |
 | `src-dev/`    | Dev/CI scripts and entry points (e.g. `./g`). Not included in the final binary. |
 | `test/`       | Test suites (JSON). Example: `test/basic-q-and-a-suite.json`.                   |
-| `dist/`       | Build output (e.g. `gavel-<version>`).                                          |
-| `src/VERSION` | Semver `X.Y.Z` (no `v` prefix); must match release tags                         |
+| `dist/`       | Build output for Artifactory / SLT (zips + site/distro JSON).                   |
+| `release-assets/` | Copy of `dist/` artifacts for GitHub release uploads (from `./g dist`).     |
+| `src/VERSION` | Semver `X.Y.Z` (no `v` prefix); must match git tags `vX.Y.Z`                     |
 
 ## Go dependencies (ai-go, util-go)
 
@@ -66,7 +67,7 @@ When an AI agent authors changes in this repo:
 3. **If `src/VERSION` has not yet been increased** for this line of work, increment the patch component automatically as part of the change set.
 4. **If `src/VERSION` is already higher than on `main`** (bump already done on this branch), **do not bump again**.
 
-Do not bump for drive-by reads, docs-only exploration with no repo edits, or when explicitly told not to. Releases still require tagging `release-X.Y.Z` to match `src/VERSION` (see `.github/workflows/gavel-release.yml`).
+Do not bump for drive-by reads, docs-only exploration with no repo edits, or when explicitly told not to. Releases still require tagging `vX.Y.Z` to match `src/VERSION` (see `.github/workflows/gavel-release.yml`).
 
 ### How to check
 

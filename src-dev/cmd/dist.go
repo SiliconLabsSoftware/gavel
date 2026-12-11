@@ -10,9 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/SiliconLabsSoftware/sdm/client-go/w_api"
-
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"github.com/SiliconLabsSoftware/util-go/w_pkg"
 
 	"github.com/spf13/cobra"
 )
@@ -21,7 +20,9 @@ var distCmd = &cobra.Command{
 	Use:   "dist",
 	Short: "Creates a distribution package for all platforms.",
 	Long: `This command creates a dist/ directory
-and puts packages for all platforms into that directory.`,
+and puts packages for all platforms into that directory.
+It also copies the same release artifacts into release-assets/
+for GitHub release uploads.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		version := GavelVersion()
 		desc := "GAVEL - Genai Agent Validation and Evaluation Laboratory"
@@ -30,7 +31,7 @@ and puts packages for all platforms into that directory.`,
 		executables, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", version, "../dist")
 		cobra.CheckErr(err)
 
-		var packages []*w_api.WingPackage
+		var packages []*w_pkg.WingPackage
 
 		// Create zips out of these.
 		for _, exe := range executables {
@@ -39,7 +40,7 @@ and puts packages for all platforms into that directory.`,
 			fmt.Printf("Created archive %s\n", output)
 			cobra.CheckErr(os.Remove(exe.BinaryFile))
 
-			packages = append(packages, &w_api.WingPackage{
+			packages = append(packages, &w_pkg.WingPackage{
 				Id:          "gavel",
 				Name:        "Gavel, the GenAI evaluation suite",
 				Os:          exe.Os,
@@ -53,7 +54,7 @@ and puts packages for all platforms into that directory.`,
 			})
 		}
 
-		site := w_api.WingSite{
+		site := w_pkg.WingSite{
 			Id:           "gavel",
 			Description:  desc,
 			FeatureLevel: 0,
@@ -69,11 +70,11 @@ and puts packages for all platforms into that directory.`,
 		cobra.CheckErr(os.WriteFile(sitePath, siteJSON, 0644))
 		fmt.Printf("Wrote %s\n", sitePath)
 
-		distro := w_api.WingDistro{
+		distro := w_pkg.WingDistro{
 			Id:           "gavel",
 			FeatureLevel: 0,
 			Description:  desc,
-			Sites: []*w_api.WingSiteInfo{
+			Sites: []*w_pkg.WingSiteInfo{
 				{
 					Id:           "gavel",
 					Description:  desc,
@@ -90,6 +91,7 @@ and puts packages for all platforms into that directory.`,
 		fmt.Printf("Wrote %s\n", distroPath)
 
 		cobra.CheckErr(pruneDistToReleaseArtifacts(distDir))
+		cobra.CheckErr(copyDistToReleaseAssets(distDir))
 	},
 }
 
@@ -119,6 +121,25 @@ func pruneDistToReleaseArtifacts(distDir string) error {
 			return err
 		}
 	}
+	return nil
+}
+
+// copyDistToReleaseAssets replaces ../release-assets with a fresh copy of distDir.
+func copyDistToReleaseAssets(distDir string) error {
+	releaseAssetsDir, err := w_dev.GetLocalPath("../release-assets")
+	if err != nil {
+		return err
+	}
+	if err := os.RemoveAll(releaseAssetsDir); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(releaseAssetsDir, 0o755); err != nil {
+		return err
+	}
+	if err := os.CopyFS(releaseAssetsDir, os.DirFS(distDir)); err != nil {
+		return err
+	}
+	fmt.Printf("Copied release artifacts to %s\n", releaseAssetsDir)
 	return nil
 }
 
