@@ -10,9 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/SiliconLabsSoftware/sdm/client-go/w_api"
-
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"github.com/SiliconLabsSoftware/util-go/w_pkg"
 
 	"github.com/spf13/cobra"
 )
@@ -32,7 +31,7 @@ for GitHub release uploads.`,
 		executables, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", version, "../dist")
 		cobra.CheckErr(err)
 
-		var packages []*w_api.WingPackage
+		var packages []*w_pkg.WingPackage
 
 		// Create zips out of these.
 		for _, exe := range executables {
@@ -41,7 +40,7 @@ for GitHub release uploads.`,
 			fmt.Printf("Created archive %s\n", output)
 			cobra.CheckErr(os.Remove(exe.BinaryFile))
 
-			packages = append(packages, &w_api.WingPackage{
+			packages = append(packages, &w_pkg.WingPackage{
 				Id:          "gavel",
 				Name:        "Gavel, the GenAI evaluation suite",
 				Os:          exe.Os,
@@ -55,7 +54,7 @@ for GitHub release uploads.`,
 			})
 		}
 
-		site := w_api.WingSite{
+		site := w_pkg.WingSite{
 			Id:           "gavel",
 			Description:  desc,
 			FeatureLevel: 0,
@@ -71,11 +70,11 @@ for GitHub release uploads.`,
 		cobra.CheckErr(os.WriteFile(sitePath, siteJSON, 0644))
 		fmt.Printf("Wrote %s\n", sitePath)
 
-		distro := w_api.WingDistro{
+		distro := w_pkg.WingDistro{
 			Id:           "gavel",
 			FeatureLevel: 0,
 			Description:  desc,
-			Sites: []*w_api.WingSiteInfo{
+			Sites: []*w_pkg.WingSiteInfo{
 				{
 					Id:           "gavel",
 					Description:  desc,
