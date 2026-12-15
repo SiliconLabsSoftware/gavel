@@ -7,9 +7,9 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/SiliconLabsSoftware/gavel/benchmark"
 	"os"
 	"path/filepath"
-	"github.com/SiliconLabsSoftware/gavel/benchmark"
 	"time"
 
 	"github.com/SiliconLabsSoftware/util-go/w_go"
