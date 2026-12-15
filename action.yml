@@ -18,7 +18,7 @@ inputs:
     default: ''
   agent:
     description: >-
-      When set, passes "--agent <value>" to gavel before any args (same as the CLI global -a/--agent flag). Valid values: claude, codex, copilot, cursor, dummy, opencode. Leave empty to use gavel's default agent.
+      When set, passes "--agent <value>" to gavel before any args (same as the CLI global -a/--agent flag). Valid values: claude, codex, copilot, cursor, unthinking, opencode. Leave empty to use gavel's default agent.
     required: false
     default: ''
   prompt:

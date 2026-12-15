@@ -33,7 +33,7 @@ Maintainers will review and merge when the change looks good and checks pass.
 - Prefer the **`./g`** script from the repository root for build and test flows (see README examples).
 - A minimal check without configuring a real agent:
   ```bash
-  ./g run -- test --suite ./test/basic-q-and-a-suite.json --agent dummy
+  ./g run -- test --suite ./test/basic-q-and-a-suite.json --agent unthinking
   ```
 
 ## Pull request guidelines

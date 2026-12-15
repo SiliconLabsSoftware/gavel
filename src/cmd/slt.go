@@ -30,7 +30,7 @@ const fallbackSltUpdateSiteAlias = "internal/sts-6.2.2"
 const sltUpdateSiteAliasesURL = "https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json"
 
 // sltUpdateSiteAliasesTimeout caps how long we wait for the remote alias map.
-const sltUpdateSiteAliasesTimeout = 10 * time.Second
+const sltUpdateSiteAliasesTimeout = 5 * time.Second
 
 var (
 	remoteSltAliasesOnce sync.Once

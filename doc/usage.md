@@ -12,7 +12,8 @@ These flags apply to **every** subcommand (they are registered on the root comma
 
 | Flag | Shorthand | Default | Description |
 |------|-----------|---------|-------------|
-| `--agent` | `-a` | `dummy` | Agent to use: `claude`, `codex`, `copilot`, `cursor`, `dummy`, `opencode`. |
+| `--agent` | `-a` | `unthinking` | Agent to use: `claude`, `codex`, `copilot`, `cursor`, `unthinking`, `opencode`. |
+| `--local` | — | `false` | Use only `~/.silabs/gavel/ai-configuration.json`; do not fetch from Artifactory. |
 | `--no-emoji` | `-n` | `false` | Disable emoji in feedback output. |
 | `--quiet` | `-q` | `false` | Quiet mode: only essential output. |
 | `--help` | `-h` | — | Help for the current command. |

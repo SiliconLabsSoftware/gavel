@@ -165,29 +165,29 @@ Checks that a file (or glob match) contains — or does **not** contain — a su
 
 ## Running a suite from the command line
 
-From a checkout of this repository, the usual entry point is the **`./g`** helper (see **`README.md`** → Developer setup). Run the **`test`** subcommand and pass **`--suite`** with the path to your JSON file, and **`--agent`** with the agent name (`dummy` works without external AI credentials).
+From a checkout of this repository, the usual entry point is the **`./g`** helper (see **`README.md`** → Developer setup). Run the **`test`** subcommand and pass **`--suite`** with the path to your JSON file, and **`--agent`** with the agent name (`unthinking` works without external AI credentials).
 
 ```bash
-./g run -- test --suite ./test/basic-q-and-a-suite.json --agent dummy
+./g run -- test --suite ./test/basic-q-and-a-suite.json --agent unthinking
 ```
 
 If you already built the binary (for example under `dist/`), you can invoke Gavel directly from the repository root with the same flags (the exact binary name may include a version suffix):
 
 ```bash
-./dist/gavel-0.0.1 test --suite ./test/basic-q-and-a-suite.json --agent dummy
+./dist/gavel-0.0.1 test --suite ./test/basic-q-and-a-suite.json --agent unthinking
 ```
 
 **Flags to remember:**
 
 - **`--suite`** (required for `test`): path to the suite JSON file.
-- **`--agent`** / **`-a`** (often set globally on `gavel`): which installed agent backs the prompts (`dummy`, `cursor`, `copilot`, and others—see `gavel --help`).
+- **`--agent`** / **`-a`** (often set globally on `gavel`): which installed agent backs the prompts (`unthinking`, `cursor`, `copilot`, and others—see `gavel --help`).
 
 After a successful run, Gavel writes a **suite result JSON** file in the current working directory (by default). Inspect that output when you tune labels, questions, or `reuse_session`.
 
 ## Checklist before you open a pull request
 
 1. Validate JSON syntax (your editor or `jq` can help).
-2. Run the suite locally with **`dummy`** at least once so CI-style execution is sane.
+2. Run the suite locally with **`unthinking`** at least once so CI-style execution is sane.
 3. If the suite uses **`project-directory`**, commit the **fixture directory** next to the JSON and keep **`directory`** paths correct relative to the suite file.
 4. Choose **`reuse_session`** deliberately: **`true`** keeps conversational context between tests; **`false`** isolates each test for reproducibility.
 

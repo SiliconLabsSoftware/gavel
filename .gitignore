@@ -29,6 +29,8 @@ coverage.*
 go.work
 go.work.sum
 
+.gocache/
+
 # IDE / OS
 .idea/
 .vscode/

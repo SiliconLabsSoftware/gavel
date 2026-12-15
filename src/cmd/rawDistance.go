@@ -28,7 +28,7 @@ var rawDistanceCmd = &cobra.Command{
 		emb2, err := sc.Embeddings(second)
 		cobra.CheckErr(err)
 
-		distance, err := ai_llm.EuclidianDistance(emb1, emb2)
+		distance, err := ai_llm.EuclideanDistance(emb1, emb2)
 		cobra.CheckErr(err)
 
 		fmt.Printf("Distance: %f\n", distance)

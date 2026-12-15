@@ -23,7 +23,7 @@ go build .
 A minimal check without a real agent:
 
 ```bash
-./g run -- test --suite ./test/basic-q-and-a-suite.json --agent dummy
+./g run -- test --suite ./test/basic-q-and-a-suite.json --agent unthinking
 ```
 
 Read the Silicon Labs [coding guidelines](https://github.com/SiliconLabsSoftware/agreements-and-guidelines/blob/main/coding_standard.md).

@@ -35,13 +35,13 @@ func findSubstring(s, substr string) bool {
 	return false
 }
 
-func TestCreateGavelContextDummy(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+func TestCreateGavelContextUnthinking(t *testing.T) {
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
-		t.Fatalf("CreateGavelContext(dummy) error: %v", err)
+		t.Fatalf("CreateGavelContext(unthinking) error: %v", err)
 	}
 	if ctx == nil {
-		t.Fatal("CreateGavelContext(dummy) returned nil")
+		t.Fatal("CreateGavelContext(unthinking) returned nil")
 	}
 }
 
@@ -53,7 +53,7 @@ func TestCreateGavelContextUnknown(t *testing.T) {
 }
 
 func TestGavelContextAverageScoreEmpty(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	impl := ctx.(*GavelContextImplementation)
 	if impl.AverageScore() != 0.0 {
 		t.Errorf("AverageScore() = %f, want 0.0", impl.AverageScore())
@@ -61,7 +61,7 @@ func TestGavelContextAverageScoreEmpty(t *testing.T) {
 }
 
 func TestGavelContextAddResultAndAverage(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	impl := ctx.(*GavelContextImplementation)
 
 	qa1 := &BenchmarkQAndA{TestLabel: "t1"}
@@ -80,7 +80,7 @@ func TestGavelContextAddResultAndAverage(t *testing.T) {
 }
 
 func TestGavelContextReportErrorResult(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	impl := ctx.(*GavelContextImplementation)
 
 	qa := &BenchmarkQAndA{TestLabel: "fail-test"}
@@ -119,7 +119,7 @@ func TestFormatBenchmarkErrorUnlabeled(t *testing.T) {
 }
 
 func TestEnrichAgentErrorIncludesOutput(t *testing.T) {
-	err := enrichAgentError(fmt.Errorf("exit status 1"), dummyAgentResponse{response: "auth token missing"})
+	err := enrichAgentError(fmt.Errorf("exit status 1"), stubAgentResponse{response: "auth token missing"})
 	if err == nil {
 		t.Fatal("enrichAgentError() returned nil")
 	}
@@ -132,16 +132,16 @@ func TestEnrichAgentErrorIncludesOutput(t *testing.T) {
 	}
 }
 
-type dummyAgentResponse struct {
+type stubAgentResponse struct {
 	response string
 }
 
-func (r dummyAgentResponse) Response() string { return r.response }
+func (r stubAgentResponse) Response() string { return r.response }
 
-func (r dummyAgentResponse) Statistics() ai_agent.AgentStatistics { return nil }
+func (r stubAgentResponse) Statistics() ai_agent.AgentStatistics { return nil }
 
 func TestGavelContextVersion(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	v, err := ctx.Version()
 	if err != nil {
 		t.Fatalf("Version() error: %v", err)
@@ -152,7 +152,7 @@ func TestGavelContextVersion(t *testing.T) {
 }
 
 func TestGavelContextAgentSessionReuseSkipsFirstBenchmark(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	impl := ctx.(*GavelContextImplementation)
 	impl.SetAgentSessionReuse(true)
 
@@ -166,7 +166,7 @@ func TestGavelContextAgentSessionReuseSkipsFirstBenchmark(t *testing.T) {
 }
 
 func TestGavelContextAgentSessionReuseDisabled(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	impl := ctx.(*GavelContextImplementation)
 	impl.SetAgentSessionReuse(false)
 	impl.markBenchmarkExecuted()
@@ -176,7 +176,7 @@ func TestGavelContextAgentSessionReuseDisabled(t *testing.T) {
 }
 
 func TestPromptOptsForAgentStepSkipsContinueOnFirstBenchmark(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	impl := ctx.(*GavelContextImplementation)
 	impl.SetAgentSessionReuse(true)
 	f := quietFeedback()
@@ -226,9 +226,9 @@ func TestPrepareAgentSuiteSharePathFallsBackToFilename(t *testing.T) {
 }
 
 func TestApplyPromptOptionsAddsAgentSharePath(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
-		t.Fatalf("CreateGavelContext(dummy): %v", err)
+		t.Fatalf("CreateGavelContext(unthinking): %v", err)
 	}
 	impl := ctx.(*GavelContextImplementation)
 	impl.setSuiteAgentSharePath("./agent-logs/darwin/basic-suite")
@@ -240,9 +240,9 @@ func TestApplyPromptOptionsAddsAgentSharePath(t *testing.T) {
 }
 
 func TestApplyPromptOptionsUsesDistinctAgentSharePathsPerPrompt(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
-		t.Fatalf("CreateGavelContext(dummy): %v", err)
+		t.Fatalf("CreateGavelContext(unthinking): %v", err)
 	}
 	impl := ctx.(*GavelContextImplementation)
 	impl.setSuiteAgentSharePath("./agent-logs/darwin/basic-suite")
@@ -258,9 +258,9 @@ func TestApplyPromptOptionsUsesDistinctAgentSharePathsPerPrompt(t *testing.T) {
 }
 
 func TestApplyPromptOptionsLeavesExistingAgentSharePathAlone(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
-		t.Fatalf("CreateGavelContext(dummy): %v", err)
+		t.Fatalf("CreateGavelContext(unthinking): %v", err)
 	}
 	impl := ctx.(*GavelContextImplementation)
 	impl.setSuiteAgentSharePath("./agent-logs/darwin/basic-suite")
@@ -274,7 +274,7 @@ func TestApplyPromptOptionsLeavesExistingAgentSharePathAlone(t *testing.T) {
 }
 
 func TestGavelContextAgent(t *testing.T) {
-	ctx, _ := CreateGavelContext("dummy", 0)
+	ctx, _ := CreateGavelContext("unthinking", 0)
 	impl := ctx.(*GavelContextImplementation)
 	if impl.Agent() == nil {
 		t.Error("Agent() returned nil")
@@ -282,7 +282,7 @@ func TestGavelContextAgent(t *testing.T) {
 }
 
 func TestGavelContextSuiteAgentMetadata(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext: %v", err)
 	}
@@ -731,13 +731,13 @@ func TestCreateProjectDirectoryScoringDescriptionPrompt(t *testing.T) {
 	}
 }
 
-func TestBenchmarkQAndARunWithDummy(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+func TestBenchmarkQAndARunWithUnthinking(t *testing.T) {
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}
 	test := &BenchmarkQAndA{
-		TestLabel:      "dummy-run",
+		TestLabel:      "unthinking-run",
 		TestPrompt:     "What is 2+2?",
 		ExpectedOutput: "4",
 	}
@@ -781,13 +781,13 @@ func TestBenchmarkProjectDirectoryResultGrade(t *testing.T) {
 	}
 }
 
-func TestBenchmarkProjectDirectoryRunWithDummy(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+func TestBenchmarkProjectDirectoryRunWithUnthinking(t *testing.T) {
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}
 	test := &BenchmarkProjectDirectory{
-		TestLabel:  "dummy-dir-test",
+		TestLabel:  "unthinking-dir-test",
 		Directory:  "/tmp",
 		TestPrompt: "Do something useful",
 	}
@@ -800,12 +800,12 @@ func TestBenchmarkProjectDirectoryRunWithDummy(t *testing.T) {
 		t.Fatal("Run() returned nil result")
 	}
 	if result.Grade().Score != 10 {
-		t.Errorf("Grade().Score = %d, want 10 (dummy always succeeds)", result.Grade().Score)
+		t.Errorf("Grade().Score = %d, want 10 (unthinking always succeeds)", result.Grade().Score)
 	}
 }
 
 func TestBenchmarkProjectDirectoryRejectsEmptyExpectedFile(t *testing.T) {
-	ctx, err := CreateGavelContext("dummy", 0)
+	ctx, err := CreateGavelContext("unthinking", 0)
 	if err != nil {
 		t.Fatalf("CreateGavelContext error: %v", err)
 	}

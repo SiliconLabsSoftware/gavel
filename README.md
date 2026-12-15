@@ -101,7 +101,7 @@ Resolved paths are under the Studio development update-sites tree, for example
 
 If you do **not** pass `--site`, Gavel does **not** hardcode the production default as the flag value. Instead it:
 
-1. Fetches the remote alias map (10 second timeout; failure is ignored for normal commands).
+1. Fetches the remote alias map (5 second timeout; failure is ignored for normal commands).
 2. If that map contains the key **`gavel-default`**, uses the site path stored there.
 3. Otherwise falls back to the local built-in path `internal/sts-6.2.2`.
 
@@ -205,19 +205,19 @@ Use "gavel-dev [command] --help" for more information about a command.
 Gavel.
 ```
 
-5. Without AI setup, all you can run is a "dummy" agent, which is there for testing only. You can run example via:
+5. Without AI setup, all you can run is an "unthinking" agent, which is there for testing only. You can run example via:
 
 ```
-[~/git/gavel (main)]$ ./g run -- test --suite ./test/basic-q-and-a-suite.json  --agent dummy
+[~/git/gavel (main)]$ ./g run -- test --suite ./test/basic-q-and-a-suite.json  --agent unthinking
 🛠️  Building 'gavel' in ../src for local platform => /home/timotej/git/gavel/dist/gavel-0.0.1
-Running /home/timotej/git/gavel/dist/gavel-0.0.1, in directory /home/timotej/git/gavel with args: [test --suite ./test/basic-q-and-a-suite.json --agent dummy]
+Running /home/timotej/git/gavel/dist/gavel-0.0.1, in directory /home/timotej/git/gavel with args: [test --suite ./test/basic-q-and-a-suite.json --agent unthinking]
 📖 Loading suite from ./test/basic-q-and-a-suite.json
 🔎 Running test 1 of 5
-👉 Sending a question to agent 'Dummy':
+👉 Sending a question to agent 'Unthinking':
 🤖 <<< START OF CONTENT SENT TO LLM >>> 🤖
   🔸Are you a real human being?
 🛸 <<< END OF CONTENT SENT TO LLM >>> 🛸
-👈 Received an answer from agent 'Dummy':
+👈 Received an answer from agent 'Unthinking':
 🤖 <<< START OF CONTENT RECEIVED FROM LLM >>> 🤖
   🔸I don't really know. Why are you asking me this?
 🛸 <<< END OF CONTENT RECEIVED FROM LLM >>> 🛸
@@ -267,7 +267,7 @@ Supported runner combinations match the published release assets: Linux x64/ARM6
 | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gh_token` | Yes      | Token passed to `gh` as `GH_TOKEN`. Must allow reading release assets from `SiliconLabsSoftware/gavel` when a download is performed. In many workflows, `${{ secrets.GITHUB_TOKEN }}` is sufficient for **public** releases on github.com. Private releases or enterprise setups may need a token with `contents: read` (or equivalent) on that repository. |
 | `args`     | No       | Optional string of whitespace-separated words forwarded to the `gavel` binary after download or presence check. Default is empty (no extra arguments). Example: `agent list` runs `./gavel agent list`.                                                                                                                                                     |
-| `agent`    | No       | When set, the action passes `--agent <value>` before `args` (same as `gavel --agent` / `-a`). Use a name from `gavel agent list` (for example `cursor`, `copilot`, `claude`, `codex`, `opencode`, `dummy`). Default is empty (gavel’s built-in default agent).                                                                                              |
+| `agent`    | No       | When set, the action passes `--agent <value>` before `args` (same as `gavel --agent` / `-a`). Use a name from `gavel agent list` (for example `cursor`, `copilot`, `claude`, `codex`, `opencode`, `unthinking`). Default is empty (gavel’s built-in default agent).                                                                                              |
 | `prompt`   | No       | When set, passes `--prompt` with this full string (spaces allowed). With empty `args`, implies `ask`. With non-empty `args`, split `args` is passed first—include `ask` when you want the same as `gavel ask --prompt "…"`. Default is empty.                                                                                                               |
 | `site`     | No       | When set, the action passes `--site <value>` after any `--agent` and before `args` (same as `gavel --site`). Use an SLT update site alias or path (for example `daily`, `unstable`, or `ai`). Default is empty (`--site` omitted); the CLI then applies [defaulting via remote `gavel-default`](#slt-update-sites---site). |
 

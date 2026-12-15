@@ -18,6 +18,7 @@ import (
 
 var noEmoji = false
 var quiet = false
+var localConfig = false
 var selectedAgent = ai_agent.DefaultAgent()
 var agentTimeoutSeconds int
 
@@ -89,6 +90,7 @@ func SetVersion(v string) {
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&quiet, ArgQuiet, "q", false, "Be quiet and only print the results")
 	rootCmd.PersistentFlags().BoolVarP(&noEmoji, ArgNoEmoji, "n", false, "Disable emoji output")
+	rootCmd.PersistentFlags().BoolVar(&localConfig, ArgLocal, false, "Use only ~/.silabs/gavel/ai-configuration.json; do not fetch from Artifactory")
 	rootCmd.PersistentFlags().StringVarP(&selectedAgent, ArgAgent, "a", ai_agent.DefaultAgent(), "The agent to use: "+strings.Join(ai_agent.AllAvailableAgents(), ", "))
 	rootCmd.PersistentFlags().IntVar(&agentTimeoutSeconds, ArgAgentTimeout, 0, "Maximum seconds for a single agent prompt (0 = no limit).")
 }
