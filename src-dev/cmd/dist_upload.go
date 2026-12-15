@@ -7,6 +7,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
 
@@ -18,12 +19,18 @@ var distUploadCmd = &cobra.Command{
 	Short: "Upload the contents of dist/ to Artifactory via jf.",
 	Long: `Uploads every file in the dist/ directory to the configured Artifactory path
 using jf rt upload (see util-go w_dev.UploadDirectory). Requires the jf CLI configured
-for your environment.`,
+for your environment. Pass --destination (for example "my-repo/gavel/main/latest/").`,
 	Run: func(cmd *cobra.Command, args []string) {
-
-		branch, err := cmd.Flags().GetString("branch")
+		destinationDirectory, err := cmd.Flags().GetString("destination")
 		cobra.CheckErr(err)
-		destinationDirectory := fmt.Sprintf("sw-arch-generic-tools/gavel/%s/latest/", branch)
+		destinationDirectory = strings.TrimSpace(destinationDirectory)
+		if destinationDirectory == "" {
+			fmt.Fprintln(os.Stderr, "error: --destination is required (Artifactory repo/path/ prefix)")
+			os.Exit(1)
+		}
+		if !strings.HasSuffix(destinationDirectory, "/") {
+			destinationDirectory += "/"
+		}
 
 		clean, err := cmd.Flags().GetBool("clean")
 		cobra.CheckErr(err)
@@ -34,8 +41,6 @@ for your environment.`,
 		}
 
 		err = w_dev.UploadDirectory("../dist", destinationDirectory)
-		cobra.CheckErr(err)
-
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "dist-upload: %v\n", err)
 			os.Exit(1)
@@ -46,6 +51,6 @@ for your environment.`,
 
 func init() {
 	rootCmd.AddCommand(distUploadCmd)
-	distUploadCmd.Flags().String("branch", "main", "Specify a branch from which this is released, to use in path.")
+	distUploadCmd.Flags().String("destination", "", "Artifactory destination path prefix (required), e.g. my-repo/gavel/main/latest/")
 	distUploadCmd.Flags().Bool("clean", false, "If set, first deletes all files in the target directory before uploading.")
 }

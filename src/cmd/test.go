@@ -5,7 +5,7 @@
 package cmd
 
 import (
-	"silabs/gavel/benchmark"
+	"github.com/SiliconLabsSoftware/gavel/benchmark"
 
 	"github.com/spf13/cobra"
 )

@@ -47,8 +47,10 @@ func printAllSltUpdateSites() {
 	for _, site := range w_pkg.AdditionalUpdateSites() {
 		fmt.Printf("  %v %s %v %s\n", _e(w_go.EmojiSubtree), site.Alias, _e(w_go.EmojiArrowRight), site.Path)
 	}
-	if loadErr != nil {
-		fmt.Printf("%v WARNING: %s could not be accessed\n", _e(w_go.EmojiWarning), sltUpdateSiteAliasesURL)
+	if remoteSltAliasesURL == "" {
+		fmt.Printf("%v No remote alias map configured (set %s to enable)\n", _e(w_go.EmojiMagnifierRight), EnvGavelSltUpdateSiteURL)
+	} else if loadErr != nil {
+		fmt.Printf("%v WARNING: %s could not be accessed\n", _e(w_go.EmojiWarning), remoteSltAliasesURL)
 	}
 }
 

@@ -13,7 +13,7 @@ These flags apply to **every** subcommand (they are registered on the root comma
 | Flag | Shorthand | Default | Description |
 |------|-----------|---------|-------------|
 | `--agent` | `-a` | `unthinking` | Agent to use: `claude`, `codex`, `copilot`, `cursor`, `unthinking`, `opencode`. |
-| `--local` | — | `false` | Use only `~/.silabs/gavel/ai-configuration.json`; do not fetch from Artifactory. |
+| `--local` | — | `false` | Use only `~/.silabs/gavel/ai-configuration.json`; do not fetch a remote AI configuration. |
 | `--no-emoji` | `-n` | `false` | Disable emoji in feedback output. |
 | `--quiet` | `-q` | `false` | Quiet mode: only essential output. |
 | `--help` | `-h` | — | Help for the current command. |
@@ -198,7 +198,7 @@ Raw commands do **not** use git boundaries or repository-local embedding caches.
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--server` | first configured server name (e.g. `litellm`) | Backend server alias or name. |
+| `--server` | first configured server name (e.g. a configured server name) | Backend server alias or name. |
 | `--llm` | server default | Language model id. |
 | `--emb` | server default | Embedding model id. |
 | `--timeout` | `600` | HTTP timeout in seconds. |
@@ -318,8 +318,8 @@ Usage:
 
 Flags:
   -d, --result-dir string   Local directory containing result files to upload (default "result")
-      --rt-dir string       Default Artifactory path (within the repo) to upload results to (used as suffix in target path if not included there) (default "gavel/data/test")
-      --rt-repo string      Default Artifactory repo to upload results to (used as prefix in target path if not included there) (default "sw-arch-generic-tools")
+      --rt-dir string       Artifactory path within the repo (suffix of the target path)
+      --rt-repo string      Artifactory repository (prefix of the target path)
 ```
 
 ---

@@ -45,4 +45,4 @@ Maintainers will review and merge when the change looks good and checks pass.
 
 ## Licensing your contribution
 
-Contributions are under the [Apache License 2.0](./LICENSE.md). New contributors must sign the Silicon Labs [Contributor License Agreement](https://github.com/SiliconLabsSoftware/agreements-and-guidelines/blob/main/contributor_license_agreement.md) (see [CLA.md](./CLA.md)).
+Contributions are under the [Zlib License](./LICENSE.md). New contributors must sign the Silicon Labs [Contributor License Agreement](https://github.com/SiliconLabsSoftware/agreements-and-guidelines/blob/main/contributor_license_agreement.md) (see [CLA.md](./CLA.md)).

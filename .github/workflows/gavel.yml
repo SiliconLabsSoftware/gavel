@@ -77,4 +77,4 @@ jobs:
 
       - name: '📤 Upload distribution site for slt'
         if: github.ref_name == 'main' && github.event_name == 'push'
-        run: ./g dist-upload --branch ${{ github.head_ref || github.ref_name }} --clean
+        run: ./g dist-upload --destination "sw-arch-generic-tools/gavel/${{ github.head_ref || github.ref_name }}/latest/" --clean

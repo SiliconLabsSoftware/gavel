@@ -28,7 +28,7 @@ inputs:
     default: ''
   site:
     description: >-
-      When set, passes "--site <value>" to gavel (after --agent when both are set, before args). Use an SLT update site alias or path (for example daily, unstable, or internal/sts-6.2.2). Leave empty to omit --site and use gavel's built-in default for the command.
+      When set, passes "--site <value>" to gavel (after --agent when both are set, before args). Use an SLT update site alias or path (for example daily, unstable, or a custom path). Leave empty to omit --site and use gavel's built-in default for the command.
     required: false
     default: ''
 runs:

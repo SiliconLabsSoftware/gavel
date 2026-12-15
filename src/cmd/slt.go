@@ -5,6 +5,8 @@
 package cmd
 
 import (
+	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -24,10 +26,10 @@ var sltCmd = &cobra.Command{
 const gavelDefaultRemoteAlias = "gavel-default"
 
 // fallbackSltUpdateSiteAlias is used when --site is omitted and remote gavel-default is unavailable.
-const fallbackSltUpdateSiteAlias = "internal/sts-6.2.2"
+const fallbackSltUpdateSiteAlias = "unstable"
 
-// sltUpdateSiteAliasesURL is the remote JSON map of additional alias → path entries.
-const sltUpdateSiteAliasesURL = "https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json"
+// EnvGavelSltUpdateSiteURL optionally points at a JSON map of alias → path entries.
+const EnvGavelSltUpdateSiteURL = "GAVEL_SLT_UPDATE_SITE_URL"
 
 // sltUpdateSiteAliasesTimeout caps how long we wait for the remote alias map.
 const sltUpdateSiteAliasesTimeout = 5 * time.Second
@@ -35,19 +37,29 @@ const sltUpdateSiteAliasesTimeout = 5 * time.Second
 var (
 	remoteSltAliasesOnce sync.Once
 	remoteSltAliasesErr  error
+	remoteSltAliasesURL  string
 )
 
-// loadRemoteSltUpdateSiteAliases fetches additional aliases once. Failure is non-fatal for
-// callers; remoteSltAliasesErr is set so `slt site --all` can warn.
+func sltUpdateSiteAliasesURL() string {
+	return strings.TrimSpace(os.Getenv(EnvGavelSltUpdateSiteURL))
+}
+
+// loadRemoteSltUpdateSiteAliases fetches additional aliases once when
+// GAVEL_SLT_UPDATE_SITE_URL is set. Failure is non-fatal for callers;
+// remoteSltAliasesErr is set so `slt site --all` can warn.
 func loadRemoteSltUpdateSiteAliases() error {
 	remoteSltAliasesOnce.Do(func() {
-		remoteSltAliasesErr = w_pkg.LoadAdditionalUpdateSiteAliases(sltUpdateSiteAliasesURL, sltUpdateSiteAliasesTimeout)
+		remoteSltAliasesURL = sltUpdateSiteAliasesURL()
+		if remoteSltAliasesURL == "" {
+			return
+		}
+		remoteSltAliasesErr = w_pkg.LoadAdditionalUpdateSiteAliases(remoteSltAliasesURL, sltUpdateSiteAliasesTimeout)
 	})
 	return remoteSltAliasesErr
 }
 
 // resolvedDefaultSltUpdateSite returns the site to use when --site is omitted:
-// remote "gavel-default" if present, otherwise the local fallback path.
+// remote "gavel-default" if present, otherwise the local fallback alias.
 func resolvedDefaultSltUpdateSite() w_pkg.SltUpdateSite {
 	_ = loadRemoteSltUpdateSiteAliases()
 	if site, ok := w_pkg.LookupUpdateSite(gavelDefaultRemoteAlias); ok {
@@ -69,7 +81,7 @@ func sltUpdateSiteFromCmd(cmd *cobra.Command) (w_pkg.SltUpdateSite, error) {
 }
 
 func addSltSiteFlag(cmd *cobra.Command) {
-	cmd.Flags().String(ArgSite, "", "SLT update site alias (e.g. ai, daily, unstable, or a custom path). When omitted, uses remote gavel-default if available.")
+	cmd.Flags().String(ArgSite, "", "SLT update site alias (e.g. daily, unstable, or a custom path). When omitted, uses remote gavel-default if available.")
 }
 
 func init() {

@@ -6,6 +6,8 @@ package cmd
 
 import (
 	"fmt"
+	"os"
+	"strings"
 
 	"github.com/SiliconLabsSoftware/util-go/w_dev"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
@@ -35,13 +37,15 @@ The artifactory-directory argument is the target path in Artifactory (for exampl
 		cobra.CheckErr(err)
 
 		fmt.Printf("%s Results have been uploaded from directory \"%s\" to Artifactory location \"%s\"\n", _e(w_go.EmojiChart), localDir, target)
-		fmt.Printf("%s Visualizations are available at %s\n", _e(w_go.EmojiGlobe), grafanaUrl)
+		if dash := strings.TrimSpace(os.Getenv(EnvGavelResultsDashboardURL)); dash != "" {
+			fmt.Printf("%s Visualizations are available at %s\n", _e(w_go.EmojiGlobe), dash)
+		}
 	},
 }
 
 func init() {
 	resultCmd.AddCommand(resultUploadCmd)
 	resultUploadCmd.Flags().StringP(ArgLocalResultDir, "d", "result", "Local directory containing result files to upload")
-	resultUploadCmd.Flags().String(ArgArtifactoryResultDir, "gavel/data/test", "Default Artifactory path (within the repo) to upload results to (used as suffix in target path if not included there)")
-	resultUploadCmd.Flags().String(ArgArtifactoryResultRepo, "sw-arch-generic-tools", "Default Artifactory repo to upload results to (used as prefix in target path if not included there)")
+	resultUploadCmd.Flags().String(ArgArtifactoryResultDir, "", "Artifactory path within the repo (suffix of the target path)")
+	resultUploadCmd.Flags().String(ArgArtifactoryResultRepo, "", "Artifactory repository (prefix of the target path)")
 }

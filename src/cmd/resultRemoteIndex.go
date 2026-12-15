@@ -35,6 +35,6 @@ var resultRemoteIndexCmd = &cobra.Command{
 
 func init() {
 	resultCmd.AddCommand(resultRemoteIndexCmd)
-	resultRemoteIndexCmd.Flags().String(ArgArtifactoryResultDir, "gavel/data/test", "Default Artifactory path (within the repo) for the remote index (used as suffix in target path if not included there)")
-	resultRemoteIndexCmd.Flags().String(ArgArtifactoryResultRepo, "sw-arch-generic-tools", "Default Artifactory repo for the remote index (used as prefix in target path if not included there)")
+	resultRemoteIndexCmd.Flags().String(ArgArtifactoryResultDir, "", "Artifactory path within the repo (suffix of the target path)")
+	resultRemoteIndexCmd.Flags().String(ArgArtifactoryResultRepo, "", "Artifactory repository (prefix of the target path)")
 }

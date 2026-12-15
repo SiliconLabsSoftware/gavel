@@ -5,7 +5,7 @@
 package main
 
 import (
-	"silabs/gavel/gavel-dev/cmd"
+	"github.com/SiliconLabsSoftware/gavel/gavel-dev/cmd"
 )
 
 func main() {

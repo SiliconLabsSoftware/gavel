@@ -1,4 +1,4 @@
-module silabs/gavel/gavel-dev
+module github.com/SiliconLabsSoftware/gavel/gavel-dev
 
 go 1.27.0
 

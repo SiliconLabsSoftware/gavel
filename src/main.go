@@ -13,24 +13,26 @@ import (
 	"time"
 
 	"github.com/SiliconLabsSoftware/ai-go/ai_util"
+	"github.com/SiliconLabsSoftware/gavel/cmd"
 	"github.com/SiliconLabsSoftware/util-go/w_go"
-	"silabs/gavel/cmd"
 )
 
 //go:embed VERSION
 var version string
 
-// aiConfigurationURL is the Artifactory copy living next to update-site.json.
-// Empty disables the remote fetch (used by tests).
-var aiConfigurationURL = "https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json"
+// EnvGavelAIConfigurationURL optionally points at a remote ai-configuration.json.
+// When unset (and --local is not forced), only the local backup file is used.
+const EnvGavelAIConfigurationURL = "GAVEL_AI_CONFIGURATION_URL"
 
 const aiConfigurationTimeout = 5 * time.Second
 
-// preferLocalAiConfiguration skips the Artifactory fetch when true (--local).
+// preferLocalAiConfiguration skips any remote fetch when true (--local).
 var preferLocalAiConfiguration bool
 
-// localAiConfigurationPath returns ~/.silabs/gavel/ai-configuration.json (or
-// aiConfigurationPathOverride when set in tests).
+// aiConfigurationURLOverride is used by tests; nil means read the environment.
+var aiConfigurationURLOverride *string
+
+// aiConfigurationPathOverride redirects the local backup path in tests.
 var aiConfigurationPathOverride string
 
 func main() {
@@ -65,9 +67,15 @@ func preferLocalAiConfigurationFromArgs(args []string) bool {
 	return false
 }
 
-// initInternalRegistries loads Silicon Labs LLM servers and package path URLs
-// from Artifactory ai-configuration.json when available, otherwise the local
-// backup at ~/.silabs/gavel/ai-configuration.json.
+func resolvedAiConfigurationURL() string {
+	if aiConfigurationURLOverride != nil {
+		return *aiConfigurationURLOverride
+	}
+	return strings.TrimSpace(os.Getenv(EnvGavelAIConfigurationURL))
+}
+
+// initInternalRegistries loads LLM servers and package path URLs from
+// ai-configuration.json (optional remote URL, else local backup).
 func initInternalRegistries() error {
 	data, err := loadAiConfiguration()
 	if err != nil {
@@ -87,14 +95,15 @@ func localAiConfigurationPath() (string, error) {
 	return filepath.Join(home, ".silabs", "gavel", "ai-configuration.json"), nil
 }
 
-// loadAiConfiguration prefers the Artifactory document beside update-site.json.
+// loadAiConfiguration prefers GAVEL_AI_CONFIGURATION_URL when set.
 // With --local (or an empty URL), it only reads ~/.silabs/gavel/ai-configuration.json.
 // It prints the source that was used.
 func loadAiConfiguration() ([]byte, error) {
-	if !preferLocalAiConfiguration && aiConfigurationURL != "" {
-		body, err := w_go.HttpGetWithTimeout(aiConfigurationURL, aiConfigurationTimeout)
+	remoteURL := resolvedAiConfigurationURL()
+	if !preferLocalAiConfiguration && remoteURL != "" {
+		body, err := w_go.HttpGetWithTimeout(remoteURL, aiConfigurationTimeout)
 		if err == nil && len(body) > 0 {
-			fmt.Printf("Using AI configuration from %s\n", aiConfigurationURL)
+			fmt.Printf("Using AI configuration from %s\n", remoteURL)
 			return body, nil
 		}
 	}
@@ -105,16 +114,16 @@ func loadAiConfiguration() ([]byte, error) {
 	}
 	body, err := os.ReadFile(path)
 	if err != nil {
-		if preferLocalAiConfiguration {
+		if preferLocalAiConfiguration || remoteURL == "" {
 			return nil, fmt.Errorf("ai-configuration unavailable from local file %s: %w", path, err)
 		}
-		return nil, fmt.Errorf("ai-configuration unavailable from Artifactory and local backup %s: %w", path, err)
+		return nil, fmt.Errorf("ai-configuration unavailable from remote URL and local backup %s: %w", path, err)
 	}
 	if len(body) == 0 {
-		if preferLocalAiConfiguration {
+		if preferLocalAiConfiguration || remoteURL == "" {
 			return nil, fmt.Errorf("ai-configuration unavailable: local file %s is empty", path)
 		}
-		return nil, fmt.Errorf("ai-configuration unavailable from Artifactory and local backup %s is empty", path)
+		return nil, fmt.Errorf("ai-configuration unavailable from remote URL and local backup %s is empty", path)
 	}
 	fmt.Printf("Using AI configuration from %s\n", path)
 	return body, nil

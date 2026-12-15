@@ -6,7 +6,7 @@ package cmd
 
 import (
 	"fmt"
-	"silabs/gavel/benchmark"
+	"github.com/SiliconLabsSoftware/gavel/benchmark"
 
 	"github.com/SiliconLabsSoftware/ai-go/ai_agent"
 	"github.com/SiliconLabsSoftware/util-go/w_go"

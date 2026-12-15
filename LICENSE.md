@@ -1,3 +1,5 @@
+# Zlib License
+
 _Copyright 2026 Silicon Laboratories Inc._
 
  

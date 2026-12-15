@@ -4,8 +4,7 @@
 
 # GAVEL - Genai Agent Validation and Evaluation Laboratory
 
-This repo is the implementation following the
-[design document on confluence](https://confluence.silabs.com/spaces/WirelessToolsTeam/pages/762994952/Project+GAVEL).
+Gavel drives coding agents against JSON test suites, scores answers, and aggregates results.
 
 
 ## Table of contents
@@ -19,9 +18,9 @@ This repo is the implementation following the
     - [Benchmark suite JSON (authoring guide)](./doc/benchmark_contribution.md)
     - [CLI reference (full command tree)](./doc/usage.md)
   - [Setup and use](#setup-and-use)
+    - [Install from GitHub Releases](#install-from-github-releases)
     - [Install with winst](#install-with-winst)
-    - [Download from Artifactory](#download-from-artifactory)
-    - [Install with slt (internal unstable site)](#install-with-slt-internal-unstable-site)
+    - [AI configuration](#ai-configuration)
     - [SLT update sites (`--site`)](#slt-update-sites---site)
     - [Use from GitHub Actions](#use-from-github-actions)
   - [Developer setup](#developer-setup)
@@ -46,9 +45,7 @@ Gavel can drive agents to execute tests defined in JSON files. It is able to set
 
 ### Result aggregation and visualization
 
-Gavel can aggregate results from multiple test runs and print summaries. It can also upload results to Artifactory for visualization in Grafana dashboards.
-
-Please see the [default dashboard](https://grafana.silabs.net/goto/bfkr2xrm67dvkf?orgId=1) for an example of how results are visualized. The dashboard is configured to read from the `sw-arch-generic-tools/gavel/data` path in Artifactory, so you can upload your own results there and see them in the dashboard. 
+Gavel can aggregate results from multiple test runs and print summaries. It can also upload result directories to an Artifactory (or compatible) repository via the JFrog CLI when your environment is configured for that. Optionally set `GAVEL_RESULTS_DASHBOARD_URL` to print a dashboard link after upload.
 
 ## Test suite contribution
 
@@ -60,6 +57,10 @@ If you only need to run an existing suite or upload results, you can skip author
 
 This section is for people who run the shipped `gavel` binary without checking out this repository.
 
+### Install from GitHub Releases
+
+Download a release zip for your OS/architecture from the repository’s [GitHub Releases](https://github.com/SiliconLabsSoftware/gavel/releases), extract the `gavel` binary, mark it executable if needed, and place it on your `PATH`.
+
 ### Install with winst
 
 [wing-inst](https://github.com/SiliconLabsSoftware/wing-inst) ships **winst**. Download and install winst from that repository, then install the latest Gavel with:
@@ -70,61 +71,29 @@ winst --swarch install -p gavel
 
 See the wing-inst documentation for prerequisites, configuration, and where binaries are installed on your system.
 
-### Download from Artifactory
+### AI configuration
 
-The latest published binaries for the `main` line live in Artifactory under [General/sw-arch-generic-tools/gavel/main/latest](https://artifactory.silabs.net/ui/repos/tree/General/sw-arch-generic-tools/gavel/main/latest). Open that URL in a browser (Silicon Labs network and credentials apply as for other internal Artifactory content), choose the build for your OS and architecture, download the artifact, and install it where you normally keep tools—for example on Linux or macOS, mark the binary executable with `chmod +x gavel` and put it on your `PATH`, or invoke it with an explicit path.
+At startup Gavel loads LLM host and package-path settings from JSON:
 
-### Install with slt (internal unstable site)
+1. If `GAVEL_AI_CONFIGURATION_URL` is set (and `--local` is not), fetch that URL (5s timeout).
+2. Otherwise read `~/.silabs/gavel/ai-configuration.json`.
 
-If you use Silicon Labs internal **unstable** tooling, you can install Gavel with:
-
-```bash
-slt install gavel
-```
-
-Use your site’s `slt` documentation for authentication, updates, and where the binary is placed. Do note that `slt` method may give you an older version than Artifactory if the latest release has not been promoted to unstable yet.
+Pass `--local` to skip any remote fetch. The document shape is `{ "paths": {…}, "llm_hosts": […]\ }`. See `ai-go`’s `InitConfiguration` for field details.
 
 ### SLT update sites (`--site`)
 
-Several Gavel commands that talk to SLT (for example `gavel slt install`, `gavel slt site`, `gavel sdk install`) accept a **`--site`** flag. That value selects which SLT **update site** under Artifactory is used when downloading or configuring SLT.
+Several Gavel commands that talk to SLT (for example `gavel slt install`, `gavel slt site`, `gavel sdk install`) accept a **`--site`** flag.
 
 #### How an alias resolves
 
 1. **Built-in aliases** — Gavel always knows `daily` and `unstable` (each maps to a path of the same name).
-2. **Remote aliases** — Gavel also loads a shared JSON map of additional `alias → path` entries (see below). Built-in names win if both define the same alias.
-3. **Anything else** — treated as a literal update-site path (for example `internal/sts-6.2.2`).
-
-Resolved paths are under the Studio development update-sites tree, for example  
-`…/studio-generic-development/v6/update-sites/<path>/…`.
+2. **Remote aliases** — When `GAVEL_SLT_UPDATE_SITE_URL` is set, Gavel loads that JSON map of additional `alias → path` entries (5s timeout). Built-in names win if both define the same alias.
+3. **Anything else** — treated as a literal update-site path.
 
 #### Default when `--site` is omitted
 
-If you do **not** pass `--site`, Gavel does **not** hardcode the production default as the flag value. Instead it:
-
-1. Fetches the remote alias map (5 second timeout; failure is ignored for normal commands).
-2. If that map contains the key **`gavel-default`**, uses the site path stored there.
-3. Otherwise falls back to the local built-in path `internal/sts-6.2.2`.
-
-So the “current default update site” for Gavel is controlled by publishing `gavel-default` in the shared JSON, not by shipping a new Gavel binary.
-
-#### Remote alias map (source of truth)
-
-Additional aliases (including **`gavel-default`**) come from this Artifactory file:
-
-[https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json](https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/update-site.json)
-
-Example shape (values change over time—open the URL for the live content):
-
-```json
-{
-  "gavel-default": "internal/sts-6.2.2",
-  "unstable": "unstable",
-  "daily": "daily",
-  "ai": "internal/sts-6.2.2"
-}
-```
-
-Silicon Labs network access is required to read that URL. If the download fails or times out, commands that need a site still run using built-ins and the local fallback default; only listing is noisy about the failure (see below).
+1. If a remote map was loaded and contains **`gavel-default`**, use that path.
+2. Otherwise fall back to the built-in alias **`unstable`**.
 
 #### Inspect what Gavel will use
 
@@ -132,8 +101,6 @@ Silicon Labs network access is required to read that URL. If the download fails 
 gavel slt site          # path (and alias) for the effective default, or for --site …
 gavel slt site --all    # default plus all built-in and remote aliases
 ```
-
-`gavel slt site --all` prints the effective `<default>` path first, then known aliases. If the remote JSON could not be fetched, it ends with a warning naming that URL.
 
 The GitHub Action **`site`** input is the same idea: when set it becomes `--site <value>` on the CLI; when omitted, the binary applies the defaulting rules above.
 
@@ -146,7 +113,7 @@ A common pattern is one step that runs `gavel agent setup` for your agent, then 
 ```yaml
 jobs:
   gavel:
-    runs-on: silabs-internal
+    runs-on: ubuntu-latest
     steps:
       - name: '⚖️ Gavel: setup agent.'
         uses: SiliconLabsSoftware/gavel@main
@@ -166,7 +133,7 @@ Inputs (`args`, `agent`, `prompt`, `site`), examples, caching, permissions, and 
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) and [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Community behaviour is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md). Contributors must sign the [CLA](./CLA.md). Licensed under the [Apache License 2.0](./LICENSE.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Community behaviour is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md). Contributors must sign the [CLA](./CLA.md). Licensed under the [Zlib License](./LICENSE.md).
 
 ## Developer setup
 
@@ -179,7 +146,7 @@ This section is intended for developers who want to contribute to this repo.
    For a consolidated list of all **`gavel`** subcommands and flags, see **[doc/usage.md](./doc/usage.md)**.
 
 ```
-[~/git/gavel (main)]$ ./g -h
+[repo]$ ./g -h
 This is the development and CI script to drive the execution and CI of the main application.
 
 Usage:
@@ -200,17 +167,17 @@ Use "gavel-dev [command] --help" for more information about a command.
 4. If you wish to build and run main gavel application directly, without the `./g` script, you can do `cd src` and then run `go run .`:
 
 ```
-[~/git/gavel (main)]$ cd src
-[~/git/gavel/src (main)]$ go run .
+[repo]$ cd src
+[repo/src]$ go run .
 Gavel.
 ```
 
 5. Without AI setup, all you can run is an "unthinking" agent, which is there for testing only. You can run example via:
 
 ```
-[~/git/gavel (main)]$ ./g run -- test --suite ./test/basic-q-and-a-suite.json  --agent unthinking
-🛠️  Building 'gavel' in ../src for local platform => /home/timotej/git/gavel/dist/gavel-0.0.1
-Running /home/timotej/git/gavel/dist/gavel-0.0.1, in directory /home/timotej/git/gavel with args: [test --suite ./test/basic-q-and-a-suite.json --agent unthinking]
+[repo]$ ./g run -- test --suite ./test/basic-q-and-a-suite.json  --agent unthinking
+🛠️  Building 'gavel' in ../src for local platform => ./dist/gavel-<version>
+Running ./dist/gavel-<version>, in the repository root with args: [test --suite ./test/basic-q-and-a-suite.json --agent unthinking]
 📖 Loading suite from ./test/basic-q-and-a-suite.json
 🔎 Running test 1 of 5
 👉 Sending a question to agent 'Unthinking':

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"silabs/gavel/benchmark"
+	"github.com/SiliconLabsSoftware/gavel/benchmark"
 	"time"
 
 	"github.com/SiliconLabsSoftware/util-go/w_go"

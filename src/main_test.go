@@ -18,17 +18,17 @@ var gavelVersionForm = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
 const testAiConfigurationJSON = `{
   "paths": {
-    "wingDistroUrl": "https://artifactory.silabs.net/artifactory/twireless-generic-frontend-artifacts/winst/main/latest/distro.json"
+    "wingDistroUrl": "https://example.com/distro.json"
   },
   "llm_hosts": [
     {
-      "name": "litellm",
-      "alias": ["l"],
-      "server_url": "https://litellm.silabs.net",
+      "name": "example-llm",
+      "alias": ["e"],
+      "server_url": "https://llm.example.com",
       "server_type": "vllm",
-      "default_language_model": "local-default",
-      "default_embedding_model": "databricks-gte-large-en",
-      "api_key_variable": "LITELLM_SILABS_NET"
+      "default_language_model": "example-model",
+      "default_embedding_model": "example-embed",
+      "api_key_variable": "EXAMPLE_LLM_API_KEY"
     }
   ]
 }
@@ -55,12 +55,13 @@ func writeLocalAiConfiguration(t *testing.T) string {
 }
 
 func TestInitInternalRegistriesUsesLocalBackup(t *testing.T) {
-	prevURL := aiConfigurationURL
+	empty := ""
+	prevURL := aiConfigurationURLOverride
 	prevPath := aiConfigurationPathOverride
-	aiConfigurationURL = ""
+	aiConfigurationURLOverride = &empty
 	aiConfigurationPathOverride = writeLocalAiConfiguration(t)
 	t.Cleanup(func() {
-		aiConfigurationURL = prevURL
+		aiConfigurationURLOverride = prevURL
 		aiConfigurationPathOverride = prevPath
 	})
 
@@ -68,22 +69,23 @@ func TestInitInternalRegistriesUsesLocalBackup(t *testing.T) {
 		t.Fatal(err)
 	}
 	server := ai_llm.DefaultServer()
-	if server == nil || server.Name != "litellm" {
+	if server == nil || server.Name != "example-llm" {
 		t.Fatalf("DefaultServer() = %+v", server)
 	}
-	const wingDistro = "https://artifactory.silabs.net/artifactory/twireless-generic-frontend-artifacts/winst/main/latest/distro.json"
+	const wingDistro = "https://example.com/distro.json"
 	if got := w_pkg.GetRootDistroUrl(); got != wingDistro {
 		t.Fatalf("GetRootDistroUrl() = %q", got)
 	}
 }
 
 func TestLoadAiConfigurationFallsBackToLocalFile(t *testing.T) {
-	prevURL := aiConfigurationURL
+	empty := ""
+	prevURL := aiConfigurationURLOverride
 	prevPath := aiConfigurationPathOverride
-	aiConfigurationURL = ""
+	aiConfigurationURLOverride = &empty
 	aiConfigurationPathOverride = writeLocalAiConfiguration(t)
 	t.Cleanup(func() {
-		aiConfigurationURL = prevURL
+		aiConfigurationURLOverride = prevURL
 		aiConfigurationPathOverride = prevPath
 	})
 
@@ -97,18 +99,19 @@ func TestLoadAiConfigurationFallsBackToLocalFile(t *testing.T) {
 }
 
 func TestLoadAiConfigurationErrorsWhenBothMissing(t *testing.T) {
-	prevURL := aiConfigurationURL
+	empty := ""
+	prevURL := aiConfigurationURLOverride
 	prevPath := aiConfigurationPathOverride
-	aiConfigurationURL = ""
+	aiConfigurationURLOverride = &empty
 	aiConfigurationPathOverride = filepath.Join(t.TempDir(), "missing.json")
 	t.Cleanup(func() {
-		aiConfigurationURL = prevURL
+		aiConfigurationURLOverride = prevURL
 		aiConfigurationPathOverride = prevPath
 	})
 
 	_, err := loadAiConfiguration()
 	if err == nil {
-		t.Fatal("expected error when Artifactory and local backup are unavailable")
+		t.Fatal("expected error when remote and local backup are unavailable")
 	}
 }
 
@@ -133,15 +136,15 @@ func TestPreferLocalAiConfigurationFromArgs(t *testing.T) {
 }
 
 func TestLoadAiConfigurationSkipsRemoteWhenLocalFlagSet(t *testing.T) {
-	prevURL := aiConfigurationURL
+	remote := "http://127.0.0.1:1/should-not-be-fetched"
+	prevURL := aiConfigurationURLOverride
 	prevPath := aiConfigurationPathOverride
 	prevLocal := preferLocalAiConfiguration
-	// Point remote at something that would hang/fail if contacted; --local must not try it.
-	aiConfigurationURL = "http://127.0.0.1:1/should-not-be-fetched"
+	aiConfigurationURLOverride = &remote
 	aiConfigurationPathOverride = writeLocalAiConfiguration(t)
 	preferLocalAiConfiguration = true
 	t.Cleanup(func() {
-		aiConfigurationURL = prevURL
+		aiConfigurationURLOverride = prevURL
 		aiConfigurationPathOverride = prevPath
 		preferLocalAiConfiguration = prevLocal
 	})
