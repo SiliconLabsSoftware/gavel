@@ -17,8 +17,8 @@ import (
 //go:embed VERSION
 var version string
 
-//go:embed internal-configuration.json
-var internalConfigurationJSON []byte
+//go:embed ai-configuration.json
+var aiConfigurationJSON []byte
 
 func main() {
 	if err := initInternalRegistries(); err != nil {
@@ -34,7 +34,7 @@ func GavelVersion() string {
 }
 
 // initInternalRegistries loads Silicon Labs LLM servers and package path URLs
-// that used to come from silabs-internal-go's InternalInit.
+// from ai-configuration.json (same role as silabs-internal-go's InternalInit).
 func initInternalRegistries() error {
-	return ai_util.InitConfiguration(internalConfigurationJSON)
+	return ai_util.InitConfiguration(aiConfigurationJSON)
 }
