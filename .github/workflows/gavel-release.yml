@@ -14,6 +14,7 @@ jobs:
     runs-on: silabs-internal
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
+      GAVEL_AI_CONFIGURATION_URL: https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json
     steps:
       - name: 🏷️ Create GitHub App token
         id: app-token
@@ -81,6 +82,8 @@ jobs:
     name: ⚖️ Validate Gavel Release
     runs-on: silabs-internal
     needs: release
+    env:
+      GAVEL_AI_CONFIGURATION_URL: https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json
     steps:
       - name: 🏷️ Create GitHub App token
         id: app-token

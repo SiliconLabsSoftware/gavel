@@ -27,6 +27,7 @@ jobs:
     runs-on: [prod, ubuntu, stable, medium, boston]
     env:
       GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
+      GAVEL_AI_CONFIGURATION_URL: https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       CURSOR_MODEL: composer-2
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
