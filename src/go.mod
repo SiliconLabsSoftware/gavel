@@ -3,8 +3,8 @@ module github.com/SiliconLabsSoftware/gavel
 go 1.27.0
 
 require (
-	github.com/SiliconLabsSoftware/ai-go v0.2.8
-	github.com/SiliconLabsSoftware/util-go v0.2.8
+	github.com/SiliconLabsSoftware/ai-go v0.3.0
+	github.com/SiliconLabsSoftware/util-go v0.3.0
 	github.com/spf13/cobra v1.10.2
 )
 
@@ -18,7 +18,7 @@ require (
 	github.com/tidwall/match v1.2.0 // indirect
 	github.com/tidwall/pretty v1.3.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/exp v0.0.0-20261214193729-c46b427933ef // indirect
+	golang.org/x/exp v0.0.0-20261216152054-b7a3c825e62f // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.49.0 // indirect
 )

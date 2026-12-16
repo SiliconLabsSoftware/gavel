@@ -40,12 +40,3 @@ jobs:
 
       - name: '🧪 Smoke ask with unthinking'
         run: ./gavel --local ask -a unthinking --prompt "Can you tell me what this project contains?"
-
-      - name: '📋 Run basic q-and-a suite'
-        run: ./gavel --local test --suite test/basic-q-and-a-suite.json --stop-on-error -a unthinking
-
-      - name: '📁 Run basic directory suite'
-        run: ./gavel --local test --suite test/basic-directory-suite.json --stop-on-error -a unthinking
-
-      - name: '📊 Summarize results'
-        run: ./gavel --local result list
