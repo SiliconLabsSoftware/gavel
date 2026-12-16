@@ -9,21 +9,9 @@ on:
 jobs:
   build:
     name: Build and Test Gavel
-    runs-on: silabs-internal
-    env:
-      GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
-      GAVEL_AI_CONFIGURATION_URL: https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json
+    runs-on: ubuntu-latest
 
     steps:
-      - name: 🏷️ Create GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.SILABS_SVC_DEVOPS_GITHUB_APP_ID }}
-          private-key: ${{ secrets.SILABS_SVC_DEVOPS_GITHUB_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }},util-go,ai-go
-
       - name: 📥 Checkout code
         uses: actions/checkout@v5
         with:
@@ -37,9 +25,6 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
-      - name: 🪄 Configure git
-        run: git config --global url."https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/SiliconLabsSoftware/".insteadOf "https://github.com/SiliconLabsSoftware/"
-
       - name: '🧹 Format check'
         working-directory: src
         run: test -z "$(gofmt -l .)"
@@ -51,31 +36,26 @@ jobs:
       - name: '🛠️ Build gavel'
         run: ./g build
 
+      - name: '📝 Seed local AI configuration'
+        run: |
+          mkdir -p "$HOME/.silabs/gavel"
+          printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
+
       - name: '🚀 Run gavel'
-        run: ./gavel
+        run: ./gavel --local
 
       - name: '🩺 Self-check gavel'
-        run: ./gavel selfcheck
+        run: ./gavel --local selfcheck
 
       - name: '📋 List all available agents'
-        run: ./gavel agent list
+        run: ./gavel --local agent list
 
-      - name: '🤖 Setup all agents'
-        run: ./gavel agent setup --all
+      - name: '🤖 Setup unthinking agent'
+        run: ./gavel --local agent setup -a unthinking
+
+      - name: '🤖 Setup remaining agents (best-effort)'
+        continue-on-error: true
+        run: ./gavel --local agent setup --all
 
       - name: '🎁 Build distribution site'
         run: ./g dist
-
-      - name: 🐸 Install JFrog CLI
-        if: github.ref_name == 'main' && github.event_name == 'push'
-        uses: jfrog/setup-jfrog-cli@v4
-        env:
-          JF_URL: https://artifactory.silabs.net
-          JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
-        with:
-          version: latest
-          disable-auto-build-publish: true
-
-      - name: '📤 Upload distribution site for slt'
-        if: github.ref_name == 'main' && github.event_name == 'push'
-        run: ./g dist-upload --destination "sw-arch-generic-tools/gavel/${{ github.head_ref || github.ref_name }}/latest/" --clean

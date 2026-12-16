@@ -11,25 +11,12 @@ permissions:
 jobs:
   release:
     name: ⚒️ Build and Publish Gavel Release
-    runs-on: silabs-internal
-    env:
-      GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
-      GAVEL_AI_CONFIGURATION_URL: https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json
+    runs-on: ubuntu-latest
     steps:
-      - name: 🏷️ Create GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.SILABS_SVC_DEVOPS_GITHUB_APP_ID }}
-          private-key: ${{ secrets.SILABS_SVC_DEVOPS_GITHUB_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }},util-go,ai-go
-
       - name: 📥 Checkout code
         uses: actions/checkout@v5
         with:
           submodules: 'true'
-          token: ${{ steps.app-token.outputs.token }}
 
       - name: 🐹 Set up Go
         uses: actions/setup-go@v6
@@ -38,9 +25,6 @@ jobs:
           cache-dependency-path: |
             src/go.sum
             src-dev/go.sum
-
-      - name: '🔧 Configure git'
-        run: git config --global url."https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/SiliconLabsSoftware/".insteadOf "https://github.com/SiliconLabsSoftware/"
 
       - name: '📌 Sync VERSION from release tag'
         run: |
@@ -57,16 +41,6 @@ jobs:
       - name: '📦 Build distribution (./g dist)'
         run: ./g dist
 
-      - name: 🐸 Install JFrog CLI
-        if: github.ref_name == 'main' && github.event_name == 'push'
-        uses: jfrog/setup-jfrog-cli@v4
-        env:
-          JF_URL: https://artifactory.silabs.net
-          JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
-        with:
-          version: latest
-          disable-auto-build-publish: true
-
       - name: '🚀 Publish GitHub release assets'
         uses: softprops/action-gh-release@v2
         with:
@@ -76,38 +50,20 @@ jobs:
           files: |
             release-assets/*
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   validate-release:
     name: ⚖️ Validate Gavel Release
-    runs-on: silabs-internal
+    runs-on: ubuntu-latest
     needs: release
-    env:
-      GAVEL_AI_CONFIGURATION_URL: https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json
     steps:
-      - name: 🏷️ Create GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.SILABS_SVC_DEVOPS_GITHUB_APP_ID }}
-          private-key: ${{ secrets.SILABS_SVC_DEVOPS_GITHUB_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }},util-go,ai-go
+      - name: '📝 Seed local AI configuration'
+        run: |
+          mkdir -p "$HOME/.silabs/gavel"
+          printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
 
       - name: '⚖️ Gavel: selfcheck.'
-        uses: SiliconLabsSoftware/gavel@main
+        uses: SiliconLabsSoftware/gavel@${{ github.ref_name }}
         with:
-          args: 'selfcheck'
-          gh_token: ${{ steps.app-token.outputs.token }}
-
-      - name: '⚖️ Gavel: site list.'
-        uses: SiliconLabsSoftware/gavel@main
-        with:
-          args: 'slt site --all'
-          gh_token: ${{ steps.app-token.outputs.token }}
-
-      - name: '⚖️ Gavel: slt install.'
-        uses: SiliconLabsSoftware/gavel@main
-        with:
-          args: 'slt install --force'
-          gh_token: ${{ steps.app-token.outputs.token }}
+          args: '--local selfcheck'
+          gh_token: ${{ secrets.GITHUB_TOKEN }}

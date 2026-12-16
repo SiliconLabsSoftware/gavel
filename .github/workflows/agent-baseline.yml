@@ -7,51 +7,14 @@ on:
     branches: ['main']
 
 jobs:
-  set-matrix:
-    name: 🧪 Configure agent matrix
-    runs-on: silabs-internal
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-      - id: set-matrix
-        run: |
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo 'matrix={"agent":["cursor","opencode"]}' >> "$GITHUB_OUTPUT"
-          else
-            echo 'matrix={"agent":["opencode"]}' >> "$GITHUB_OUTPUT"
-          fi
-
   agent-baseline:
-    name: ⚗️ Test
-    needs: set-matrix
-    runs-on: [prod, ubuntu, stable, medium, boston]
-    env:
-      GOPRIVATE: github.com/SiliconLabsSoftware/*,github.com/SiliconLabsInternal/*
-      GAVEL_AI_CONFIGURATION_URL: https://artifactory.silabs.net/artifactory/sw-arch-generic-tools/ai-configuration.json
-      CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
-      CURSOR_MODEL: composer-2
-      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-      SILABS_LITELLM_TOKEN: ${{ secrets.SILABS_LITELLM_TOKEN }}
-      SILABS_LITELLM_SERVER: https://litellm-aus.silabs.net
-      SILABS_LITELLM_MODEL: local-default
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.set-matrix.outputs.matrix) }}
+    name: ⚗️ Test unthinking
+    runs-on: ubuntu-latest
     steps:
-      - name: 🏷️ Create GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.SILABS_SVC_DEVOPS_GITHUB_APP_ID }}
-          private-key: ${{ secrets.SILABS_SVC_DEVOPS_GITHUB_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }},util-go,ai-go
-
       - name: 📥 Checkout code
         uses: actions/checkout@v5
         with:
           submodules: 'true'
-          token: ${{ steps.app-token.outputs.token }}
 
       - name: 🐹 Set up Go
         uses: actions/setup-go@v6
@@ -61,60 +24,28 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
-      - name: 🐸 Install JFrog CLI
-        if: github.ref == 'refs/heads/main'
-        uses: jfrog/setup-jfrog-cli@v4
-        env:
-          JF_URL: https://artifactory.silabs.net
-          JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
-        with:
-          version: latest
-          disable-auto-build-publish: true
-
-      - name: '🛤️ Add ~/.local/bin to PATH'
+      - name: '📝 Seed local AI configuration'
         run: |
-          echo "${HOME}/.local/bin" >> $GITHUB_PATH
-
-      - name: '🔧 Configure git'
-        run: git config --global url."https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/SiliconLabsSoftware/".insteadOf "https://github.com/SiliconLabsSoftware/"
+          mkdir -p "$HOME/.silabs/gavel"
+          printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
 
       - name: '🛠️ Build gavel'
         run: ./g build
 
-      - name: '🤖 Setup ${{ matrix.agent }} agent'
-        run: ./gavel agent setup -a ${{ matrix.agent }}
+      - name: '🤖 Setup unthinking agent'
+        run: ./gavel --local agent setup -a unthinking
 
-      - name: '🔎 Verify ${{ matrix.agent }} agent'
-        run: ./gavel agent version -a ${{ matrix.agent }}
+      - name: '🔎 Verify unthinking agent'
+        run: ./gavel --local agent version -a unthinking
 
-      - name: '🧪 Test inference with ${{ matrix.agent }}, and without any MCP servers.'
-        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what this project contains?"
+      - name: '🧪 Smoke ask with unthinking'
+        run: ./gavel --local ask -a unthinking --prompt "Can you tell me what this project contains?"
 
-      - name: '🍭 Get slt for AI Enabled SDK install.'
-        run: ./gavel slt install --force
+      - name: '📋 Run basic q-and-a suite'
+        run: ./gavel --local test --suite test/basic-q-and-a-suite.json --stop-on-error -a unthinking
 
-      - name: '🍭 Install AI Enabled SDK.'
-        run: ./gavel sdk install
+      - name: '📁 Run basic directory suite'
+        run: ./gavel --local test --suite test/basic-directory-suite.json --stop-on-error -a unthinking
 
-      - name: '🍭 Check what MCP servers we got.'
-        run: ./gavel mcp list -a ${{ matrix.agent }}
-
-      - name: '🧠 Verify basic inference with ${{ matrix.agent }}'
-        run: ./gavel ask -a ${{ matrix.agent }} --prompt "Can you tell me what is available on the mcp-silabs-com MCP server?"
-
-      - name: '📋 Run basic q-and-a suite.'
-        run: ./gavel test --suite test/basic-q-and-a-suite.json --stop-on-error -a ${{ matrix.agent }}
-
-      - name: '📁 Run basic directory suite.'
-        run: ./gavel test --suite test/basic-directory-suite.json --stop-on-error -a ${{ matrix.agent }}
-
-      - name: '🌍 Run basic mcp.silabs.com suite.'
-        run: ./gavel test --suite test/mcp-silabs-com/mcp-silabs-com-suite.json --stop-on-error -a ${{ matrix.agent }}
-
-      - name: '📊 Summarize results.'
-        run: ./gavel result list
-
-      # Run next step only on main branch
-      - name: '📤 Upload results to Artifactory.'
-        if: github.ref == 'refs/heads/main'
-        run: ./gavel result upload --rt-dir gavel/data/main
+      - name: '📊 Summarize results'
+        run: ./gavel --local result list

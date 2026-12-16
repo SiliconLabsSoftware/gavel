@@ -19,7 +19,7 @@ jobs:
        github.event.issue.pull_request &&
        (github.event.comment.body == 'recheck' ||
         contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Create CLA Assistant Lite bot token
         uses: actions/create-github-app-token@v3
