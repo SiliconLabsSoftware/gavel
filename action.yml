@@ -1,0 +1,142 @@
+# Composite action: fetch latest Gavel release asset for the current runner and execute it.
+# Callers using a private repo should grant the job token read access to repository contents.
+name: Gavel, the AI agent driver
+description: >-
+  Downloads the latest Gavel binary release from this action's repository and runs it, optionally with extra arguments.
+branding:
+  icon: check-square
+  color: gray-dark
+inputs:
+  gh_token:
+    description: >-
+      GitHub token with permission to read repository contents. Required if using a private repo or self-hosted runner without GitHub CLI.
+    required: false
+  args:
+    description: >-
+      Optional space-separated arguments passed to the gavel binary (for example "agent list"). When empty, gavel is invoked with no extra arguments.
+    required: false
+    default: ''
+  agent:
+    description: >-
+      When set, passes "--agent <value>" to gavel before any args (same as the CLI global -a/--agent flag). Valid values: claude, codex, copilot, cursor, unthinking, opencode. Leave empty to use gavel's default agent.
+    required: false
+    default: ''
+  prompt:
+    description: >-
+      When set, passes "--prompt" with this value as a single argument (safe for spaces). Intended for the "ask" subcommand. If "args" is empty, "ask" is implied so the invocation is valid; if "args" is non-empty, it is passed first (include "ask" when you want a prompt-only ask flow with other flags).
+    required: false
+    default: ''
+  site:
+    description: >-
+      When set, passes "--site <value>" to gavel (after --agent when both are set, before args). Use an SLT update site alias or path (for example daily, unstable, or a custom path). Leave empty to omit --site and use gavel's built-in default for the command.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Download latest release and run Gavel
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.gh_token }}
+        GAVEL_ARGS: ${{ inputs.args }}
+        GAVEL_INPUT_AGENT: ${{ inputs.agent }}
+        GAVEL_INPUT_PROMPT: ${{ inputs.prompt }}
+        GAVEL_INPUT_SITE: ${{ inputs.site }}
+      run: |
+        set -euo pipefail
+
+        need_download=true
+        if [[ "${RUNNER_OS}" == "Windows" ]]; then
+          if [[ -f gavel.exe ]]; then
+            echo "Gavel is already present."
+            need_download=false
+          fi
+        else
+          if [[ -f gavel ]]; then
+            echo "Gavel is already present."
+            need_download=false
+          fi
+        fi
+
+        if [[ "${need_download}" == "true" ]]; then
+          if ! command -v gh >/dev/null 2>&1; then
+            echo "This action requires the GitHub CLI (gh). Use a GitHub-hosted runner or install gh on self-hosted runners." >&2
+            exit 1
+          fi
+
+          case "${RUNNER_OS}-${RUNNER_ARCH}" in
+            Linux-X64)     GAVEL_ASSET_SUFFIX='linux-amd64.zip' ;;
+            Linux-ARM64)   GAVEL_ASSET_SUFFIX='linux-arm64.zip' ;;
+            Windows-X64)   GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
+            Windows-ARM64) GAVEL_ASSET_SUFFIX='windows-amd64.zip' ;;
+            macOS-X64)     GAVEL_ASSET_SUFFIX='darwin-amd64.zip' ;;
+            macOS-ARM64)   GAVEL_ASSET_SUFFIX='darwin-arm64.zip' ;;
+            *)
+              echo "Unsupported runner OS/ARCH: ${RUNNER_OS}-${RUNNER_ARCH}" >&2
+              exit 1
+              ;;
+          esac
+
+          # Releases are published on this repo (not the caller's repo when the workflow is elsewhere).
+          GAVEL_RELEASE_REPO='SiliconLabsSoftware/gavel'
+          PATTERN="gavel-*-${GAVEL_ASSET_SUFFIX}"
+
+          gh release download --repo "${GAVEL_RELEASE_REPO}" --pattern "${PATTERN}" --clobber
+
+          shopt -s nullglob
+          zips=(gavel-*-"${GAVEL_ASSET_SUFFIX}")
+          if [[ ${#zips[@]} -ne 1 ]]; then
+            echo "Expected exactly one asset matching ${PATTERN} after download, found ${#zips[@]}." >&2
+            exit 1
+          fi
+          ZIP="${zips[0]}"
+
+          if [[ "${RUNNER_OS}" == "Windows" ]]; then
+            if command -v cygpath >/dev/null 2>&1; then
+              export GAVEL_ZIP_PATH="$(cygpath -w "${ZIP}")"
+            else
+              export GAVEL_ZIP_PATH="${ZIP}"
+            fi
+            powershell.exe -NoProfile -Command 'Expand-Archive -LiteralPath $env:GAVEL_ZIP_PATH -DestinationPath . -Force'
+          else
+            unzip -o "${ZIP}"
+          fi
+          rm -f "${ZIP}"
+        fi
+
+        declare -a __gavel_argv=()
+        if [[ -n "${GAVEL_INPUT_AGENT:-}" ]]; then
+          __gavel_argv+=(--agent "${GAVEL_INPUT_AGENT}")
+        fi
+        if [[ -n "${GAVEL_INPUT_SITE:-}" ]]; then
+          __gavel_argv+=(--site "${GAVEL_INPUT_SITE}")
+        fi
+        if [[ -n "${GAVEL_INPUT_PROMPT:-}" ]]; then
+          if [[ -n "${GAVEL_ARGS}" ]]; then
+            read -r -a _gavel_args_extra <<< "${GAVEL_ARGS}"
+            __gavel_argv+=("${_gavel_args_extra[@]}")
+          else
+            __gavel_argv+=(ask)
+          fi
+          __gavel_argv+=(--prompt "${GAVEL_INPUT_PROMPT}")
+        else
+          if [[ -n "${GAVEL_ARGS}" ]]; then
+            read -r -a _gavel_args_extra <<< "${GAVEL_ARGS}"
+            __gavel_argv+=("${_gavel_args_extra[@]}")
+          fi
+        fi
+
+        if [[ -f gavel.exe ]]; then
+          if [[ ${#__gavel_argv[@]} -gt 0 ]]; then
+            ./gavel.exe "${__gavel_argv[@]}"
+          else
+            ./gavel.exe
+          fi
+        else
+          chmod +x gavel
+          if [[ ${#__gavel_argv[@]} -gt 0 ]]; then
+            ./gavel "${__gavel_argv[@]}"
+          else
+            ./gavel
+          fi
+        fi

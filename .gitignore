@@ -1,0 +1,45 @@
+.cursor/
+dist/
+release-assets/
+gavel
+gavel.exe
+src/gavel
+src/gavel.exe
+src-dev/gavel-dev
+src-dev/gavel-dev.exe
+PanGPA*
+result/
+
+node_modules/
+package-lock.json
+package.json
+
+# Binaries / coverage (Go)
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+*.coverprofile
+
+# Go workspace (local only; do not publish)
+go.work
+go.work.sum
+
+.gocache/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+ai-sdk-install-temp.toml
+ai-sdk-install-temp.lock
+user.slconf
+autogen/
+
+update-site.json

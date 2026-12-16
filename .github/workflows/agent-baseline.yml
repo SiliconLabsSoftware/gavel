@@ -1,0 +1,51 @@
+name: Agent Baseline Tests
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+
+jobs:
+  agent-baseline:
+    name: ⚗️ Test unthinking
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v5
+        with:
+          submodules: 'true'
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: src/go.mod
+          cache-dependency-path: |
+            src/go.sum
+            src-dev/go.sum
+
+      - name: '📝 Seed local AI configuration'
+        run: |
+          mkdir -p "$HOME/.silabs/gavel"
+          printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
+
+      - name: '🛠️ Build gavel'
+        run: ./g build
+
+      - name: '🤖 Setup unthinking agent'
+        run: ./gavel --local agent setup -a unthinking
+
+      - name: '🔎 Verify unthinking agent'
+        run: ./gavel --local agent version -a unthinking
+
+      - name: '🧪 Smoke ask with unthinking'
+        run: ./gavel --local ask -a unthinking --prompt "Can you tell me what this project contains?"
+
+      - name: '📋 Run basic q-and-a suite'
+        run: ./gavel --local test --suite test/basic-q-and-a-suite.json --stop-on-error -a unthinking
+
+      - name: '📁 Run basic directory suite'
+        run: ./gavel --local test --suite test/basic-directory-suite.json --stop-on-error -a unthinking
+
+      - name: '📊 Summarize results'
+        run: ./gavel --local result list
