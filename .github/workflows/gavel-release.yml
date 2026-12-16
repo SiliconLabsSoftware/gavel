@@ -57,13 +57,17 @@ jobs:
     runs-on: ubuntu-latest
     needs: release
     steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v5
+
       - name: '📝 Seed local AI configuration'
         run: |
           mkdir -p "$HOME/.silabs/gavel"
           printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
 
+      # `uses:` cannot embed ${{ github.* }}; after checkout, ./ is this tag's action.yml.
       - name: '⚖️ Gavel: selfcheck.'
-        uses: SiliconLabsSoftware/gavel@${{ github.ref_name }}
+        uses: ./
         with:
           args: '--local selfcheck'
           gh_token: ${{ secrets.GITHUB_TOKEN }}
