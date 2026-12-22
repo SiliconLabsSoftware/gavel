@@ -125,12 +125,13 @@ func pruneDistToReleaseArtifacts(distDir string) error {
 	return nil
 }
 
-// copyDistToReleaseAssets replaces release-assets/ with a fresh copy of distDir.
+// copyDistToReleaseAssets replaces <repo>/release-assets/ with a fresh copy of distDir.
 func copyDistToReleaseAssets(resolvedDist string) error {
-	releaseAssetsDir, err := w_dev.GetLocalPath("release-assets")
+	root, err := repoRoot()
 	if err != nil {
 		return err
 	}
+	releaseAssetsDir := filepath.Join(root, "release-assets")
 	if err := os.RemoveAll(releaseAssetsDir); err != nil {
 		return err
 	}

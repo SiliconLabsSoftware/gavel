@@ -38,6 +38,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Gavel ${{ env.VERSION }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             release-assets/*
         env:
