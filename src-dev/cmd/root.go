@@ -7,10 +7,16 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"strings"
+	"path/filepath"
 
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
 	"github.com/spf13/cobra"
 )
+
+// appSourceDir is the main gavel module root relative to src-dev/ (repo root).
+const appSourceDir = ".."
+
+const distDir = "../dist"
 
 var rootCmd = &cobra.Command{
 	Use:   "gavel-dev",
@@ -19,13 +25,17 @@ var rootCmd = &cobra.Command{
 }
 
 func GavelVersion() string {
-	// Read the VERSION file and return its content
-	data, err := os.ReadFile("../src/VERSION")
+	ver, err := w_dev.ReadVersion(appSourceDir)
 	if err != nil {
 		fmt.Println("Error reading VERSION file:", err)
 		panic("Can't read VERSION file")
 	}
-	return strings.TrimSpace(string(data))
+	return ver.String()
+}
+
+// repoRoot returns the absolute path to the repository root (main module).
+func repoRoot() (string, error) {
+	return filepath.Abs(appSourceDir)
 }
 
 func Execute() {

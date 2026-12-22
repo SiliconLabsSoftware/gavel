@@ -6,9 +6,7 @@ package cmd
 
 import (
 	"fmt"
-	"os"
-
-	"github.com/SiliconLabsSoftware/util-go/w_dev"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 )
@@ -29,29 +27,26 @@ var buildCmd = &cobra.Command{
 
 		if !skipTests {
 			fmt.Println("Running unit tests before building...")
-			err = RunUnitTests("../src", false, true)
+			err = RunUnitTests(appSourceDir, false, true)
 			cobra.CheckErr(err)
 			fmt.Println("Unit tests passed.")
 		}
 
 		if buildAll {
-			exeFiles, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", GavelVersion(), "../dist")
+			exeFiles, err := buildGavelAllPlatforms(GavelVersion())
 			cobra.CheckErr(err)
 			fmt.Printf("All files built:\n")
 			for _, exeFile := range exeFiles {
 				fmt.Printf("  - %s\n", exeFile)
 			}
 		} else {
-			exeFile, err := w_dev.BuildGoProgramInSourceDirectory("gavel", "../src", GavelVersion(), "../dist", targetOS, arch)
+			exeFile, err := buildGavel(GavelVersion(), targetOS, arch)
 			cobra.CheckErr(err)
 			fmt.Printf("All files built:\n")
 			fmt.Printf("  - %s\n", exeFile)
-
-			symlink := "../gavel"
-			_ = os.Remove(symlink)
-			err = os.Symlink("src/gavel", symlink)
+			root, err := repoRoot()
 			cobra.CheckErr(err)
-			fmt.Printf("Symlink created: gavel -> src/gavel\n")
+			fmt.Printf("Binary at repo root: %s\n", filepath.Join(root, "gavel"))
 		}
 	},
 }

@@ -29,7 +29,7 @@ for GitHub release uploads.`,
 		desc := "GAVEL - Genai Agent Validation and Evaluation Laboratory"
 
 		// First build all the platforms.
-		executables, err := w_dev.BuildGoProgramInSourceDirectoryForAllPlatforms("gavel", "../src", version, "../dist")
+		executables, err := buildGavelAllPlatforms(version)
 		cobra.CheckErr(err)
 
 		var packages []*w_pkg.WingPackage
@@ -65,9 +65,9 @@ for GitHub release uploads.`,
 		siteJSON, err := json.MarshalIndent(site, "", "  ")
 		cobra.CheckErr(err)
 
-		distDir, err := w_dev.GetLocalPath("../dist")
+		resolvedDist, err := w_dev.GetLocalPath(distDir)
 		cobra.CheckErr(err)
-		sitePath := filepath.Join(distDir, "site.json")
+		sitePath := filepath.Join(resolvedDist, "site.json")
 		cobra.CheckErr(os.WriteFile(sitePath, siteJSON, 0644))
 		fmt.Printf("Wrote %s\n", sitePath)
 
@@ -87,12 +87,12 @@ for GitHub release uploads.`,
 		}
 		distroJSON, err := json.MarshalIndent(distro, "", "  ")
 		cobra.CheckErr(err)
-		distroPath := filepath.Join(distDir, "distro.json")
+		distroPath := filepath.Join(resolvedDist, "distro.json")
 		cobra.CheckErr(os.WriteFile(distroPath, distroJSON, 0644))
 		fmt.Printf("Wrote %s\n", distroPath)
 
-		cobra.CheckErr(pruneDistToReleaseArtifacts(distDir))
-		cobra.CheckErr(copyDistToReleaseAssets(distDir))
+		cobra.CheckErr(pruneDistToReleaseArtifacts(resolvedDist))
+		cobra.CheckErr(copyDistToReleaseAssets(resolvedDist))
 	},
 }
 
@@ -125,9 +125,9 @@ func pruneDistToReleaseArtifacts(distDir string) error {
 	return nil
 }
 
-// copyDistToReleaseAssets replaces ../release-assets with a fresh copy of distDir.
-func copyDistToReleaseAssets(distDir string) error {
-	releaseAssetsDir, err := w_dev.GetLocalPath("../release-assets")
+// copyDistToReleaseAssets replaces release-assets/ with a fresh copy of distDir.
+func copyDistToReleaseAssets(resolvedDist string) error {
+	releaseAssetsDir, err := w_dev.GetLocalPath("release-assets")
 	if err != nil {
 		return err
 	}
@@ -137,7 +137,7 @@ func copyDistToReleaseAssets(distDir string) error {
 	if err := os.MkdirAll(releaseAssetsDir, 0o755); err != nil {
 		return err
 	}
-	if err := os.CopyFS(releaseAssetsDir, os.DirFS(distDir)); err != nil {
+	if err := os.CopyFS(releaseAssetsDir, os.DirFS(resolvedDist)); err != nil {
 		return err
 	}
 	fmt.Printf("Copied release artifacts to %s\n", releaseAssetsDir)

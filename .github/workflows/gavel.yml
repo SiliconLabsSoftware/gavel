@@ -20,26 +20,24 @@ jobs:
       - name: 🐹 Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version-file: src/go.mod
+          go-version-file: go.mod
           cache-dependency-path: |
-            src/go.sum
+            go.sum
             src-dev/go.sum
 
       - name: '🧹 Format check'
-        working-directory: src
-        run: test -z "$(gofmt -l .)"
+        run: test -z "$(gofmt -l . ./src-dev)"
 
       - name: '🔬 Vet'
-        working-directory: src
-        run: go vet ./...
+        run: |
+          go vet ./...
+          (cd src-dev && go vet ./...)
 
       - name: '🛠️ Build gavel'
         run: ./g build
 
       - name: '📝 Seed local AI configuration'
-        run: |
-          mkdir -p "$HOME/.silabs/gavel"
-          printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
+        run: ./g seedaiconfig
 
       - name: '🚀 Run gavel'
         run: ./gavel --local

@@ -13,11 +13,11 @@ You should be familiar with Git and GitHub. [Getting started](https://docs.githu
 If you haven't already done so, you'll need to create a (free) GitHub account at https://github.com
 and have Git tools available on your development system. You also need to add your email address to your account.
 
-As a contributor, install a supported [Go toolchain](https://go.dev/dl/) matching the `go` version in `src/go.mod`. Prefer the repository-root `./g` script for build and test flows (see [README.md](../README.md) Developer setup). From the module root (`src/`):
+As a contributor, install a supported [Go toolchain](https://go.dev/dl/) matching the `go` version in `go.mod`. Prefer the repository-root `./g` script for build and test flows (see [README.md](../README.md) Developer setup). From the repository root:
 
 ```bash
 go test ./...
-go build .
+go build
 ```
 
 A minimal check without a real agent:
@@ -28,7 +28,7 @@ A minimal check without a real agent:
 
 Read the Silicon Labs [coding guidelines](https://github.com/SiliconLabsSoftware/agreements-and-guidelines/blob/main/coding_standard.md).
 Prefer idiomatic Go: [Effective Go](https://go.dev/doc/effective_go) and [Code Review Comments](https://go.dev/wiki/CodeReviewComments).
-Product behavior belongs under `src/`; `src-dev/` is for dev/CI tooling only.
+Product behavior belongs in the repo-root module; `src-dev/` is for dev/CI tooling only.
 ## Git Setup
 
 We need to know who you are, and how to contact you. Please add the following information to your Git installation:

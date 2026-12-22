@@ -140,7 +140,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) and [`.github/CONTRIBUTING.md`](.github
 This section is intended for developers who want to contribute to this repo.
 
 1. You need go toolchain installed. Please follow the [public instructions](https://go.dev/doc/install) on how to do that.
-2. Gavel depends on **`github.com/SiliconLabsSoftware/ai-go`** and **`github.com/SiliconLabsSoftware/util-go`**. Normal builds pull them from GitHub like any other public modules; versions are pinned in [`src/go.mod`](./src/go.mod). If you develop **ai-go** or **util-go** locally alongside this repo, use a [Go workspace](https://go.dev/doc/tutorial/workspaces): add a `go.work` file (for example at the repository root) and include this repository plus your local clones with `go work use …` so builds resolve those modules to your working copies instead of the tagged releases.
+2. Gavel depends on **`github.com/SiliconLabsSoftware/ai-go`** and **`github.com/SiliconLabsSoftware/util-go`**. Normal builds pull them from GitHub like any other public modules; versions are pinned in [`go.mod`](./go.mod). If you develop **ai-go** or **util-go** locally alongside this repo, use a [Go workspace](https://go.dev/doc/tutorial/workspaces): add a `go.work` file at the repository root and include this repository plus your local clones with `go work use …` so builds resolve those modules to your working copies instead of the tagged releases.
 3. You need to be able to run `./g` script. Example: `./g --help`
 
    For a consolidated list of all **`gavel`** subcommands and flags, see **[doc/usage.md](./doc/usage.md)**.
@@ -164,19 +164,21 @@ Flags:
 Use "gavel-dev [command] --help" for more information about a command.
 ```
 
-4. If you wish to build and run main gavel application directly, without the `./g` script, you can do `cd src` and then run `go run .`:
+4. If you wish to build and run the main gavel application directly, without the `./g` script, use the module at the repo root:
 
 ```
-[repo]$ cd src
-[repo/src]$ go run .
+[repo]$ go build
+[repo]$ ./gavel
 Gavel.
 ```
+
+Or `go run .` from the same directory.
 
 5. Without AI setup, all you can run is an "unthinking" agent, which is there for testing only. You can run example via:
 
 ```
 [repo]$ ./g run -- test --suite ./test/basic-q-and-a-suite.json  --agent unthinking
-🛠️  Building 'gavel' in ../src for local platform => ./dist/gavel-<version>
+🛠️  Building 'gavel' in <repo> for local platform => ./dist/gavel-<version>
 Running ./dist/gavel-<version>, in the repository root with args: [test --suite ./test/basic-q-and-a-suite.json --agent unthinking]
 📖 Loading suite from ./test/basic-q-and-a-suite.json
 🔎 Running test 1 of 5
@@ -200,7 +202,7 @@ Running ./dist/gavel-<version>, in the repository root with args: [test --suite 
 
 ## Repo organization
 
-1. Directory `src/` contains the source code for the main gavel application. All code under this directory is part of the final product.
+1. The **repository root** is the main gavel module (`main.go`, `cmd/`, `benchmark/`, `go.mod`, `VERSION`). That code is the shipped product.
 2. Directory `src-dev/` contains the source code for the development-time scripts and CI entry points for the gavel application. There is no "production code" in this directory, just the logic for building, testing and similar. Code inside this directory does not become part of the final gavel product.
 
 ## Use as a Github action

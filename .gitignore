@@ -3,8 +3,6 @@ dist/
 release-assets/
 gavel
 gavel.exe
-src/gavel
-src/gavel.exe
 src-dev/gavel-dev
 src-dev/gavel-dev.exe
 PanGPA*
