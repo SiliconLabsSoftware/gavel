@@ -16,7 +16,7 @@ var testCmd = &cobra.Command{
 	Short: "Runs the gavel self-check.",
 	Long:  `Self-check runs the basic consistency checks.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		err := w_dev.RunGoProgramFromSourceDirectory("../src", "selfcheck")
+		err := w_dev.RunGoProgramFromSourceDirectory(appSourceDir, "selfcheck")
 		cobra.CheckErr(err)
 	},
 }

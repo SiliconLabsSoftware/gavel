@@ -16,12 +16,12 @@ import (
 var unitTestCmd = &cobra.Command{
 	Use:   "unit-test",
 	Short: "Runs unit tests for the gavel source.",
-	Long:  `Executes 'go test ./...' in the src/ directory and reports results.`,
+	Long:  `Executes 'go test ./...' in the main module (repo root) and reports results.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		verbose, _ := cmd.Flags().GetBool("verbose")
 		cover, _ := cmd.Flags().GetBool("cover")
 
-		err := RunUnitTests("../src", verbose, cover)
+		err := RunUnitTests(appSourceDir, verbose, cover)
 		cobra.CheckErr(err)
 	},
 }

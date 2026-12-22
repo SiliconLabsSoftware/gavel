@@ -1,7 +1,6 @@
-#!/bin/bash
-#
-# This is just an entry script that passes all the work to src-dev/main.go
-# or runs the main app if you specify run.
-#
-cd src-dev && go run . "$@"
-
+#!/usr/bin/env bash
+# Convenience wrapper: ./v <args...> == (cd src-dev && go run . <args...>)
+set -euo pipefail
+root="$(cd "$(dirname "$0")" && pwd)"
+cd "$root/src-dev"
+exec go run . "$@"

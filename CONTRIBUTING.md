@@ -38,7 +38,7 @@ Maintainers will review and merge when the change looks good and checks pass.
 
 ## Pull request guidelines
 
-- **Product behavior** belongs under `src/`; **`src-dev/`** is for dev/CI tooling only.
+- **Product behavior** belongs in the repo-root module; **`src-dev/`** is for dev/CI tooling only.
 - Match existing **style, error handling, and structure** in the files you touch.
 - If you change **[`action.yml`](./action.yml)**, verify it still matches the **“Use as a Github action”** section in the README.
 - **Do not** commit secrets, large generated artifacts, or unrelated refactors.
