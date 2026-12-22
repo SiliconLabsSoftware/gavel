@@ -37,9 +37,7 @@ jobs:
         run: ./g build
 
       - name: '📝 Seed local AI configuration'
-        run: |
-          mkdir -p "$HOME/.silabs/gavel"
-          printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
+        run: ./g seedaiconfig
 
       - name: '🚀 Run gavel'
         run: ./gavel --local

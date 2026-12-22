@@ -26,17 +26,8 @@ jobs:
             src/go.sum
             src-dev/go.sum
 
-      - name: '📌 Sync VERSION from release tag'
-        run: |
-          set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
-          ver="${tag#v}"
-          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Tag must be vX.Y.Z with numeric semver; got: $tag"
-            exit 1
-          fi
-          printf '%s\n' "$ver" > src/VERSION
-          echo "VERSION=$ver" >> "$GITHUB_ENV"
+      - name: '📌 Check VERSION matches release tag'
+        run: ./g version check "${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
 
       - name: '📦 Build distribution (./g dist)'
         run: ./g dist
@@ -60,10 +51,16 @@ jobs:
       - name: 📥 Checkout code
         uses: actions/checkout@v5
 
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: src/go.mod
+          cache-dependency-path: |
+            src/go.sum
+            src-dev/go.sum
+
       - name: '📝 Seed local AI configuration'
-        run: |
-          mkdir -p "$HOME/.silabs/gavel"
-          printf '%s\n' '{"paths":{},"llm_hosts":[]}' > "$HOME/.silabs/gavel/ai-configuration.json"
+        run: ./g seedaiconfig
 
       # `uses:` cannot embed ${{ github.* }}; after checkout, ./ is this tag's action.yml.
       - name: '⚖️ Gavel: selfcheck.'

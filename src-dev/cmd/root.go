@@ -7,8 +7,8 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"strings"
 
+	"github.com/SiliconLabsSoftware/util-go/w_dev"
 	"github.com/spf13/cobra"
 )
 
@@ -19,13 +19,12 @@ var rootCmd = &cobra.Command{
 }
 
 func GavelVersion() string {
-	// Read the VERSION file and return its content
-	data, err := os.ReadFile("../src/VERSION")
+	ver, err := w_dev.ReadVersion("../src")
 	if err != nil {
 		fmt.Println("Error reading VERSION file:", err)
 		panic("Can't read VERSION file")
 	}
-	return strings.TrimSpace(string(data))
+	return ver.String()
 }
 
 func Execute() {
